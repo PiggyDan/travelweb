@@ -1,13 +1,15 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { ImageAsset } from "@/types/common";
+import { getDictionary } from "@/i18n/server";
 import { TourSection } from "./tour-section";
 
 /** Editorial image grid: the first image spans two columns. */
-export function TourGallery({ images }: { images: readonly ImageAsset[] }) {
+export async function TourGallery({ images }: { images: readonly ImageAsset[] }) {
+  const t = await getDictionary();
   if (images.length === 0) return null;
   return (
-    <TourSection id="gallery" eyebrow="Gallery" title="Moments along the way">
+    <TourSection id="gallery" eyebrow={t.tour.gallery} title={t.tour.moments}>
       <ul className="grid grid-cols-2 gap-3 sm:gap-4">
         {images.map((image, index) => (
           <li

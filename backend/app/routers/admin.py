@@ -7,7 +7,18 @@ from sqlalchemy.orm import Session
 from app.chat import add_message, last_messages, latest_message_id, messages_after, unread_counts
 from app.config import get_settings
 from app.db import get_db
-from app.models import AdminUser, Conversation, Message, Sender, TripPlan, TripPlanStatus
+from app.models import (
+    AdminUser,
+    BookingRequest,
+    BookingStatus,
+    Conversation,
+    Message,
+    PartnerApplication,
+    PartnerApplicationStatus,
+    Sender,
+    TripPlan,
+    TripPlanStatus,
+)
 from app.schemas import (
     AdminConversation,
     AdminConversationSummary,
@@ -72,7 +83,16 @@ def summary(db: Session = Depends(get_db)) -> AdminSummary:
         .join(Conversation, Conversation.id == Message.conversation_id)
         .where(Message.sender == Sender.customer, Message.id > Conversation.admin_last_read_id)
     )
-    return AdminSummary(new_trip_plans=new_plans, unread_conversations=unread or 0)
+    new_bookings = db.scalar(select(func.count()).where(BookingRequest.status == BookingStatus.requested)) or 0
+    new_partners = (
+        db.scalar(select(func.count()).where(PartnerApplication.status == PartnerApplicationStatus.new)) or 0
+    )
+    return AdminSummary(
+        new_trip_plans=new_plans,
+        unread_conversations=unread or 0,
+        new_booking_requests=new_bookings,
+        new_partner_applications=new_partners,
+    )
 
 
 # --- Trip plans ---------------------------------------------------------------------------------

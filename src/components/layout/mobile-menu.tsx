@@ -8,8 +8,10 @@ import { buttonClasses } from "@/components/ui/button";
 import type { NavItem } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
 import { siteConfig } from "@/lib/site-config";
-import { LanguageSelector } from "./language-selector";
+import { useT } from "@/components/providers/preferences-provider";
 import { Logo } from "./logo";
+import { PreferencesPanel } from "./preferences-menu";
+import { ThemeToggle } from "./theme-toggle";
 
 interface MobileMenuProps {
   open: boolean;
@@ -23,6 +25,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
 
 /** Full-screen navigation sheet for small screens, with focus trapping. */
 export function MobileMenu({ open, onClose, primary, secondary, isActive }: MobileMenuProps) {
+  const t = useT();
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -71,7 +74,7 @@ export function MobileMenu({ open, onClose, primary, secondary, isActive }: Mobi
           id="mobile-menu"
           role="dialog"
           aria-modal="true"
-          aria-label="Site navigation"
+          aria-label={t.nav.menu}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -79,18 +82,18 @@ export function MobileMenu({ open, onClose, primary, secondary, isActive }: Mobi
           className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-sky-950 text-felt-50 xl:hidden"
         >
           <div className="flex h-20 shrink-0 items-center justify-between px-5 sm:px-8">
-            <Logo onClick={onClose} />
+            <Logo onClick={onClose} compact />
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close menu"
+              aria-label={t.nav.closeMenu}
               className="inline-flex size-11 items-center justify-center rounded-full hover:bg-white/10"
             >
               <X aria-hidden className="size-6" strokeWidth={1.5} />
             </button>
           </div>
 
-          <nav aria-label="Mobile" className="flex flex-1 flex-col px-5 pt-6 pb-10 sm:px-8">
+          <nav aria-label={t.nav.menu} className="flex flex-1 flex-col px-5 pt-6 pb-10 sm:px-8">
             <ul className="space-y-1">
               {primary.map((item, index) => (
                 <motion.li
@@ -126,15 +129,19 @@ export function MobileMenu({ open, onClose, primary, secondary, isActive }: Mobi
               ))}
             </ul>
 
+            <div className="mt-10 rounded-3xl border border-white/10 p-3">
+              <PreferencesPanel tone="dark" />
+            </div>
+
             <div className="mt-auto space-y-6 pt-10">
               <LocaleLink href={routes.tripPlanner} onClick={onClose} className={buttonClasses("light", "lg", "w-full")}>
-                Plan your trip
+                {t.nav.planTrip}
               </LocaleLink>
               <div className="flex items-center justify-between text-sm text-sky-200">
                 <a href={`mailto:${siteConfig.contact.email}`} className="underline-offset-4 hover:underline">
                   {siteConfig.contact.email}
                 </a>
-                <LanguageSelector placement="top" />
+                <ThemeToggle className="hover:bg-white/10" />
               </div>
             </div>
           </nav>

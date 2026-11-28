@@ -9,7 +9,7 @@ export default async function NotFound() {
 
   return (
     <section className="relative isolate flex min-h-svh items-center overflow-hidden bg-sky-950 text-white">
-      <Image src={image.src} alt="" fill priority sizes="100vw" className="-z-20 object-cover opacity-50" />
+      <Image src={image.src} alt="" fill loading="eager" fetchPriority="high" sizes="100vw" className="-z-20 object-cover opacity-50" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-sky-950 via-sky-950/70 to-sky-950/50" />
       <Container className="py-32">
         <p className="eyebrow text-copper-300">Error 404</p>

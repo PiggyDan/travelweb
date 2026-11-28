@@ -5,7 +5,9 @@ import { Fraunces, Manrope } from "next/font/google";
 export const display = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
-  axes: ["opsz", "SOFT"],
+  // Optical size is applied automatically (font-optical-sizing: auto) and shapes the display type.
+  // The SOFT axis was never used and only made the file larger.
+  axes: ["opsz"],
   display: "swap",
 });
 

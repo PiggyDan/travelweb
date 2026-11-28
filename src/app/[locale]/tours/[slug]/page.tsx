@@ -13,13 +13,15 @@ import { TourFacts } from "@/components/tours/detail/tour-facts";
 import { TourGallery } from "@/components/tours/detail/tour-gallery";
 import { TourInclusions } from "@/components/tours/detail/tour-inclusions";
 import { TourItinerary } from "@/components/tours/detail/tour-itinerary";
+import { TourOperator, TourTerms, TourTransport } from "@/components/tours/detail/tour-logistics";
 import { TourOverview } from "@/components/tours/detail/tour-overview";
 import { TourSection } from "@/components/tours/detail/tour-section";
+import { TourSectionNav } from "@/components/tours/detail/tour-section-nav";
 import { TourGrid } from "@/components/tours/tour-grid";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { TOUR_TYPE_LABELS } from "@/lib/labels";
+import { getDictionary } from "@/i18n/server";
 import { localeStaticParams, resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
@@ -47,15 +49,26 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/tours/[s
 
 export default async function TourDetailPage({ params }: PageProps<"/[locale]/tours/[slug]">) {
   const locale = await resolveLocale(params);
+  const t = await getDictionary(locale);
   const { slug } = await params;
   const tour = await getTourBySlug(slug);
   if (!tour) notFound();
 
   const related = await getRelatedTours(tour, 3);
   const breadcrumbs = [
-    { name: "Home", path: routes.home },
-    { name: "Tours", path: routes.tours },
+    { name: t.nav.home, path: routes.home },
+    { name: t.nav.tours, path: routes.tours },
     { name: tour.title, path: routes.tour(tour.slug) },
+  ];
+  const sections = [
+    { id: "overview", label: t.tour.overview },
+    { id: "itinerary", label: t.tour.itinerary },
+    { id: "accommodation", label: t.tour.accommodation },
+    { id: "transport", label: t.tour.transport },
+    { id: "inclusions", label: t.tour.included },
+    { id: "departures", label: t.tour.departures },
+    { id: "operator", label: t.tour.operator },
+    { id: "terms", label: t.tour.cancellation },
   ];
 
   return (
@@ -69,30 +82,36 @@ export default async function TourDetailPage({ params }: PageProps<"/[locale]/to
         description={tour.summary}
       >
         <div className="mb-8">
-          <Badge tone="glass">{TOUR_TYPE_LABELS[tour.type]} journey</Badge>
+          <Badge tone="glass">{t.journey.planner.styles[tour.type]}</Badge>
         </div>
         <TourFacts tour={tour} />
       </PageHero>
 
-      <Container className="pt-16 sm:pt-24">
+      <Container className="pt-6 sm:pt-10">
         <div className="lg:grid lg:grid-cols-12 lg:gap-12 xl:gap-16">
           <div className="lg:col-span-8">
-            <TourOverview tour={tour} />
-            <TourItinerary days={tour.itinerary} />
-            <TourAccommodation accommodations={tour.accommodations} />
-            <TourInclusions included={tour.included} excluded={tour.excluded} />
-            <TourGallery images={tour.gallery} />
-            <TourDepartures tourSlug={tour.slug} tourType={tour.type} departures={tour.departures} />
-            {tour.faqs.length > 0 && (
-              <TourSection id="faq" eyebrow="Questions" title="Good to know">
-                <FaqList items={tour.faqs} />
-              </TourSection>
-            )}
+            <TourSectionNav label={t.tour.sectionNav} items={sections} />
+            <div className="pt-12 sm:pt-16">
+              <TourOverview tour={tour} />
+              <TourItinerary days={tour.itinerary} />
+              <TourAccommodation accommodations={tour.accommodations} />
+              <TourTransport tour={tour} />
+              <TourInclusions included={tour.included} excluded={tour.excluded} />
+              <TourGallery images={tour.gallery} />
+              <TourDepartures tourSlug={tour.slug} tourType={tour.type} departures={tour.departures} />
+              <TourOperator />
+              <TourTerms />
+              {tour.faqs.length > 0 && (
+                <TourSection id="faq" eyebrow={t.nav.faq} title={t.tour.faq}>
+                  <FaqList items={tour.faqs} />
+                </TourSection>
+              )}
+            </div>
             <MobileBookingBar tour={tour} />
           </div>
 
           <div className="hidden lg:col-span-4 lg:block">
-            <div className="sticky top-28">
+            <div className="sticky top-28 pt-10">
               <BookingPanel tour={tour} />
             </div>
           </div>
@@ -102,23 +121,19 @@ export default async function TourDetailPage({ params }: PageProps<"/[locale]/to
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="bg-sand-50 py-20 sm:py-28">
           <Container>
-            <SectionHeading id="related-title" eyebrow="Keep exploring" title="You may also love" className="mb-12" />
+            <SectionHeading id="related-title" eyebrow={t.tour.keepExploring} title={t.tour.related} className="mb-12" />
             <TourGrid tours={related} />
           </Container>
         </section>
       )}
 
       <CtaBanner
-        eyebrow="Ready when you are"
-        title={
-          <>
-            Make this journey <span className="italic">yours.</span>
-          </>
-        }
-        description="Tell us your dates and how you like to travel. A Mongolia-based planner will reply personally."
+        eyebrow={t.journey.planner.eyebrow}
+        title={t.booking.customise}
+        description={t.journey.planner.body}
         image={tour.gallery[0] ?? tour.heroImage}
-        primary={{ label: "Request this journey", href: routes.tourInquiry(tour.slug) }}
-        secondary={{ label: "Design a custom version", href: routes.tripPlanner }}
+        primary={{ label: t.booking.requestThis, href: routes.book({ kind: "tour", item: tour.slug }) }}
+        secondary={{ label: t.journey.planner.sendToPlanner, href: routes.tripPlanner }}
       />
 
       <JsonLd data={tourJsonLd(tour, locale)} />

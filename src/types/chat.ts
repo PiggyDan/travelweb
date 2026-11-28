@@ -96,4 +96,56 @@ export interface AdminUser {
 export interface AdminSummary {
   newTripPlans: number;
   unreadConversations: number;
+  newBookingRequests: number;
+  newPartnerApplications: number;
+}
+
+export type BookingStatus = "requested" | "contacted" | "confirmed" | "declined" | "cancelled";
+
+/** A traveller's booking request, as staff see it (backend BookingRequestOut). */
+export interface AdminBookingRequest {
+  id: number;
+  reference: string;
+  kind: "tour" | "stay" | "transfer" | "experience" | "enquiry";
+  status: BookingStatus;
+  itemSlug: string | null;
+  itemTitle: string | null;
+  departureId: string | null;
+  partnerSlug: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  adults: number;
+  children: number;
+  details: Record<string, string>;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  country: string | null;
+  message: string | null;
+  locale: string | null;
+  currency: string | null;
+  adminNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PartnerApplicationStatus = "new" | "reviewing" | "approved" | "declined";
+
+export interface AdminPartnerApplication {
+  id: number;
+  reference: string;
+  status: PartnerApplicationStatus;
+  businessName: string;
+  category: string;
+  region: string;
+  contactName: string;
+  email: string;
+  phone: string | null;
+  website: string | null;
+  languages: string[];
+  description: string;
+  credentials: string | null;
+  adminNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
 }

@@ -6,11 +6,11 @@
  * the NEXT_PUBLIC_SITE_URL environment variable).
  */
 export const siteConfig = {
-  name: "Dolgion’s Tour",
-  shortName: "Dolgion’s Tour",
+  name: "Steppeum Tour",
+  shortName: "Steppeum Tour",
   tagline: "Journeys across Mongolia, guided by people who call it home.",
   description:
-    "Dolgion’s Tour designs small-group, private and tailor-made journeys across Mongolia — from the Gobi Desert and Altai Mountains to Lake Khuvsgul — led by Mongolian guides.",
+    "Steppeum Tour designs small-group, private and tailor-made journeys across Mongolia — from the Gobi Desert and Altai Mountains to Lake Khuvsgul — led by Mongolian guides.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.example.com").replace(/\/$/, ""),
   ogImage: {
     src: "/images/gobi/dune-hikers.jpg",

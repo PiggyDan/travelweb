@@ -94,6 +94,7 @@ export type TourSummary = Pick<
   | "activityLevel"
   | "seasons"
   | "heroImage"
+  | "groupSize"
 >;
 
 export interface TourFilters {
@@ -101,6 +102,10 @@ export interface TourFilters {
   duration?: DurationBucket;
   type?: TourType;
   season?: Season;
+  /** Experience slug; matches the tours that experience lists. */
+  experience?: string;
+  /** Party size; hides tours whose group size can't take it. */
+  travellers?: number;
   /** Free-text search across title, region and summary. */
   query?: string;
 }

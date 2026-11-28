@@ -66,5 +66,5 @@ def hash_chat_token(token: str) -> str:
 _REFERENCE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 
 
-def new_reference() -> str:
-    return "ESK-" + "".join(secrets.choice(_REFERENCE_ALPHABET) for _ in range(6))
+def new_reference(prefix: str = "ESK") -> str:
+    return f"{prefix}-" + "".join(secrets.choice(_REFERENCE_ALPHABET) for _ in range(6))

@@ -1,21 +1,37 @@
 import { api, ApiError } from "@/lib/api";
+import { submitBookingRequest } from "./booking-service";
 import type { InquiryPayload, SubmissionResult, TripPlannerRequest, TripPlanResult } from "@/types/inquiry";
 
 /**
  * Inquiry / planner submission service.
  *
  * Trip plans are saved by the FastAPI backend, which also opens a chat for
- * the traveller. Inquiries and the newsletter are not wired up yet, so those
- * functions do NOT pretend to send data: they return `unavailable` and the UI
- * says so honestly.
+ * the traveller. Contact enquiries are saved as booking requests. The
+ * newsletter is not wired to a mail provider yet, so it does NOT pretend to
+ * subscribe anyone: it returns `unavailable` and the UI says so honestly.
  */
 
+/** Contact-form enquiries are stored as `enquiry` booking requests, so staff see them in one queue. */
 export async function submitInquiry(payload: InquiryPayload): Promise<SubmissionResult> {
-  void payload;
-  return {
-    status: "unavailable",
-    message: "Online enquiries open soon. In the meantime, please email us directly.",
-  };
+  const details: Record<string, string> = {};
+  if (payload.travelMonth) details.travelMonth = payload.travelMonth;
+  const result = await submitBookingRequest({
+    kind: "enquiry",
+    itemSlug: payload.tourSlug,
+    departureId: payload.departureId,
+    adults: Math.max(1, payload.travelers || 1),
+    children: 0,
+    details,
+    fullName: payload.fullName,
+    email: payload.email,
+    country: payload.country,
+    message: payload.message,
+    locale: payload.locale,
+    currency: payload.currency,
+    consent: payload.consent,
+  });
+  if (result.status === "accepted") return { status: "accepted", reference: result.reference };
+  return { status: "unavailable", message: result.message };
 }
 
 export async function submitTripPlan(request: TripPlannerRequest): Promise<TripPlanResult> {

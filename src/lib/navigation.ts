@@ -1,3 +1,4 @@
+import type { Dictionary } from "@/i18n/dictionaries/en";
 import { routes } from "./routes";
 
 export interface NavItem {
@@ -10,55 +11,65 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-export const mainNavigation: readonly NavItem[] = [
-  { label: "Destinations", href: routes.destinations },
-  { label: "Tours", href: routes.tours },
-  { label: "Experiences", href: routes.experiences },
-  { label: "Hunting & Shooting", href: routes.hunting },
-  { label: "Guest House", href: routes.guestHouse },
-  { label: "About", href: routes.about },
-];
+/** Site navigation with labels in the active language. */
+export function buildNavigation(t: Dictionary) {
+  const n = t.nav;
+  const primary: NavItem[] = [
+    { label: n.destinations, href: routes.destinations },
+    { label: n.tours, href: routes.tours },
+    { label: n.experiences, href: routes.experiences },
+    { label: n.stays, href: routes.stays },
+    { label: n.transfers, href: routes.transfers },
+    { label: n.partners, href: routes.partners },
+  ];
 
-export const secondaryNavigation: readonly NavItem[] = [
-  { label: "World Map", href: routes.explore },
-  { label: "Travel Info", href: routes.travelInformation },
-  { label: "Festivals", href: routes.festivals },
-  { label: "Gallery", href: routes.gallery },
-  { label: "Journal", href: routes.journal },
-  { label: "FAQ", href: routes.faq },
-  { label: "Contact", href: routes.contact },
-];
+  const secondary: NavItem[] = [
+    { label: n.hunting, href: routes.hunting },
+    { label: n.guestHouse, href: routes.guestHouse },
+    { label: n.worldMap, href: routes.explore },
+    { label: n.travelInfo, href: routes.travelInformation },
+    { label: n.festivals, href: routes.festivals },
+    { label: n.journal, href: routes.journal },
+    { label: n.about, href: routes.about },
+    { label: n.faq, href: routes.faq },
+    { label: n.contact, href: routes.contact },
+  ];
 
-export const footerNavigation: readonly NavGroup[] = [
-  {
-    title: "Explore",
-    items: [
-      { label: "Destinations", href: routes.destinations },
-      { label: "Tours", href: routes.tours },
-      { label: "World Explorer", href: routes.explore },
-      { label: "Private Tours", href: routes.toursByType("private") },
-      { label: "Group Tours", href: routes.toursByType("group") },
-      { label: "Custom Tours", href: routes.toursByType("custom") },
-    ],
-  },
-  {
-    title: "Discover",
-    items: [
-      { label: "Hunting & Shooting", href: routes.hunting },
-      { label: "About", href: routes.about },
-      { label: "Guest House", href: routes.guestHouse },
-      { label: "Festivals", href: routes.festivals },
-      { label: "Gallery", href: routes.gallery },
-      { label: "Travel Information", href: routes.travelInformation },
-    ],
-  },
-  {
-    title: "Support",
-    items: [
-      { label: "Contact", href: routes.contact },
-      { label: "FAQ", href: routes.faq },
-      { label: "Booking Terms", href: routes.bookingTerms },
-      { label: "Privacy", href: routes.privacy },
-    ],
-  },
-];
+  const footer: NavGroup[] = [
+    {
+      title: n.explore,
+      items: [
+        { label: n.destinations, href: routes.destinations },
+        { label: n.tours, href: routes.tours },
+        { label: n.privateTours, href: routes.toursByType("private") },
+        { label: n.groupTours, href: routes.toursByType("group") },
+        { label: n.experiences, href: routes.experiences },
+        { label: n.worldMap, href: routes.explore },
+      ],
+    },
+    {
+      title: n.platform,
+      items: [
+        { label: n.stays, href: routes.stays },
+        { label: n.transfers, href: routes.transfers },
+        { label: n.tripPlanner, href: routes.tripPlanner },
+        { label: n.joinAsPartner, href: routes.partners },
+        { label: n.operatorProfile, href: routes.partner("steppeum-tour") },
+        { label: n.hunting, href: routes.hunting },
+      ],
+    },
+    {
+      title: n.support,
+      items: [
+        { label: n.about, href: routes.about },
+        { label: n.travelInfo, href: routes.travelInformation },
+        { label: n.faq, href: routes.faq },
+        { label: n.contact, href: routes.contact },
+        { label: n.bookingTerms, href: routes.bookingTerms },
+        { label: n.privacy, href: routes.privacy },
+      ],
+    },
+  ];
+
+  return { primary, secondary, footer };
+}

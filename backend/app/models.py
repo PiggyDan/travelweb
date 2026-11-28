@@ -114,3 +114,107 @@ class Message(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     conversation: Mapped[Conversation] = relationship(back_populates="messages")
+
+
+# --- Booking requests and the partner marketplace -------------------------------------------------
+
+
+class BookingKind(str, enum.Enum):
+    """What the traveller is asking to book. Every kind is a *request*: staff confirm it by email."""
+
+    tour = "tour"
+    stay = "stay"
+    transfer = "transfer"
+    experience = "experience"
+    enquiry = "enquiry"
+
+
+class BookingStatus(str, enum.Enum):
+    # Nothing is reserved until staff move a request to `confirmed`.
+    requested = "requested"
+    contacted = "contacted"
+    confirmed = "confirmed"
+    declined = "declined"
+    cancelled = "cancelled"
+
+
+class BookingRequest(Base):
+    __tablename__ = "booking_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    reference: Mapped[str] = mapped_column(String(16), unique=True, index=True)
+    kind: Mapped[BookingKind] = mapped_column(Enum(BookingKind, native_enum=False, length=16), index=True)
+    status: Mapped[BookingStatus] = mapped_column(
+        Enum(BookingStatus, native_enum=False, length=16), default=BookingStatus.requested, index=True
+    )
+
+    # What is being requested. `item_slug` is a tour / stay / experience slug from the website catalog.
+    item_slug: Mapped[str | None] = mapped_column(String(80), index=True)
+    item_title: Mapped[str | None] = mapped_column(String(160))
+    departure_id: Mapped[str | None] = mapped_column(String(40))
+    # The partner (operator, hotel, guide, ...) that delivers the service. Our own slug for in-house services.
+    partner_slug: Mapped[str | None] = mapped_column(String(80), index=True)
+
+    start_date: Mapped[date | None] = mapped_column(Date)
+    end_date: Mapped[date | None] = mapped_column(Date)
+    adults: Mapped[int] = mapped_column(Integer, default=1)
+    children: Mapped[int] = mapped_column(Integer, default=0)
+    # Kind-specific details, e.g. {"flightNumber": "OM302", "pickup": "airport", "dropoff": "guest-house"}.
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+
+    full_name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(254), index=True)
+    phone: Mapped[str | None] = mapped_column(String(40))
+    country: Mapped[str | None] = mapped_column(String(80))
+    message: Mapped[str | None] = mapped_column(Text)
+    # The visitor's display preferences, so staff can quote in the right language. Prices are charged in USD.
+    locale: Mapped[str | None] = mapped_column(String(8))
+    currency: Mapped[str | None] = mapped_column(String(3))
+
+    admin_notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class PartnerCategory(str, enum.Enum):
+    guide = "guide"
+    tour_operator = "tour_operator"
+    hotel = "hotel"
+    guest_house = "guest_house"
+    ger_camp = "ger_camp"
+    driver = "driver"
+    restaurant = "restaurant"
+    activity = "activity"
+
+
+class PartnerApplicationStatus(str, enum.Enum):
+    new = "new"
+    reviewing = "reviewing"
+    approved = "approved"
+    declined = "declined"
+
+
+class PartnerApplication(Base):
+    """A local business asking to list its services on the platform. Reviewed by staff before anything is published."""
+
+    __tablename__ = "partner_applications"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    reference: Mapped[str] = mapped_column(String(16), unique=True, index=True)
+    status: Mapped[PartnerApplicationStatus] = mapped_column(
+        Enum(PartnerApplicationStatus, native_enum=False, length=16), default=PartnerApplicationStatus.new, index=True
+    )
+    business_name: Mapped[str] = mapped_column(String(160))
+    category: Mapped[PartnerCategory] = mapped_column(Enum(PartnerCategory, native_enum=False, length=24))
+    region: Mapped[str] = mapped_column(String(120))
+    contact_name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(254), index=True)
+    phone: Mapped[str | None] = mapped_column(String(40))
+    website: Mapped[str | None] = mapped_column(String(300))
+    languages: Mapped[list[str]] = mapped_column(JSON, default=list)
+    description: Mapped[str] = mapped_column(Text)
+    # Licences, registration numbers, years operating — free text the team verifies by hand.
+    credentials: Mapped[str | None] = mapped_column(Text)
+    admin_notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)

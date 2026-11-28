@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, isEnabledLocale, isLocale } from "@/lib/i18n";
+import { LOCALE_COOKIE, isEnabledLocale, isLocale, negotiateLocale } from "@/lib/i18n";
 
 /** Session cookie set by the backend on admin sign-in. */
 const ADMIN_COOKIE = "esk_admin";
@@ -7,12 +7,10 @@ const ADMIN_COOKIE = "esk_admin";
 /**
  * Locale routing.
  *
- * - `/en/...`           → served as-is
- * - `/ko/...` (known locale, not yet enabled) → redirected to `/en/...`
- * - `/tours` (no locale) → redirected to `/en/tours`
- *
- * When more locales are enabled, negotiate the target from the
- * `Accept-Language` header here instead of always using DEFAULT_LOCALE.
+ * - `/ja/...`            → served as-is
+ * - `/tours` (no locale)  → redirected to the visitor's language: their saved
+ *   choice (`NEXT_LOCALE` cookie, set by the language selector), else the best
+ *   match from `Accept-Language`, else English.
  *
  * `/admin` is not localized. Visitors without a session cookie are sent to the
  * sign-in page (the API checks the session itself on every request).
@@ -26,13 +24,17 @@ export function proxy(request: NextRequest) {
   }
 
   const firstSegment = pathname.split("/")[1] ?? "";
-
   if (isEnabledLocale(firstSegment)) return NextResponse.next();
+
+  const saved = request.cookies.get(LOCALE_COOKIE)?.value;
+  const target = saved && isEnabledLocale(saved) ? saved : negotiateLocale(request.headers.get("accept-language"));
 
   const url = request.nextUrl.clone();
   const rest = isLocale(firstSegment) ? pathname.slice(firstSegment.length + 1) : pathname;
-  url.pathname = `/${DEFAULT_LOCALE}${rest === "/" ? "" : rest}`;
-  return NextResponse.redirect(url);
+  url.pathname = `/${target}${rest === "/" ? "" : rest}`;
+  const response = NextResponse.redirect(url);
+  response.headers.set("Vary", "Accept-Language, Cookie");
+  return response;
 }
 
 export const config = {

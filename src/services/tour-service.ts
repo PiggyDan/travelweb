@@ -1,3 +1,4 @@
+import { experiences } from "@/data/experiences";
 import { tours } from "@/data/tours";
 import { DURATION_LABELS, SEASON_LABELS, TOUR_TYPE_LABELS } from "@/lib/labels";
 import { matchesTourFilters } from "@/lib/tour-filters";
@@ -27,11 +28,15 @@ function toSummary(tour: Tour): TourSummary {
     activityLevel: tour.activityLevel,
     seasons: tour.seasons,
     heroImage: tour.heroImage,
+    groupSize: tour.groupSize,
   };
 }
 
 export async function getTours(filters: TourFilters = {}): Promise<TourSummary[]> {
-  return tours.map(toSummary).filter((tour) => matchesTourFilters(tour, filters));
+  const experienceTours = filters.experience
+    ? (experiences.find((experience) => experience.slug === filters.experience)?.tourSlugs ?? [])
+    : undefined;
+  return tours.map(toSummary).filter((tour) => matchesTourFilters(tour, filters, experienceTours));
 }
 
 export async function getFeaturedTours(limit = 6): Promise<TourSummary[]> {
@@ -64,6 +69,7 @@ export async function getRelatedTours(tour: Tour, limit = 3): Promise<TourSummar
 }
 
 export interface TourFilterOptions {
+  experiences: SelectOption[];
   destinations: SelectOption[];
   durations: SelectOption<DurationBucket>[];
   types: SelectOption<TourType>[];
@@ -73,6 +79,7 @@ export interface TourFilterOptions {
 export async function getTourFilterOptions(): Promise<TourFilterOptions> {
   const destinations = await getDestinations();
   return {
+    experiences: experiences.map((e) => ({ value: e.slug, label: e.title })),
     destinations: destinations.map((d) => ({ value: d.slug, label: d.name })),
     durations: (Object.keys(DURATION_LABELS) as DurationBucket[]).map((value) => ({
       value,

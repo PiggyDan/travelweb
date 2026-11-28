@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Dolgion’s Tour design tokens.
+ * Steppeum Tour design tokens.
  *   sky      — deep navy of the high steppe sky
  *   sand     — warm Gobi beige
  *   steppe   — muted grassland green
@@ -56,7 +56,7 @@
   --color-copper-300: #e2b98c;
   --color-copper-400: #d19a62;
   --color-copper-500: #b7793f;
-  --color-copper-600: #96602f;
+  --color-copper-600: #8c582a; /* ≥ 4.5:1 on sand-100 and felt, for small copper text */
   --color-copper-700: #774b25;
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -66,16 +66,6 @@
 
   --animate-scroll-cue: scroll-cue 2.4s var(--ease-soft) infinite;
   --animate-marquee: marquee 48s linear infinite;
-  --animate-snow-near: snow 9s linear infinite;
-  --animate-snow-mid: snow 14s linear infinite;
-  --animate-snow-far: snow 22s linear infinite;
-
-  /* Moves exactly whole tiles (see .snow-layer) so the loop is seamless. */
-  @keyframes snow {
-    to {
-      transform: translate3d(var(--snow-drift), var(--snow-fall), 0);
-    }
-  }
 
   @keyframes marquee {
     to {
@@ -145,41 +135,6 @@
     font-weight: 600;
     letter-spacing: 0.24em;
     text-transform: uppercase;
-  }
-
-  /* Falling snow (home hero). Each layer extends one fall-distance above the
-     frame and slides down by a whole number of tiles, so it loops seamlessly. */
-  .snow-layer {
-    --snow-tile-w: 347px;
-    --snow-tile-h: 293px;
-    --snow-fall: calc(var(--snow-tile-h) * 4);
-    --snow-drift: var(--snow-tile-w);
-    position: absolute;
-    inset: calc(var(--snow-fall) * -1) 0 0 calc(var(--snow-drift) * -1);
-    /* Irregularly placed flakes of mixed size, with odd tile sizes per layer, so no grid shows. */
-    background-image:
-      radial-gradient(2.5px 2.5px at 7% 12%, rgb(255 255 255 / 0.9), transparent 70%),
-      radial-gradient(1.5px 1.5px at 31% 47%, rgb(255 255 255 / 0.7), transparent 70%),
-      radial-gradient(3px 3px at 58% 8%, rgb(255 255 255 / 0.85), transparent 70%),
-      radial-gradient(2px 2px at 83% 33%, rgb(255 255 255 / 0.75), transparent 70%),
-      radial-gradient(1.5px 1.5px at 19% 79%, rgb(255 255 255 / 0.65), transparent 70%),
-      radial-gradient(2.5px 2.5px at 46% 66%, rgb(255 255 255 / 0.8), transparent 70%),
-      radial-gradient(2px 2px at 71% 91%, rgb(255 255 255 / 0.7), transparent 70%),
-      radial-gradient(1.5px 1.5px at 94% 58%, rgb(255 255 255 / 0.6), transparent 70%);
-    background-size: var(--snow-tile-w) var(--snow-tile-h);
-    will-change: transform;
-  }
-  .snow-layer--mid {
-    --snow-tile-w: 233px;
-    --snow-tile-h: 211px;
-    opacity: 0.7;
-    filter: blur(0.5px);
-  }
-  .snow-layer--far {
-    --snow-tile-w: 157px;
-    --snow-tile-h: 139px;
-    opacity: 0.45;
-    filter: blur(1px);
   }
 
   /* Long-form copy. */
@@ -293,4 +248,17 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Star field behind the opening globe: three tiles of irregular points. */
+.journey-stars {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 0.8), transparent 70%),
+    radial-gradient(1px 1px at 37% 72%, rgb(255 255 255 / 0.55), transparent 70%),
+    radial-gradient(1.5px 1.5px at 63% 29%, rgb(255 255 255 / 0.7), transparent 70%),
+    radial-gradient(1px 1px at 81% 64%, rgb(255 255 255 / 0.5), transparent 70%),
+    radial-gradient(1px 1px at 92% 11%, rgb(226 185 140 / 0.6), transparent 70%),
+    radial-gradient(1px 1px at 24% 46%, rgb(255 255 255 / 0.45), transparent 70%),
+    radial-gradient(1.5px 1.5px at 51% 91%, rgb(255 255 255 / 0.6), transparent 70%);
+  background-size: 311px 271px, 197px 233px, 421px 383px, 263px 307px, 509px 457px, 157px 179px, 347px 293px;
 }

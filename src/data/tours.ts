@@ -4,7 +4,9 @@ import { images } from "./images";
 /**
  * MOCK DATA — read only through `services/tour-service.ts`.
  * Shape matches the planned `GET /tours/{slug}` API response.
- * Prices, dates and availability are illustrative.
+ * Prices and dates are indicative proposals, NOT live availability: every
+ * departure is "open for requests" and staff confirm seats by email. Do not add
+ * seat counts or "few places left" labels unless they come from a real system.
  */
 
 function usd(amount: number) {
@@ -78,24 +80,24 @@ export const tours: Tour[] = [
       "Strange eroded landforms of Tsagaan Suvarga",
     ],
     itinerary: [
-      { day: 1, title: "Arrive in Ulaanbaatar", description: "Airport welcome and transfer to the Dolgion’s Tour Guest House. Evening briefing with your guide over dinner.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["dinner"] },
+      { day: 1, title: "Arrive in Ulaanbaatar", description: "Airport welcome and transfer to the Steppeum Guest House. Evening briefing with your guide over dinner.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["dinner"] },
       { day: 2, title: "South to the White Stupa", description: "Drive south as the steppe gives way to desert. Afternoon walk among the eroded pink and white cliffs of Tsagaan Suvarga.", overnight: "Ger camp near Tsagaan Suvarga", meals: ["breakfast", "lunch", "dinner"], distanceKm: 420 },
       { day: 3, title: "Yolyn Am gorge", description: "Hike into the Gurvan Saikhan mountains through the narrow Yolyn Am gorge, where ice can linger into summer. Look for ibex and lammergeier.", overnight: "Ger camp in Gurvan Saikhan National Park", meals: ["breakfast", "lunch", "dinner"], distanceKm: 220 },
       { day: 4, title: "The singing dunes", description: "Drive west along the mountains to Khongoryn Els. Climb the dunes at sunset as the wind sets the sand humming.", overnight: "Ger camp at Khongoryn Els", meals: ["breakfast", "lunch", "dinner"], distanceKm: 180 },
       { day: 5, title: "A day with camel herders", description: "Morning with a camel-herding family: milking, felt-making and a ride across the plain. Free afternoon, then a second sunset on the sand.", overnight: "Ger camp at Khongoryn Els", meals: ["breakfast", "lunch", "dinner"] },
       { day: 6, title: "Flaming Cliffs", description: "Cross the desert to Bayanzag, where Roy Chapman Andrews found dinosaur eggs in the 1920s. Walk the cliff edges as they glow at dusk.", overnight: "Ger camp near Bayanzag", meals: ["breakfast", "lunch", "dinner"], distanceKm: 160 },
-      { day: 7, title: "Return to Ulaanbaatar", description: "Short flight or full-day drive back to the capital. Farewell dinner with traditional music.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["breakfast", "dinner"] },
+      { day: 7, title: "Return to Ulaanbaatar", description: "Short flight or full-day drive back to the capital. Farewell dinner with traditional music.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["breakfast", "dinner"] },
       { day: 8, title: "Depart", description: "Transfer to the airport for your onward flight, or extend your stay.", overnight: "—", meals: ["breakfast"] },
     ],
     accommodations: [
-      { kind: "guest-house", name: "Dolgion’s Tour Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar — quiet rooms and a proper breakfast." },
+      { kind: "guest-house", name: "Steppeum Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar — quiet rooms and a proper breakfast." },
       { kind: "ger-camp", name: "Selected Gobi ger camps", nights: 5, description: "Comfortable gers with real beds, wood stoves and shared modern bathrooms." },
     ],
     included: [...STANDARD_INCLUDED, "Camel ride with a herding family"],
     excluded: [...STANDARD_EXCLUDED, "Optional domestic flight (Dalanzadgad – Ulaanbaatar)"],
     departures: [
       departure("gde-2027-05", "2027-05-18", 8, 1890),
-      departure("gde-2027-06", "2027-06-15", 8, 1990, "limited", 3),
+      departure("gde-2027-06", "2027-06-15", 8, 1990),
       departure("gde-2027-08", "2027-08-10", 8, 1990),
       departure("gde-2027-09", "2027-09-14", 8, 1890),
     ],
@@ -135,7 +137,7 @@ export const tours: Tour[] = [
       "Hot springs at Tsenkher",
     ],
     itinerary: [
-      { day: 1, title: "Arrive in Ulaanbaatar", description: "Welcome and transfer to the guest house. Afternoon visit to Gandan Monastery.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["dinner"] },
+      { day: 1, title: "Arrive in Ulaanbaatar", description: "Welcome and transfer to the guest house. Afternoon visit to Gandan Monastery.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["dinner"] },
       { day: 2, title: "Khustai National Park", description: "A short drive to Khustai, where the reintroduced Takhi horse roams. Evening wildlife walk with a park ranger.", overnight: "Ger camp at Khustai", meals: ["breakfast", "lunch", "dinner"], distanceKm: 100 },
       { day: 3, title: "Into the steppe", description: "Continue west across Elsen Tasarkhai's miniature sand dunes to the family ger where you will stay.", overnight: "Nomad family ger", meals: ["breakfast", "lunch", "dinner"], distanceKm: 210 },
       { day: 4, title: "Life with the herders", description: "Join the day's work — gathering the horses, milking, making aaruul curds — and share an evening meal with the family.", overnight: "Nomad family ger", meals: ["breakfast", "lunch", "dinner"] },
@@ -143,11 +145,11 @@ export const tours: Tour[] = [
       { day: 6, title: "Orkhon waterfall", description: "Drive up the Orkhon Valley to Ulaan Tsutgalan. Afternoon walk into the gorge or a ride with local horsemen.", overnight: "Ger camp in the Orkhon Valley", meals: ["breakfast", "lunch", "dinner"], distanceKm: 120 },
       { day: 7, title: "Tsenkher hot springs", description: "Cross into Arkhangai's forested valleys. Long soak in the open-air hot springs under the stars.", overnight: "Hot spring ger camp, Tsenkher", meals: ["breakfast", "lunch", "dinner"], distanceKm: 160 },
       { day: 8, title: "Khorgo volcano and White Lake", description: "Climb the crater rim of Khorgo and walk the shore of Terkhiin Tsagaan Nuur.", overnight: "Ger camp at Terkhiin Tsagaan Nuur", meals: ["breakfast", "lunch", "dinner"], distanceKm: 180 },
-      { day: 9, title: "Return to Ulaanbaatar", description: "A long, scenic drive east. Farewell dinner in the city.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["breakfast", "lunch", "dinner"], distanceKm: 560 },
+      { day: 9, title: "Return to Ulaanbaatar", description: "A long, scenic drive east. Farewell dinner in the city.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["breakfast", "lunch", "dinner"], distanceKm: 560 },
       { day: 10, title: "Depart", description: "Airport transfer, or extend with a night in Terelj.", overnight: "—", meals: ["breakfast"] },
     ],
     accommodations: [
-      { kind: "guest-house", name: "Dolgion’s Tour Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar." },
+      { kind: "guest-house", name: "Steppeum Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar." },
       { kind: "ger-camp", name: "Selected ger camps", nights: 5, description: "Comfortable camps with private or shared bathrooms." },
       { kind: "nomad-family", name: "Herding family guest ger", nights: 2, description: "A traditional guest ger beside the family's own. Simple, warm and unforgettable." },
     ],
@@ -192,7 +194,7 @@ export const tours: Tour[] = [
       "Camp beside Khoton and Khurgan lakes",
     ],
     itinerary: [
-      { day: 1, title: "Arrive in Ulaanbaatar", description: "Transfer to the guest house and welcome dinner.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["dinner"] },
+      { day: 1, title: "Arrive in Ulaanbaatar", description: "Transfer to the guest house and welcome dinner.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["dinner"] },
       { day: 2, title: "Fly west to Ulgii", description: "Morning flight across the country to Ulgii. Afternoon in town and the regional museum.", overnight: "Guest house, Ulgii", meals: ["breakfast", "lunch", "dinner"] },
       { day: 3, title: "Golden Eagle Festival — day one", description: "Opening parade, eagle-calling competitions and traditional Kazakh horse games.", overnight: "Guest house, Ulgii", meals: ["breakfast", "lunch", "dinner"] },
       { day: 4, title: "Golden Eagle Festival — day two", description: "Finals, archery and the closing ceremony. Evening concert of Kazakh music.", overnight: "Guest house, Ulgii", meals: ["breakfast", "lunch", "dinner"] },
@@ -201,11 +203,11 @@ export const tours: Tour[] = [
       { day: 7, title: "Life in the valley", description: "A slower day: help with the herds, learn embroidery, or walk to nearby petroglyphs.", overnight: "Kazakh family home", meals: ["breakfast", "lunch", "dinner"] },
       { day: 8, title: "Tavan Bogd", description: "Drive into the national park and set up camp at the foot of the five peaks.", overnight: "Expedition camp, Tavan Bogd", meals: ["breakfast", "lunch", "dinner"], distanceKm: 160 },
       { day: 9, title: "Potanin Glacier", description: "Full-day hike to viewpoints over Mongolia's longest glacier.", overnight: "Expedition camp, Tavan Bogd", meals: ["breakfast", "lunch", "dinner"] },
-      { day: 10, title: "Return to Ulaanbaatar", description: "Drive to Ulgii and fly back to the capital. Farewell dinner.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["breakfast", "dinner"] },
+      { day: 10, title: "Return to Ulaanbaatar", description: "Drive to Ulgii and fly back to the capital. Farewell dinner.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["breakfast", "dinner"] },
       { day: 11, title: "Depart", description: "Airport transfer.", overnight: "—", meals: ["breakfast"] },
     ],
     accommodations: [
-      { kind: "guest-house", name: "Dolgion’s Tour Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar." },
+      { kind: "guest-house", name: "Steppeum Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar." },
       { kind: "guest-house", name: "Family-run guest house, Ulgii", nights: 3, description: "Simple, warm rooms close to the festival grounds." },
       { kind: "nomad-family", name: "Eagle-hunting family home", nights: 3, description: "Stone-and-timber winter house or ger, shared with the family." },
       { kind: "tent", name: "Expedition camp", nights: 2, description: "Four-season tents, a dining tent and a camp cook." },
@@ -213,7 +215,7 @@ export const tours: Tour[] = [
     included: [...STANDARD_INCLUDED, "Return domestic flights Ulaanbaatar – Ulgii", "Festival tickets", "Camping equipment"],
     excluded: [...STANDARD_EXCLUDED, "Sleeping bag (rental available)"],
     departures: [
-      departure("aeh-2027-10", "2027-09-29", 11, 3280, "limited", 4),
+      departure("aeh-2027-10", "2027-09-29", 11, 3280),
       departure("aeh-2028-10", "2028-09-27", 11, 3380),
     ],
     faqs: [
@@ -250,18 +252,18 @@ export const tours: Tour[] = [
       "Lakeside ger camp with a sauna",
     ],
     itinerary: [
-      { day: 1, title: "Arrive in Ulaanbaatar", description: "Welcome and transfer to the guest house.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["dinner"] },
+      { day: 1, title: "Arrive in Ulaanbaatar", description: "Welcome and transfer to the guest house.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["dinner"] },
       { day: 2, title: "Fly to Murun", description: "Morning flight north, then drive to the lake's southern tip at Khatgal.", overnight: "Lakeside ger camp", meals: ["breakfast", "lunch", "dinner"], distanceKm: 100 },
       { day: 3, title: "Along the western shore", description: "Drive and walk along the western shore to a quiet camp among the larches.", overnight: "Lakeside ger camp", meals: ["breakfast", "lunch", "dinner"], distanceKm: 60 },
       { day: 4, title: "Kayaking the bays", description: "Guided kayaking in the calm morning water; afternoon free with sauna.", overnight: "Lakeside ger camp", meals: ["breakfast", "lunch", "dinner"] },
       { day: 5, title: "Ride through the forest", description: "Full-day ride with local horsemen to a remote cove for a picnic lunch.", overnight: "Lakeside ger camp", meals: ["breakfast", "lunch", "dinner"] },
       { day: 6, title: "Yak herders", description: "Visit a family in the summer pastures; try yak-milk tea and fresh cream.", overnight: "Lakeside ger camp", meals: ["breakfast", "lunch", "dinner"] },
       { day: 7, title: "Ridge hike", description: "Hike above the lake for views across to the Sayan mountains on the Russian border.", overnight: "Lakeside ger camp", meals: ["breakfast", "lunch", "dinner"] },
-      { day: 8, title: "Return to Ulaanbaatar", description: "Drive to Murun and fly back to the capital.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["breakfast", "dinner"] },
+      { day: 8, title: "Return to Ulaanbaatar", description: "Drive to Murun and fly back to the capital.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["breakfast", "dinner"] },
       { day: 9, title: "Depart", description: "Airport transfer.", overnight: "—", meals: ["breakfast"] },
     ],
     accommodations: [
-      { kind: "guest-house", name: "Dolgion’s Tour Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar." },
+      { kind: "guest-house", name: "Steppeum Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar." },
       { kind: "ger-camp", name: "Lakeside ger camps", nights: 6, description: "Wood-stove gers steps from the water, with a sauna and hot showers." },
     ],
     included: [...STANDARD_INCLUDED, "Return domestic flights Ulaanbaatar – Murun", "Kayaks and safety equipment", "Horses and wranglers"],
@@ -305,7 +307,7 @@ export const tours: Tour[] = [
       "Wild horses in Khustai National Park",
     ],
     itinerary: [
-      { day: 1, title: "Arrive in Ulaanbaatar", description: "Welcome dinner and briefing.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["dinner"] },
+      { day: 1, title: "Arrive in Ulaanbaatar", description: "Welcome dinner and briefing.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["dinner"] },
       { day: 2, title: "To the Gobi", description: "Drive south to the eroded cliffs of Tsagaan Suvarga.", overnight: "Ger camp near Tsagaan Suvarga", meals: ["breakfast", "lunch", "dinner"], distanceKm: 420 },
       { day: 3, title: "Yolyn Am", description: "Hike the gorge in the Gurvan Saikhan mountains.", overnight: "Ger camp, Gurvan Saikhan", meals: ["breakfast", "lunch", "dinner"], distanceKm: 220 },
       { day: 4, title: "Khongoryn Els", description: "Arrive at the great dunes for a sunset climb.", overnight: "Ger camp at Khongoryn Els", meals: ["breakfast", "lunch", "dinner"], distanceKm: 180 },
@@ -318,18 +320,18 @@ export const tours: Tour[] = [
       { day: 11, title: "Khorgo volcano", description: "Climb the crater and walk the shore of White Lake.", overnight: "Ger camp at Terkhiin Tsagaan Nuur", meals: ["breakfast", "lunch", "dinner"], distanceKm: 180 },
       { day: 12, title: "Herding family", description: "Spend a day and night with a herding family in the steppe.", overnight: "Nomad family ger", meals: ["breakfast", "lunch", "dinner"], distanceKm: 200 },
       { day: 13, title: "Kharkhorin", description: "Erdene Zuu monastery and the Kharkhorum Museum.", overnight: "Ger camp near Kharkhorin", meals: ["breakfast", "lunch", "dinner"], distanceKm: 140 },
-      { day: 14, title: "Khustai and Ulaanbaatar", description: "Wild Takhi horses on the way back to the capital. Farewell dinner.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["breakfast", "lunch", "dinner"], distanceKm: 370 },
+      { day: 14, title: "Khustai and Ulaanbaatar", description: "Wild Takhi horses on the way back to the capital. Farewell dinner.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["breakfast", "lunch", "dinner"], distanceKm: 370 },
       { day: 15, title: "Depart", description: "Airport transfer.", overnight: "—", meals: ["breakfast"] },
     ],
     accommodations: [
-      { kind: "guest-house", name: "Dolgion’s Tour Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar." },
+      { kind: "guest-house", name: "Steppeum Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar." },
       { kind: "ger-camp", name: "Selected ger camps", nights: 11, description: "Comfortable camps chosen for setting and hospitality." },
       { kind: "nomad-family", name: "Herding family guest ger", nights: 1, description: "A traditional guest ger beside the family's own." },
     ],
     included: [...STANDARD_INCLUDED, "Camel ride", "Horse riding day in the Orkhon Valley"],
     excluded: STANDARD_EXCLUDED,
     departures: [
-      departure("mgc-2027-06", "2027-06-06", 15, 3950, "limited", 2),
+      departure("mgc-2027-06", "2027-06-06", 15, 3950),
       departure("mgc-2027-07", "2027-07-18", 15, 4150),
       departure("mgc-2027-08", "2027-08-22", 15, 4150),
       departure("mgc-2027-09", "2027-09-05", 15, 3950),
@@ -368,16 +370,16 @@ export const tours: Tour[] = [
       "Winter gear provided — deel robes, boots and sleeping bags",
     ],
     itinerary: [
-      { day: 1, title: "Arrive in Ulaanbaatar", description: "Gear fitting and welcome dinner.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["dinner"] },
+      { day: 1, title: "Arrive in Ulaanbaatar", description: "Gear fitting and welcome dinner.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["dinner"] },
       { day: 2, title: "Terelj in winter", description: "Drive into the snowy national park; afternoon walk on the frozen river.", overnight: "Heated ger camp, Terelj", meals: ["breakfast", "lunch", "dinner"], distanceKm: 70 },
       { day: 3, title: "Horses on snow", description: "Ride with local herders, or try a traditional ox-cart sled.", overnight: "Heated ger camp, Terelj", meals: ["breakfast", "lunch", "dinner"] },
       { day: 4, title: "To the winter camp", description: "Travel to a herding family in their sheltered winter valley.", overnight: "Nomad family ger", meals: ["breakfast", "lunch", "dinner"], distanceKm: 150 },
       { day: 5, title: "Winter herding", description: "Help bring in the animals, keep the stove going and learn to make buuz dumplings.", overnight: "Nomad family ger", meals: ["breakfast", "lunch", "dinner"] },
-      { day: 6, title: "Return to Ulaanbaatar", description: "Back to the city for a hot bath and farewell dinner.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["breakfast", "lunch", "dinner"], distanceKm: 150 },
+      { day: 6, title: "Return to Ulaanbaatar", description: "Back to the city for a hot bath and farewell dinner.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["breakfast", "lunch", "dinner"], distanceKm: 150 },
       { day: 7, title: "Depart", description: "Airport transfer.", overnight: "—", meals: ["breakfast"] },
     ],
     accommodations: [
-      { kind: "guest-house", name: "Dolgion’s Tour Guest House", nights: 2, description: "Warm rooms and hot showers in central Ulaanbaatar." },
+      { kind: "guest-house", name: "Steppeum Guest House", nights: 2, description: "Warm rooms and hot showers in central Ulaanbaatar." },
       { kind: "ger-camp", name: "Heated ger camp", nights: 2, description: "Wood-stove gers kept warm through the night." },
       { kind: "nomad-family", name: "Herding family winter ger", nights: 2, description: "Shared with the family in their winter camp." },
     ],
@@ -421,22 +423,22 @@ export const tours: Tour[] = [
       "Erdene Zuu and the Orkhon waterfall",
     ],
     itinerary: [
-      { day: 1, title: "Arrive in Ulaanbaatar", description: "Welcome dinner and festival briefing.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["dinner"] },
-      { day: 2, title: "Naadam opening ceremony", description: "Opening parade, wrestling and archery at the National Sports Stadium.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["breakfast", "dinner"] },
+      { day: 1, title: "Arrive in Ulaanbaatar", description: "Welcome dinner and festival briefing.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["dinner"] },
+      { day: 2, title: "Naadam opening ceremony", description: "Opening parade, wrestling and archery at the National Sports Stadium.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["breakfast", "dinner"] },
       { day: 3, title: "The horse races", description: "Morning at the Khui Doloon Khudag race grounds outside the city.", overnight: "Ger camp near Khustai", meals: ["breakfast", "lunch", "dinner"], distanceKm: 100 },
       { day: 4, title: "A countryside Naadam", description: "Join a local soum Naadam on the steppe.", overnight: "Ger camp, central steppe", meals: ["breakfast", "lunch", "dinner"], distanceKm: 200 },
       { day: 5, title: "Kharkhorin", description: "Erdene Zuu monastery and the Kharkhorum Museum.", overnight: "Ger camp near Kharkhorin", meals: ["breakfast", "lunch", "dinner"], distanceKm: 120 },
       { day: 6, title: "Orkhon waterfall", description: "Ride or hike to the waterfall.", overnight: "Ger camp, Orkhon Valley", meals: ["breakfast", "lunch", "dinner"], distanceKm: 120 },
-      { day: 7, title: "Return to Ulaanbaatar", description: "Drive back for a farewell dinner.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["breakfast", "lunch", "dinner"], distanceKm: 420 },
+      { day: 7, title: "Return to Ulaanbaatar", description: "Drive back for a farewell dinner.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["breakfast", "lunch", "dinner"], distanceKm: 420 },
       { day: 8, title: "Depart", description: "Airport transfer.", overnight: "—", meals: ["breakfast"] },
     ],
     accommodations: [
-      { kind: "guest-house", name: "Dolgion’s Tour Guest House", nights: 3, description: "Our own guest house in central Ulaanbaatar." },
+      { kind: "guest-house", name: "Steppeum Guest House", nights: 3, description: "Our own guest house in central Ulaanbaatar." },
       { kind: "ger-camp", name: "Selected ger camps", nights: 4, description: "Comfortable camps with shared bathrooms." },
     ],
     included: [...STANDARD_INCLUDED, "Naadam opening ceremony tickets"],
     excluded: STANDARD_EXCLUDED,
-    departures: [departure("nfj-2027-07", "2027-07-09", 8, 2290, "limited", 5)],
+    departures: [departure("nfj-2027-07", "2027-07-09", 8, 2290)],
     faqs: [
       { id: "nfj-1", question: "Is Naadam very crowded?", answer: "The stadium in Ulaanbaatar is busy, which is part of the fun. The countryside Naadam we attend is small and relaxed." },
     ],
@@ -470,13 +472,13 @@ export const tours: Tour[] = [
       "A night in a ger camp under the stars",
     ],
     itinerary: [
-      { day: 1, title: "Ulaanbaatar", description: "Arrive, settle in and explore the city with your guide.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["dinner"] },
+      { day: 1, title: "Ulaanbaatar", description: "Arrive, settle in and explore the city with your guide.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["dinner"] },
       { day: 2, title: "Into Terelj", description: "Drive to the park, walk to Aryabal temple and Turtle Rock.", overnight: "Ger camp, Terelj", meals: ["breakfast", "lunch", "dinner"], distanceKm: 70 },
-      { day: 3, title: "Ride the valley", description: "Half-day ride along the river with a herding family, then return to the city.", overnight: "Dolgion’s Tour Guest House, Ulaanbaatar", meals: ["breakfast", "lunch", "dinner"], distanceKm: 70 },
+      { day: 3, title: "Ride the valley", description: "Half-day ride along the river with a herding family, then return to the city.", overnight: "Steppeum Guest House, Ulaanbaatar", meals: ["breakfast", "lunch", "dinner"], distanceKm: 70 },
       { day: 4, title: "Depart", description: "Airport transfer.", overnight: "—", meals: ["breakfast"] },
     ],
     accommodations: [
-      { kind: "guest-house", name: "Dolgion’s Tour Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar." },
+      { kind: "guest-house", name: "Steppeum Guest House", nights: 2, description: "Our own guest house in central Ulaanbaatar." },
       { kind: "ger-camp", name: "Terelj ger camp", nights: 1, description: "A quiet camp in a side valley." },
     ],
     included: STANDARD_INCLUDED,

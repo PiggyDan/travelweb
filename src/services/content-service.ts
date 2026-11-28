@@ -19,8 +19,6 @@ import type {
   Festival,
   GalleryImage,
   GuestHouse,
-  HeroChapter,
-  HeroVideo,
   LegalDocument,
   SeasonGuide,
   Testimonial,
@@ -90,26 +88,6 @@ export async function getImageCredits(): Promise<ImageAsset[]> {
   return Object.values(images).filter((image) => "credit" in image && image.credit);
 }
 
-/**
- * Scenes for the scroll-driven home hero. When `video` is set its playhead
- * follows the scroll instead (the first chapter's photo is the poster); the
- * chapter titles still play over it.
- */
-export async function getHomeHeroMedia(): Promise<{ chapters: HeroChapter[]; video?: HeroVideo }> {
-  return {
-    // A year in one scroll: green summer steppe through to deep winter.
-    chapters: [
-      { label: "Welcome to Mongolia", caption: "Summer · Gorkhi-Terelj", image: images.tereljValley },
-      { label: "Khuvsgul Lake", caption: "High summer · The north", image: images.khuvsgulOpenWater },
-      { label: "Khongoryn Els", caption: "Late summer · The Gobi", image: images.gobiDuneHikers },
-      { label: "Altai Mountains", caption: "Autumn · First snow in the west", image: images.altaiShiveetKhairkhan },
-      { label: "Mongolian Winter", caption: "Winter · A nomad family moves camp", image: images.nomadsWinterMove },
-    ],
-    // Drop a clip into public/videos/ and uncomment to scrub video instead:
-    // video: { mp4: "/videos/home-hero.mp4", webm: "/videos/home-hero.webm" },
-  };
-}
-
 /** Named images used directly by page heroes. */
 export async function getPageImages() {
   return {
@@ -131,5 +109,12 @@ export async function getPageImages() {
     journalHero: images.gobiDunesWide,
     legalHero: images.easternLakeDusk,
     notFound: images.gobiDuneSea,
+    journeySky: images.centralSteppeClouds,
+    welcome: images.governmentPalace,
+    ulaanbaatar: images.ulaanbaatarCity,
+    guestHouse: images.gerInterior,
+    partners: images.eagleHunterFamily,
+    gobiGerCamp: images.gobiGerCamp,
+    altaiCamp: images.altaiLakeCamp,
   } satisfies Record<string, ImageAsset>;
 }

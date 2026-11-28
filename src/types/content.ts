@@ -1,20 +1,5 @@
 import type { ImageAsset, Money, Season } from "./common";
 
-/** One scene of the scroll-driven home hero. */
-export interface HeroChapter {
-  /** Large title shown as the scene passes, e.g. "Khuvsgul Lake". */
-  label: string;
-  /** Short line above it, e.g. "High summer · The north". */
-  caption: string;
-  image: ImageAsset;
-}
-
-/** A clip scrubbed by the home hero's scroll, in place of the chapter photos. */
-export interface HeroVideo {
-  mp4: string;
-  webm?: string;
-}
-
 export interface Experience {
   id: string;
   slug: string;
@@ -22,6 +7,8 @@ export interface Experience {
   summary: string;
   description: string;
   image: ImageAsset;
+  /** Tours that include this experience (drives "journeys with this" and the tour filter). */
+  tourSlugs: string[];
 }
 
 /**

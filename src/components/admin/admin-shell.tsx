@@ -1,7 +1,6 @@
 "use client";
 
-import { ClipboardList, ExternalLink, LogOut, MessagesSquare } from "lucide-react";
-import Image from "next/image";
+import { CalendarCheck, ClipboardList, ExternalLink, Handshake, LogOut, MessagesSquare } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
@@ -9,7 +8,7 @@ import { api, ApiError } from "@/lib/api";
 import { usePoll } from "@/lib/use-poll";
 import { cn } from "@/lib/utils";
 import type { AdminSummary, AdminUser } from "@/types/chat";
-import logo from "../../../public/images/dolgion-tour-logo.svg";
+import { Wordmark } from "@/components/layout/logo";
 
 interface AdminContextValue {
   admin: AdminUser;
@@ -40,6 +39,8 @@ export function useSignOutOnExpiry() {
 const NAV = [
   { href: "/admin", label: "Trip plans", icon: ClipboardList, badge: "newTripPlans" },
   { href: "/admin/inbox", label: "Inbox", icon: MessagesSquare, badge: "unreadConversations" },
+  { href: "/admin/requests", label: "Booking requests", icon: CalendarCheck, badge: "newBookingRequests" },
+  { href: "/admin/partners", label: "Partner applications", icon: Handshake, badge: "newPartnerApplications" },
 ] as const;
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -47,7 +48,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const onExpired = useSignOutOnExpiry();
   const [admin, setAdmin] = useState<AdminUser | null>(null);
-  const [summary, setSummary] = useState<AdminSummary>({ newTripPlans: 0, unreadConversations: 0 });
+  const [summary, setSummary] = useState<AdminSummary>({
+    newTripPlans: 0,
+    unreadConversations: 0,
+    newBookingRequests: 0,
+    newPartnerApplications: 0,
+  });
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const refreshSummary = useCallback(() => {
@@ -80,7 +86,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-svh flex-col lg:flex-row">
         <aside className="flex shrink-0 items-center gap-2 bg-sky-950 px-4 py-3 text-felt-50 lg:sticky lg:top-0 lg:h-svh lg:w-60 lg:flex-col lg:items-stretch lg:px-4 lg:py-6">
           <Link href="/admin" className="mr-2 shrink-0 lg:mr-0 lg:mb-8 lg:self-center">
-            <Image src={logo} alt="Dolgion’s Tour admin" className="h-10 w-auto lg:h-16" priority />
+            <span aria-label="Steppeum Tour admin"><Wordmark size="sm" /></span>
           </Link>
           <nav aria-label="Admin" className="flex flex-1 gap-1 lg:flex-col">
             {NAV.map(({ href, label, icon: Icon, badge }) => (
@@ -98,7 +104,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 {summary[badge] > 0 && (
                   <span className="ml-auto rounded-full bg-copper-500 px-2 text-xs leading-5 font-semibold text-white">
                     {summary[badge]}
-                    <span className="sr-only"> {badge === "newTripPlans" ? "new" : "unread"}</span>
+                    <span className="sr-only"> {badge === "unreadConversations" ? "unread" : "new"}</span>
                   </span>
                 )}
               </Link>

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/contact"
     locale,
     path: routes.contact,
     title: "Contact Us",
-    description: "Speak with a Mongolia-based travel planner about tours, private journeys and the Dolgion’s Tour Guest House.",
+    description: "Speak with a Mongolia-based travel planner about tours, private journeys and the Steppeum Guest House.",
   });
 }
 

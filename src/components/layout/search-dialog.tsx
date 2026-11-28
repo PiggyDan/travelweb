@@ -3,15 +3,18 @@
 import { ArrowRight, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useT } from "@/components/providers/preferences-provider";
 import { LocaleLink, useLocale } from "@/components/shared/locale-link";
 import { localizePath } from "@/lib/i18n";
+import type { Dictionary } from "@/i18n/dictionaries/en";
 import { routes } from "@/lib/routes";
 
 const SUGGESTIONS = [
-  { label: "Gobi Desert", href: routes.destination("gobi-desert") },
-  { label: "Eagle hunters", href: routes.tour("altai-eagle-hunters-journey") },
-  { label: "Naadam festival", href: routes.festivals },
-  { label: "Private tours", href: routes.toursByType("private") },
+  { label: (t: Dictionary) => t.journey.wild.destinations.gobi.name, href: routes.destination("gobi-desert") },
+  { label: (t: Dictionary) => t.journey.experiences.items["eagle-hunters"].title, href: routes.tour("altai-eagle-hunters-journey") },
+  { label: (t: Dictionary) => t.journey.experiences.items.festivals.title, href: routes.festivals },
+  { label: (t: Dictionary) => t.nav.privateTours, href: routes.toursByType("private") },
+  { label: (t: Dictionary) => t.nav.transfers, href: routes.transfers },
 ];
 
 /**
@@ -22,6 +25,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const locale = useLocale();
+  const t = useT();
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -53,12 +57,12 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
         <div className="mx-auto max-w-3xl">
           <div className="flex items-center justify-between">
             <h2 id="search-title" className="eyebrow text-copper-600">
-              Search journeys
+              {t.search.dialogTitle}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close search"
+              aria-label={t.common.close}
               className="inline-flex size-11 items-center justify-center rounded-full text-sky-950 hover:bg-sky-950/5"
             >
               <X aria-hidden className="size-5" />
@@ -67,7 +71,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
           <form onSubmit={handleSubmit} role="search" className="mt-4 flex items-center gap-3 border-b border-sky-950/30 pb-3">
             <Search aria-hidden className="size-6 shrink-0 text-charcoal-500" strokeWidth={1.5} />
             <label htmlFor="site-search" className="sr-only">
-              Search tours and destinations
+              {t.nav.search}
             </label>
             <input
               id="site-search"
@@ -80,13 +84,13 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
             />
             <button
               type="submit"
-              aria-label="Search"
+              aria-label={t.nav.search}
               className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-sky-950 text-white hover:bg-sky-800 dark:bg-felt-100 dark:text-sky-950 dark:hover:bg-white"
             >
               <ArrowRight aria-hidden className="size-5" />
             </button>
           </form>
-          <p className="eyebrow mt-8 text-charcoal-500">Popular</p>
+          <p className="eyebrow mt-8 text-charcoal-500">{t.search.popular}</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {SUGGESTIONS.map((suggestion) => (
               <li key={suggestion.href}>
@@ -95,7 +99,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
                   onClick={onClose}
                   className="inline-flex min-h-11 items-center rounded-full border border-sand-300 px-4 text-sm text-charcoal-700 hover:border-sky-950 hover:text-sky-950"
                 >
-                  {suggestion.label}
+                  {suggestion.label(t)}
                 </LocaleLink>
               </li>
             ))}

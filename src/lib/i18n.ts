@@ -11,11 +11,11 @@ import type { Language, Locale } from "@/types/common";
 
 export const LANGUAGES: readonly Language[] = [
   { code: "en", label: "English", nativeLabel: "English", enabled: true },
-  { code: "mn", label: "Mongolian", nativeLabel: "Монгол", enabled: false },
-  { code: "ko", label: "Korean", nativeLabel: "한국어", enabled: false },
-  { code: "ja", label: "Japanese", nativeLabel: "日本語", enabled: false },
-  { code: "zh", label: "Chinese", nativeLabel: "中文", enabled: false },
-  { code: "ru", label: "Russian", nativeLabel: "Русский", enabled: false },
+  { code: "mn", label: "Mongolian", nativeLabel: "Монгол", enabled: true },
+  { code: "ko", label: "Korean", nativeLabel: "한국어", enabled: true },
+  { code: "ja", label: "Japanese", nativeLabel: "日本語", enabled: true },
+  { code: "zh", label: "Chinese", nativeLabel: "中文", enabled: true },
+  { code: "ru", label: "Russian", nativeLabel: "Русский", enabled: true },
 ];
 
 export const LOCALES: readonly Locale[] = LANGUAGES.map((language) => language.code);
@@ -49,4 +49,41 @@ export function localizePath(locale: Locale, path: string): string {
   if (/^(https?:|mailto:|tel:|#)/.test(path)) return path;
   const normalized = path === "/" ? "" : path.startsWith("/") ? path : `/${path}`;
   return `/${locale}${normalized}`;
+}
+
+/** BCP 47 tags used for Intl number and date formatting. */
+export const INTL_LOCALES: Record<Locale, string> = {
+  en: "en-GB",
+  mn: "mn-MN",
+  ko: "ko-KR",
+  ja: "ja-JP",
+  zh: "zh-CN",
+  ru: "ru-RU",
+};
+
+/** Cookie remembering a visitor's explicit language choice (read by `src/proxy.ts`). */
+export const LOCALE_COOKIE = "NEXT_LOCALE";
+
+/** Swap the locale segment of a localized pathname ("/ja/tours/x" → "/ko/tours/x"). */
+export function switchLocalePath(pathname: string, locale: Locale): string {
+  const [, first = "", ...rest] = pathname.split("/");
+  const tail = isLocale(first) ? rest : [first, ...rest].filter(Boolean);
+  return `/${locale}${tail.length ? `/${tail.join("/")}` : ""}`;
+}
+
+/** Pick the best supported locale from an Accept-Language header. */
+export function negotiateLocale(header: string | null): Locale {
+  if (!header) return DEFAULT_LOCALE;
+  const ranked = header
+    .split(",")
+    .map((part) => {
+      const [tag = "", q] = part.trim().split(";q=");
+      return { tag: tag.toLowerCase(), q: q ? Number(q) : 1 };
+    })
+    .sort((a, b) => b.q - a.q);
+  for (const { tag } of ranked) {
+    const base = tag.split("-")[0] ?? "";
+    if (isEnabledLocale(base)) return base;
+  }
+  return DEFAULT_LOCALE;
 }

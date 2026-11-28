@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { routes } from "@/lib/routes";
 import type { BlogPost } from "@/types/content";
 
-export function JournalSection({ posts }: { posts: readonly BlogPost[] }) {
+export function JournalSection({ posts, copy }: { posts: readonly BlogPost[]; copy: { eyebrow: string; title: string; cta: string } }) {
   const [feature, ...rest] = posts;
   if (!feature) return null;
 
@@ -16,12 +16,11 @@ export function JournalSection({ posts }: { posts: readonly BlogPost[] }) {
         <div className="mb-12 flex flex-col gap-8 lg:mb-16 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
             id="journal-title"
-            eyebrow="Travel journal"
-            title="Field notes from the steppe."
-            description="Practical advice and quiet stories from our guides, written between journeys."
+            eyebrow={copy.eyebrow}
+            title={copy.title}
           />
           <ButtonLink href={routes.journal} variant="outline-dark" className="shrink-0 self-start lg:self-auto">
-            All articles
+            {copy.cta}
           </ButtonLink>
         </div>
 

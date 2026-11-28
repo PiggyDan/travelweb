@@ -1,5 +1,7 @@
+import { destinationCoordinates } from "@/data/destination-coordinates";
+import { destinationGuides } from "@/data/destination-guides";
 import { destinations } from "@/data/destinations";
-import type { Destination, DestinationSummary } from "@/types/destination";
+import type { Destination, DestinationGuide, DestinationSummary } from "@/types/destination";
 
 /**
  * Destination service — the only module that touches destination data.
@@ -33,4 +35,17 @@ export async function getDestinationBySlug(slug: string): Promise<Destination | 
 
 export async function getDestinationSlugs(): Promise<string[]> {
   return destinations.map((d) => d.slug);
+}
+
+export async function getDestinationGuide(slug: string): Promise<DestinationGuide | null> {
+  return destinationGuides.find((guide) => guide.slug === slug) ?? null;
+}
+
+/** Map pin for a destination (a representative site within the region). */
+export async function getDestinationPin(slug: string): Promise<{ lat: number; lon: number; site: string } | null> {
+  return destinationCoordinates[slug] ?? null;
+}
+
+export async function getDestinationPins(): Promise<{ slug: string; lat: number; lon: number }[]> {
+  return Object.entries(destinationCoordinates).map(([slug, pin]) => ({ slug, lat: pin.lat, lon: pin.lon }));
 }

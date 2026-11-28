@@ -1,91 +1,83 @@
 import type { Metadata } from "next";
-import { DestinationMarquee } from "@/components/home/destination-marquee";
-import { DestinationsSection } from "@/components/home/destinations-section";
-import { ExperiencesSection } from "@/components/home/experiences-section";
-import { FeaturedStorySection } from "@/components/home/featured-story-section";
 import { FeaturedToursSection } from "@/components/home/featured-tours-section";
-import { GuestHouseSection } from "@/components/home/guest-house-section";
-import { IntroSection } from "@/components/home/intro-section";
 import { JournalSection } from "@/components/home/journal-section";
-import { ScrollHero } from "@/components/home/scroll-hero";
-import { TestimonialsSection } from "@/components/home/testimonials-section";
-import { WhySection } from "@/components/home/why-section";
-import { CtaBanner } from "@/components/shared/cta-banner";
+import { PartnersSection } from "@/components/home/partners-section";
+import { JourneyArrival } from "@/components/journey/journey-arrival";
+import { JourneyCity } from "@/components/journey/journey-city";
+import { JourneyExperiences } from "@/components/journey/journey-experiences";
+import { JourneyPlanner } from "@/components/journey/journey-planner";
+import { JourneyRail } from "@/components/journey/journey-rail";
+import { JourneySky } from "@/components/journey/journey-sky";
+import { JourneyWilderness, type WildStop } from "@/components/journey/journey-wilderness";
+import { getDictionary } from "@/i18n/server";
 import { resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
-import { siteConfig } from "@/lib/site-config";
-import {
-  getBrandPillars,
-  getExperiences,
-  getFeaturedStory,
-  getGuestHouse,
-  getHomeHeroMedia,
-  getJournalPosts,
-  getPageImages,
-  getTestimonials,
-} from "@/services/content-service";
-import { getFeaturedDestinations } from "@/services/destination-service";
-import { getFeaturedTours } from "@/services/tour-service";
+import { getExperiences, getJournalPosts, getPageImages } from "@/services/content-service";
+import { getDestinationBySlug, getDestinations } from "@/services/destination-service";
+import { getFeaturedTours, getTours } from "@/services/tour-service";
+
+/** The road out of Ulaanbaatar, nearest first. Distances are approximate road kilometres. */
+const ROAD: { key: WildStop["key"]; slug: string; km: number }[] = [
+  { key: "terelj", slug: "terelj", km: 60 },
+  { key: "orkhon", slug: "orkhon-valley", km: 400 },
+  { key: "gobi", slug: "gobi-desert", km: 650 },
+  { key: "khuvsgul", slug: "khuvsgul-lake", km: 800 },
+  { key: "altai", slug: "altai-mountains", km: 1650 },
+];
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const locale = await resolveLocale(params);
+  const t = await getDictionary(locale);
   return {
-    ...buildPageMetadata({
-      locale,
-      path: routes.home,
-      title: "Journeys across Mongolia",
-      description: siteConfig.description,
-    }),
-    // The home page uses the layout's default (untemplated) title.
-    title: { absolute: `${siteConfig.name} — Journeys across Mongolia` },
+    ...buildPageMetadata({ locale, path: routes.home, title: t.meta.siteTitle, description: t.meta.siteDescription }),
+    title: { absolute: t.meta.siteTitle },
   };
 }
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
-  await resolveLocale(params);
+  const locale = await resolveLocale(params);
+  const t = await getDictionary(locale);
 
-  const [images, heroMedia, destinations, tours, pillars, experiences, story, guestHouse, testimonials, posts] =
-    await Promise.all([
-      getPageImages(),
-      getHomeHeroMedia(),
-      getFeaturedDestinations(),
-      getFeaturedTours(6),
-      getBrandPillars(),
-      getExperiences(),
-      getFeaturedStory(),
-      getGuestHouse(),
-      getTestimonials(),
-      getJournalPosts(4),
-    ]);
+  const [images, destinations, experiences, tours, featured, posts, stops] = await Promise.all([
+    getPageImages(),
+    getDestinations(),
+    getExperiences(),
+    getTours(),
+    getFeaturedTours(6),
+    getJournalPosts(4),
+    Promise.all(
+      ROAD.map(async (stop) => {
+        const destination = await getDestinationBySlug(stop.slug);
+        return destination ? { ...stop, image: destination.image } : null;
+      }),
+    ),
+  ]);
+
+  const destinationOptions = destinations.map((d) => ({ value: d.slug, label: d.name }));
+  const experienceOptions = experiences.map((e) => ({
+    value: e.slug,
+    label: t.journey.experiences.items[e.slug as keyof typeof t.journey.experiences.items]?.title ?? e.title,
+    tourSlugs: e.tourSlugs,
+  }));
 
   return (
     <>
-      <ScrollHero chapters={heroMedia.chapters} video={heroMedia.video} />
-      <DestinationMarquee destinations={destinations} />
-      <IntroSection image={images.intro} />
-      <DestinationsSection destinations={destinations} />
-      <FeaturedToursSection tours={tours} />
-      <WhySection pillars={pillars} image={images.why} />
-      <ExperiencesSection experiences={experiences} />
-      <FeaturedStorySection story={story} />
-      <GuestHouseSection guestHouse={guestHouse} />
-      <TestimonialsSection testimonials={testimonials} />
-      <JournalSection posts={posts} />
-      <CtaBanner
-        eyebrow="Begin"
-        title={
-          <>
-            Your Mongolia
-            <br />
-            <span className="italic">starts here.</span>
-          </>
-        }
-        description="Tell us how you like to travel. We'll answer with a journey shaped around you — no obligation, no templates."
-        image={images.finalCta}
-        primary={{ label: "Plan my journey", href: routes.tripPlanner }}
-        secondary={{ label: "View all tours", href: routes.tours }}
+      <JourneyRail />
+      <JourneySky sky={images.journeySky} welcome={images.welcome} destinations={destinationOptions} experiences={experienceOptions} />
+      <JourneyArrival />
+      <JourneyCity city={images.ulaanbaatar} stay={images.guestHouse} />
+      <JourneyWilderness stops={stops.filter((s): s is WildStop => s !== null)} cityImage={images.ulaanbaatar} />
+      <JourneyExperiences experiences={experiences.map((e) => ({ slug: e.slug, image: e.image, tourCount: e.tourSlugs.length }))} />
+      <JourneyPlanner tours={tours} destinations={destinationOptions} experiences={experienceOptions} />
+      <div data-journey-end aria-hidden />
+
+      <FeaturedToursSection
+        tours={featured}
+        copy={{ eyebrow: t.home.toursEyebrow, title: t.home.toursTitle, description: t.home.toursBody, cta: t.home.allTours }}
       />
+      <PartnersSection t={t} image={images.partners} />
+      <JournalSection posts={posts} copy={{ eyebrow: t.home.journalEyebrow, title: t.home.journalTitle, cta: t.common.viewAll }} />
     </>
   );
 }

@@ -6,7 +6,7 @@ import type { ImageAsset } from "@/types/common";
  * Every photograph used on the site is declared here exactly once. Components
  * never reference "/images/..." paths directly; mock data references these
  * entries, and pages receive them through services. Replacing a photo (e.g.
- * with Dolgion’s Tour's own photography) is a one-line change in this file.
+ * with Steppeum Tour's own photography) is a one-line change in this file.
  *
  * All current photos are openly licensed images from Wikimedia Commons,
  * self-hosted under /public/images. Attribution data is kept in `credit`
@@ -475,6 +475,17 @@ export const images = {
       author: "Bernard Gagnon",
       license: "CC0",
       sourceUrl: "https://commons.wikimedia.org/wiki/File:View_of_Ulaanbaatar_01.jpg",
+    },
+  },
+  governmentPalace: {
+    src: "/images/ulaanbaatar/government-palace.jpg",
+    alt: "The Government Palace on Sükhbaatar Square, Ulaanbaatar, with the seated statue of Chinggis Khaan at its centre",
+    width: 1920,
+    height: 1135,
+    credit: {
+      author: "Bernard Gagnon",
+      license: "CC0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Government_Palace,_Ulaanbaator.jpg",
     },
   },
 } as const satisfies Record<string, ImageAsset>;

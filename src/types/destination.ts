@@ -25,3 +25,19 @@ export type DestinationSummary = Pick<
   Destination,
   "id" | "slug" | "name" | "region" | "tagline" | "summary" | "image" | "bestSeasons"
 >;
+
+/**
+ * Practical travel facts for a destination page. Kept separate from the
+ * editorial `Destination` so the two can come from different backend tables.
+ */
+export interface DestinationGuide {
+  slug: string;
+  /** Approximate road distance from Ulaanbaatar to a named reference point. */
+  distance: { km: number; to: string };
+  gettingThere: string[];
+  practical: { label: string; value: string }[];
+  /** Experience slugs (see data/experiences.ts) available in this region. */
+  experienceSlugs: string[];
+  /** Accent colour for this destination's page (eyebrows, map pin, numbers). */
+  accent: string;
+}

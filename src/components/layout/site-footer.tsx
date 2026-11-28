@@ -5,7 +5,8 @@ import { Container } from "@/components/ui/container";
 import type { NavGroup } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
 import { siteConfig } from "@/lib/site-config";
-import { LanguageSelector } from "./language-selector";
+import { getDictionary } from "@/i18n/server";
+import { PreferencesMenu } from "./preferences-menu";
 import { Logo } from "./logo";
 
 const socialLinks = [
@@ -14,7 +15,8 @@ const socialLinks = [
   { label: "YouTube", href: siteConfig.social.youtube, Icon: YouTubeIcon },
 ];
 
-export function SiteFooter({ groups }: { groups: readonly NavGroup[] }) {
+export async function SiteFooter({ groups }: { groups: readonly NavGroup[] }) {
+  const t = await getDictionary();
 
   return (
     <footer className="bg-sky-950 text-felt-50">
@@ -23,7 +25,7 @@ export function SiteFooter({ groups }: { groups: readonly NavGroup[] }) {
           <div className="lg:col-span-5">
             <Logo />
             <p className="mt-8 max-w-sm font-display text-2xl leading-snug font-light text-sky-50">
-              {siteConfig.tagline}
+              {t.footer.tagline}
             </p>
             <address className="mt-8 space-y-1 text-sm text-sky-200 not-italic">
               <p>{siteConfig.contact.address}</p>
@@ -38,7 +40,7 @@ export function SiteFooter({ groups }: { groups: readonly NavGroup[] }) {
             </div>
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-6 lg:col-start-7">
+          <nav aria-label={t.nav.explore} className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-6 lg:col-start-7">
             {groups.map((group) => (
               <div key={group.title}>
                 <h2 className="eyebrow text-copper-300">{group.title}</h2>
@@ -76,9 +78,9 @@ export function SiteFooter({ groups }: { groups: readonly NavGroup[] }) {
             ))}
           </ul>
           <div className="flex flex-col gap-4 text-xs text-sky-300 sm:flex-row sm:items-center sm:gap-6">
-            <LanguageSelector placement="top" className="-ml-3 sm:ml-0" />
+            <PreferencesMenu tone="light" placement="top" className="-ml-3 sm:ml-0" />
             <LocaleLink href={`${routes.gallery}#credits`} className="hover:text-white">
-              Photo credits
+              {t.nav.photoCredits}
             </LocaleLink>
             <p>
               Powered by Daniel Knight

@@ -2,6 +2,7 @@
 
 import { Mail } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
+import { usePreferences } from "@/components/providers/preferences-provider";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/lib/site-config";
 import { submitInquiry } from "@/services/inquiry-service";
@@ -20,6 +21,7 @@ type Status = { kind: "idle" } | { kind: "pending" } | { kind: "done"; message: 
 
 export function InquiryForm({ tours, defaultTourSlug, departureLabel, defaultMessage }: InquiryFormProps) {
   const uid = useId();
+  const { locale, currency } = usePreferences();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -34,12 +36,17 @@ export function InquiryForm({ tours, defaultTourSlug, departureLabel, defaultMes
       tourSlug: String(data.get("tourSlug") ?? "") || undefined,
       message: String(data.get("message") ?? ""),
       consent: data.get("consent") === "on",
+      locale,
+      currency,
     };
     setStatus({ kind: "pending" });
     const result = await submitInquiry(payload);
     setStatus({
       kind: "done",
-      message: result.status === "accepted" ? `Thank you — your reference is ${result.reference}.` : result.message,
+      message:
+        result.status === "accepted"
+          ? `Your reference is ${result.reference}. A planner will reply by email — nothing has been booked or charged.`
+          : result.message,
     });
   }
 
@@ -111,7 +118,7 @@ export function InquiryForm({ tours, defaultTourSlug, departureLabel, defaultMes
           className="mt-1 size-5 shrink-0 cursor-pointer accent-sky-950"
         />
         <label htmlFor={`${uid}-consent`} className="text-sm text-charcoal-600">
-          I agree that Dolgion’s Tour may use these details to reply to my enquiry.
+          I agree that Steppeum Tour may use these details to reply to my enquiry.
         </label>
       </div>
       <div className="sm:col-span-2">

@@ -1,17 +1,18 @@
 "use client";
 
-import { Globe2, Menu, Search } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/components/providers/preferences-provider";
 import { LocaleLink, useLocale } from "@/components/shared/locale-link";
 import { buttonClasses } from "@/components/ui/button";
 import { localizePath } from "@/lib/i18n";
 import type { NavItem } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { LanguageSelector } from "./language-selector";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
+import { PreferencesMenu } from "./preferences-menu";
 import { SearchDialog } from "./search-dialog";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -23,24 +24,44 @@ interface SiteHeaderProps {
 /**
  * Transparent over the hero, solid ivory once the page scrolls past it.
  * Every page begins with a dark hero, so light text is safe at the top.
+ * On the home journey it stays transparent (and compact) until the journey ends.
  */
 export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
-  const [scrolled, setScrolled] = useState(false);
+  const t = useT();
+  const [tone, setTone] = useState<"clear" | "glass" | "light">("clear");
+  const scrolled = tone === "light";
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
   const locale = useLocale();
 
   useEffect(() => {
-    // Over the pinned home hero, stay transparent until the hero has played through.
-    const pinnedHero = document.querySelector<HTMLElement>("[data-hero-pin]");
-    const onScroll = () => {
-      const threshold = pinnedHero ? pinnedHero.offsetTop + pinnedHero.offsetHeight - window.innerHeight : 24;
-      setScrolled(window.scrollY > Math.max(threshold, 24));
+    // Dark sections mark themselves with `data-header-overlay`. Over one, the
+    // header keeps light text: fully transparent over the cinematic stages
+    // (`="clear"`, which carry their own scrims) and at the very top of a page,
+    // otherwise on dark glass so it never sits directly on body text.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = 40;
+      const under = Array.from(document.querySelectorAll<HTMLElement>("[data-header-overlay]")).find((section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.top <= line && rect.bottom > line + 40;
+      });
+      const top = window.scrollY <= 24;
+      setTone(under ? (top || under.dataset.headerOverlay === "clear" ? "clear" : "glass") : top ? "clear" : "light");
     };
-    onScroll();
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [pathname]);
 
   const isActive = useCallback(
@@ -53,22 +74,27 @@ export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
+  const iconButton = cn(
+    "inline-flex size-11 items-center justify-center rounded-full transition-colors",
+    scrolled ? "hover:bg-sky-950/5" : "hover:bg-white/10",
+  );
 
   return (
     <>
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,color] duration-500",
-          scrolled
-            ? "bg-felt-100/95 text-sky-950 shadow-[0_1px_0_rgba(11,21,34,0.08)] backdrop-blur-md"
-            : "bg-transparent text-white",
+          tone === "light" && "bg-felt-100/95 text-sky-950 shadow-[0_1px_0_rgba(11,21,34,0.08)] backdrop-blur-md",
+          tone === "glass" && "bg-sky-950/80 text-white shadow-[0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md",
+          // A soft scrim, so the logo and navigation stay legible over bright photography.
+          tone === "clear" && "bg-transparent bg-linear-to-b from-[#03060b]/50 to-transparent text-white",
         )}
       >
-        <div className="mx-auto flex h-20 max-w-[90rem] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
-          <Logo />
+        <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center justify-between gap-4 px-4 sm:h-20 sm:px-8 lg:px-12">
+          <Logo compact />
 
-          <nav aria-label="Main" className="hidden xl:block">
-            <ul className="flex items-center gap-1 xl:gap-3">
+          <nav aria-label={t.nav.main} className="hidden xl:block">
+            <ul className="flex items-center gap-1">
               {primary.map((item) => (
                 <li key={item.href}>
                   <LocaleLink
@@ -83,48 +109,32 @@ export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-1.5">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search"
+              aria-label={t.nav.search}
               aria-haspopup="dialog"
-              className={cn(
-                "inline-flex size-11 items-center justify-center rounded-full transition-colors",
-                scrolled ? "hover:bg-sky-950/5" : "hover:bg-white/10",
-              )}
+              className={iconButton}
             >
               <Search aria-hidden className="size-5" strokeWidth={1.5} />
             </button>
-            <LocaleLink
-              href={routes.explore}
-              aria-label="World map and route planner"
-              title="World map"
-              aria-current={isActive(routes.explore) ? "page" : undefined}
-              className={cn(
-                "hidden size-11 items-center justify-center rounded-full transition-colors sm:inline-flex",
-                scrolled ? "hover:bg-sky-950/5" : "hover:bg-white/10",
-              )}
-            >
-              <Globe2 aria-hidden className="size-5" strokeWidth={1.5} />
-            </LocaleLink>
-            <ThemeToggle className={scrolled ? "hover:bg-sky-950/5" : "hover:bg-white/10"} />
-            <LanguageSelector className="hidden sm:block" tone={scrolled ? "dark" : "light"} />
+            <span className="hidden sm:contents">
+              <ThemeToggle className={scrolled ? "hover:bg-sky-950/5" : "hover:bg-white/10"} />
+            </span>
+            <PreferencesMenu tone={scrolled ? "dark" : "light"} className="hidden sm:block" />
             <div className="ml-2 hidden md:block">
               <LocaleLink href={routes.tripPlanner} className={buttonClasses(scrolled ? "dark" : "light", "md", "whitespace-nowrap")}>
-                Plan your trip
+                {t.nav.planTrip}
               </LocaleLink>
             </div>
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
+              aria-label={t.nav.openMenu}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className={cn(
-                "inline-flex size-11 items-center justify-center rounded-full transition-colors xl:hidden",
-                scrolled ? "hover:bg-sky-950/5" : "hover:bg-white/10",
-              )}
+              className={cn(iconButton, "xl:hidden")}
             >
               <Menu aria-hidden className="size-6" strokeWidth={1.5} />
             </button>

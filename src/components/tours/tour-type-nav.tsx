@@ -1,5 +1,5 @@
 import { LocaleLink } from "@/components/shared/locale-link";
-import { TOUR_TYPE_LABELS } from "@/lib/labels";
+import { getDictionary } from "@/i18n/server";
 import { routes } from "@/lib/routes";
 import { serializeTourFilters } from "@/lib/tour-filters";
 import { cn } from "@/lib/utils";
@@ -8,9 +8,10 @@ import type { TourFilters, TourType } from "@/types/tour";
 const TYPES: (TourType | undefined)[] = [undefined, "private", "group", "custom"];
 
 /** All / Private / Group / Custom tabs. Preserves the other active filters. */
-export function TourTypeNav({ filters }: { filters: TourFilters }) {
+export async function TourTypeNav({ filters }: { filters: TourFilters }) {
+  const t = await getDictionary();
   return (
-    <nav aria-label="Tour types" className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+    <nav aria-label={t.toursPage.filters.type} className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
       <ul className="flex min-w-max gap-2 border-b border-sand-300">
         {TYPES.map((type) => {
           const active = filters.type === type;
@@ -28,7 +29,7 @@ export function TourTypeNav({ filters }: { filters: TourFilters }) {
                   active ? "after:scale-x-100" : "after:scale-x-0",
                 )}
               >
-                {type ? TOUR_TYPE_LABELS[type] : "All journeys"}
+                {type ? t.journey.planner.styles[type] : t.toursPage.all}
               </LocaleLink>
             </li>
           );

@@ -1,4 +1,4 @@
-# Eternal Sky Tour — Frontend (Phase 1)
+# Steppeum Tour — Website
 
 Next.js (App Router) + React + TypeScript (strict) + Tailwind CSS v4 + Framer Motion.
 Site content comes from local mock data through a service layer. Trip plans, the website chat and the staff
@@ -20,8 +20,15 @@ mock data (src/data)  →  services (src/services)  →  pages (src/app/[locale]
 ```
 
 - **Components never import `src/data`.** Pages call async services; services are the single seam to replace with REST calls.
-- **Locales:** every URL is prefixed (`/en/...`). `src/lib/i18n.ts` lists `en mn ko ja zh ru`; only `en` is enabled.
-  `src/proxy.ts` redirects un-prefixed or not-yet-enabled locales to `/en`. Internal links use `<LocaleLink>`.
+- **Locales:** every URL is prefixed (`/en`, `/mn`, `/ja`, `/ko`, `/zh`, `/ru`). UI strings live in
+  `src/i18n/dictionaries/*.ts`; `en.ts` is the source and every other file is typed against it, so a missing key
+  fails the build. Server components call `getDictionary()` (`src/i18n/server.ts`, via `next/root-params`), client
+  components `useT()`. `src/proxy.ts` sends un-prefixed URLs to the visitor's saved language (`NEXT_LOCALE` cookie)
+  or the best `Accept-Language` match. Long-form content in `src/data` (itineraries, destination essays, journal)
+  is English-only for now; pages that show it say so in other languages.
+- **Currencies:** prices are authored and charged in USD. USD, EUR, GBP, JPY, KRW, CNY and MNT are display options;
+  conversions use real reference rates from `/api/fx` (ExchangeRate-API open endpoint, cached 6 h, attribution shown),
+  are rounded and marked "≈". If rates can't be fetched the site shows USD. Set `FX_RATES_URL=off` to disable.
 - **Images:** self-hosted in `public/images`, registered once in `src/data/images.ts` with alt text and attribution.
   They are openly licensed Wikimedia Commons photos — CC BY / CC BY-SA credits are shown on `/en/gallery#credits`.
 - **SEO:** `lib/metadata.ts` (title template, canonical, hreflang, OG/Twitter), `lib/structured-data.ts` (JSON-LD),
@@ -71,10 +78,34 @@ MapLibre v6 loads its Web Worker from a URL, so `npm run dev` / `npm run build` 
 (`scripts/copy-maplibre-worker.mjs`, git-ignored). Regenerate the country data with the commands at the top of
 `scripts/build-world-data.mjs`. Unit tests: `npm test`.
 
+## Home journey
+
+`src/components/journey/`: a pinned, scroll-driven story — dotted globe with flight paths converging on
+Ulaanbaatar (`globe-renderer.ts`, data from `scripts/build-globe-dots.mjs`) → cruise over the clouds → final
+approach and touchdown at Chinggis Khaan International Airport (real photographs) → "Welcome to Mongolia" at the
+Government Palace → arrival services → Ulaanbaatar → a road trip through five landscapes, each with its own
+reveal → experiences → a planner that filters the real tour catalogue. Reduced-motion visitors get still frames.
+
+## Booking and marketplace
+
+- `/book?kind=tour|stay|transfer|experience&item=…` — booking **requests**, saved by the backend
+  (`POST /api/booking-requests`, references `DTR-…`). Nothing is reserved or charged; the UI says so and staff
+  confirm by email. The contact form is stored the same way (`kind: "enquiry"`).
+- `/partners` — local businesses apply to list (`POST /api/partner-applications`, references `DTP-…`).
+  `/partners/[slug]` renders approved profiles from `src/data/partners.ts` (only Steppeum Tour itself today).
+  Planned shapes for listings, pricing, availability and commission are in `src/types/marketplace.ts`.
+- Staff work both queues at `/admin/requests` and `/admin/partners`.
+- **Not built yet (needs a decision/credentials):** online payment (e.g. Stripe — needs an account and keys),
+  email notifications to staff and travellers (needs an email provider), self-serve partner dashboards.
+
 ## Placeholders to replace before launch
 
 - `src/lib/site-config.ts` — domain, email, phone, social URLs (or set `NEXT_PUBLIC_SITE_URL`)
 - `src/data/testimonials.ts` — sample reviews (flagged `isPlaceholder`)
 - `src/data/guest-house.ts` — rooms, rates, address, photos
 - `src/data/legal.ts` — draft booking terms and privacy policy
-- `src/services/inquiry-service.ts` — the trip planner is live; the contact form and newsletter do not submit anywhere yet
+- `src/services/inquiry-service.ts` — the newsletter does not submit anywhere yet
+- `src/data/partners.ts` — Steppeum Tour profile is flagged `isPlaceholder` until verified details are added
+- `src/data/destination-guides.ts` — distances, flight times and permit notes should be checked by operations
+- `src/data/tours.ts` — departure dates and prices are proposals, not live availability
+- Testimonials are no longer shown on the site; `src/data/testimonials.ts` holds samples flagged `isPlaceholder`

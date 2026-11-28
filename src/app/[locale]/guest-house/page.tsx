@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/guest-ho
   return buildPageMetadata({
     locale,
     path: routes.guestHouse,
-    title: "Dolgion’s Tour Guest House, Ulaanbaatar",
+    title: "Steppeum Guest House, Ulaanbaatar",
     description:
       "Quiet rooms in central Ulaanbaatar for travellers before and after their Mongolia journey — breakfast, luggage storage and trip briefings.",
   });
@@ -112,7 +112,7 @@ export default async function GuestHousePage({ params }: PageProps<"/[locale]/gu
           </ul>
 
           <div className="mt-16 rounded-[1.5rem] bg-sand-100 p-8 sm:p-10">
-            <h3 className="eyebrow text-copper-600">Every stay includes</h3>
+            <h3 className="eyebrow text-copper-700">Every stay includes</h3>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {guestHouse.amenities.map((amenity) => (
                 <li key={amenity} className="flex items-center gap-3 text-charcoal-700">

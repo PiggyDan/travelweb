@@ -3,7 +3,14 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 
-from app.models import Sender, TripPlanStatus
+from app.models import (
+    BookingKind,
+    BookingStatus,
+    PartnerApplicationStatus,
+    PartnerCategory,
+    Sender,
+    TripPlanStatus,
+)
 
 
 def _as_utc(value: datetime) -> datetime:
@@ -180,7 +187,135 @@ class AdminOut(ApiModel):
 class AdminSummary(ApiModel):
     new_trip_plans: int
     unread_conversations: int
+    new_booking_requests: int = 0
+    new_partner_applications: int = 0
 
 
 class Ok(ApiModel):
     ok: Literal[True] = True
+
+
+# --- Booking requests -----------------------------------------------------------------------------
+
+Phone = Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] | None
+LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)] | None
+Slug = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80, pattern=r"^[a-z0-9-]+$")] | None
+
+
+class BookingRequestCreate(ApiModel):
+    kind: BookingKind
+    item_slug: Slug = None
+    item_title: Annotated[str, StringConstraints(strip_whitespace=True, max_length=160)] | None = None
+    departure_id: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] | None = None
+    partner_slug: Slug = None
+    start_date: date | None = None
+    end_date: date | None = None
+    adults: int = Field(default=1, ge=1, le=50)
+    children: int = Field(default=0, ge=0, le=30)
+    details: dict[str, Annotated[str, StringConstraints(max_length=200)]] = Field(default_factory=dict, max_length=12)
+
+    full_name: Name
+    email: EmailStr
+    phone: Phone = None
+    country: OptionalShort = None
+    message: LongText = None
+    locale: Annotated[str, StringConstraints(max_length=8)] | None = None
+    currency: Annotated[str, StringConstraints(min_length=3, max_length=3)] | None = None
+    consent: bool
+
+    @model_validator(mode="after")
+    def _check(self) -> "BookingRequestCreate":
+        if not self.consent:
+            raise ValueError("Please agree to be contacted about this request")
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValueError("The end date must be after the start date")
+        if self.kind == BookingKind.enquiry and not self.message:
+            raise ValueError("Please tell us a little about your trip")
+        return self
+
+
+class BookingRequestAccepted(ApiModel):
+    reference: str
+    status: BookingStatus
+
+
+class BookingRequestOut(ApiModel):
+    id: int
+    reference: str
+    kind: BookingKind
+    status: BookingStatus
+    item_slug: str | None
+    item_title: str | None
+    departure_id: str | None
+    partner_slug: str | None
+    start_date: date | None
+    end_date: date | None
+    adults: int
+    children: int
+    details: dict[str, str]
+    full_name: str
+    email: str
+    phone: str | None
+    country: str | None
+    message: str | None
+    locale: str | None
+    currency: str | None
+    admin_notes: str | None
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+
+
+class BookingRequestUpdate(ApiModel):
+    status: BookingStatus | None = None
+    admin_notes: Annotated[str, StringConstraints(max_length=8000)] | None = None
+
+
+# --- Partner applications -------------------------------------------------------------------------
+
+
+class PartnerApplicationCreate(ApiModel):
+    business_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=160)]
+    category: PartnerCategory
+    region: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
+    contact_name: Name
+    email: EmailStr
+    phone: Phone = None
+    website: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] | None = None
+    languages: list[Annotated[str, StringConstraints(max_length=32)]] = Field(default_factory=list, max_length=12)
+    description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=20, max_length=4000)]
+    credentials: LongText = None
+    consent: bool
+
+    @model_validator(mode="after")
+    def _check(self) -> "PartnerApplicationCreate":
+        if not self.consent:
+            raise ValueError("Please agree to be contacted about your application")
+        return self
+
+
+class PartnerApplicationAccepted(ApiModel):
+    reference: str
+
+
+class PartnerApplicationOut(ApiModel):
+    id: int
+    reference: str
+    status: PartnerApplicationStatus
+    business_name: str
+    category: PartnerCategory
+    region: str
+    contact_name: str
+    email: str
+    phone: str | None
+    website: str | None
+    languages: list[str]
+    description: str
+    credentials: str | None
+    admin_notes: str | None
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+
+
+class PartnerApplicationUpdate(ApiModel):
+    status: PartnerApplicationStatus | None = None
+    admin_notes: Annotated[str, StringConstraints(max_length=8000)] | None = None

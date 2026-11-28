@@ -20,6 +20,8 @@ export interface InquiryPayload {
   departureId?: string;
   message: string;
   consent: boolean;
+  locale?: string;
+  currency?: string;
 }
 
 export type ActivityPreference = "relaxed" | "balanced" | "active" | "expedition";
@@ -61,5 +63,63 @@ export type FieldErrors = Partial<Record<string, string>>;
 
 export type TripPlanResult =
   | { status: "accepted"; reference: string; conversationId: number }
+  | { status: "invalid"; message: string; fieldErrors: FieldErrors }
+  | { status: "unavailable"; message: string };
+
+/** What a booking request is for. Mirrors `BookingKind` in backend/app/models.py. */
+export type BookingKind = "tour" | "stay" | "transfer" | "experience" | "enquiry";
+
+/**
+ * POST /api/booking-requests. A request, not a reservation: the backend stores
+ * it as `requested`, and staff confirm availability by email.
+ */
+export interface BookingRequestPayload {
+  kind: BookingKind;
+  itemSlug?: string;
+  itemTitle?: string;
+  departureId?: string;
+  partnerSlug?: string;
+  startDate?: string;
+  endDate?: string;
+  adults: number;
+  children: number;
+  details: Record<string, string>;
+  fullName: string;
+  email: string;
+  phone?: string;
+  country?: string;
+  message?: string;
+  locale?: string;
+  currency?: string;
+  consent: boolean;
+}
+
+export type PartnerCategory =
+  | "guide"
+  | "tour_operator"
+  | "hotel"
+  | "guest_house"
+  | "ger_camp"
+  | "driver"
+  | "restaurant"
+  | "activity";
+
+/** POST /api/partner-applications. Reviewed by staff before anything is published. */
+export interface PartnerApplicationPayload {
+  businessName: string;
+  category: PartnerCategory;
+  region: string;
+  contactName: string;
+  email: string;
+  phone?: string;
+  website?: string;
+  languages: string[];
+  description: string;
+  credentials?: string;
+  consent: boolean;
+}
+
+export type RequestResult =
+  | { status: "accepted"; reference: string }
   | { status: "invalid"; message: string; fieldErrors: FieldErrors }
   | { status: "unavailable"; message: string };

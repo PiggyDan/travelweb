@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import { DestinationMap } from "@/components/destinations/destination-map";
 import { DestinationMosaic } from "@/components/destinations/destination-mosaic";
 import { SeasonGuide } from "@/components/destinations/season-guide";
 import { CtaBanner } from "@/components/shared/cta-banner";
 import { PageHero } from "@/components/shared/page-hero";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
+import { getDictionary } from "@/i18n/server";
 import { resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getPageImages, getSeasonGuides } from "@/services/content-service";
-import { getDestinations } from "@/services/destination-service";
+import { getDestinationPins, getDestinations } from "@/services/destination-service";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/destinations">): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -23,17 +25,28 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/destinat
 }
 
 export default async function DestinationsPage({ params }: PageProps<"/[locale]/destinations">) {
-  await resolveLocale(params);
-  const [destinations, seasons, images] = await Promise.all([getDestinations(), getSeasonGuides(), getPageImages()]);
+  const locale = await resolveLocale(params);
+  const t = await getDictionary(locale);
+  const [destinations, seasons, images, pins] = await Promise.all([getDestinations(), getSeasonGuides(), getPageImages(), getDestinationPins()]);
+  const points = destinations.flatMap((d) => {
+    const pin = pins.find((p) => p.slug === d.slug);
+    return pin ? [{ slug: d.slug, name: d.name, region: d.region, tagline: d.tagline, lat: pin.lat, lon: pin.lon, image: { src: d.image.src, alt: d.image.alt } }] : [];
+  });
 
   return (
     <>
       <PageHero
-        eyebrow="Destinations"
-        title="A country the size of a continent"
-        description="Desert, taiga, glaciers and grassland. Each region of Mongolia has its own light, its own season and its own people."
+        eyebrow={t.destinationsPage.eyebrow}
+        title={t.destinationsPage.title}
+        description={t.destinationsPage.body}
         image={images.destinationsHero}
       />
+
+      <section aria-label={t.destinationsPage.eyebrow} data-header-overlay className="bg-sky-950 py-16 text-felt-50 sm:py-24">
+        <Container>
+          <DestinationMap points={points} exploreTemplate={t.journey.wild.explore} capitalLabel={t.journey.opening.destination} />
+        </Container>
+      </section>
 
       <section aria-labelledby="destinations-intro" className="py-20 sm:py-28">
         <Container className="grid gap-10 lg:grid-cols-12">

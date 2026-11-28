@@ -10,6 +10,7 @@ import { ACCOMMODATION_OPTIONS, ACTIVITY_OPTIONS, BUDGET_OPTIONS } from "@/lib/p
 import { routes } from "@/lib/routes";
 import { submitTripPlan } from "@/services/inquiry-service";
 import type { SelectOption } from "@/types/common";
+import type { TourType } from "@/types/tour";
 import type {
   AccommodationStyle,
   ActivityPreference,
@@ -20,9 +21,20 @@ import type {
 import { ChoiceChips } from "./choice-chips";
 import { Field, Select, TextArea, TextInput } from "./field";
 
+export interface TripPlannerInitial {
+  startDate?: string;
+  adults?: number;
+  interests?: string[];
+  destinations?: string[];
+  budget?: BudgetRange;
+  tourType?: TourType;
+}
+
 interface TripPlannerFormProps {
   interests: SelectOption[];
   destinations: SelectOption[];
+  /** Prefill, e.g. from the home page planner (validated by the page). */
+  initial?: TripPlannerInitial;
 }
 
 function Stepper({ id, label, value, min, max, onChange }: { id: string; label: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
@@ -64,18 +76,18 @@ type Outcome = { kind: "accepted"; reference: string } | { kind: "unavailable"; 
  * Trip planner. On submit the request is saved by the backend, which returns
  * a reference and opens a chat between the traveller and our planners.
  */
-export function TripPlannerForm({ interests, destinations }: TripPlannerFormProps) {
+export function TripPlannerForm({ interests, destinations, initial = {} }: TripPlannerFormProps) {
   const uid = useId();
-  const [startDate, setStartDate] = useState("");
+  const [startDate, setStartDate] = useState(initial.startDate ?? "");
   const [endDate, setEndDate] = useState("");
   const [days, setDays] = useState(10);
-  const [adults, setAdults] = useState(2);
+  const [adults, setAdults] = useState(initial.adults ?? 2);
   const [children, setChildren] = useState(0);
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
-  const [selectedDestinations, setSelectedDestinations] = useState<string[]>([]);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>(initial.interests ?? []);
+  const [selectedDestinations, setSelectedDestinations] = useState<string[]>(initial.destinations ?? []);
   const [activity, setActivity] = useState<ActivityPreference>("balanced");
   const [accommodation, setAccommodation] = useState<AccommodationStyle>("mixed");
-  const [budget, setBudget] = useState<BudgetRange>("2000-3500");
+  const [budget, setBudget] = useState<BudgetRange>(initial.budget ?? "2000-3500");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -105,6 +117,7 @@ export function TripPlannerForm({ interests, destinations }: TripPlannerFormProp
       activityLevel: activity,
       accommodationStyle: accommodation,
       budget,
+      tourType: initial.tourType,
     };
     setPending(true);
     const response = await submitTripPlan(request);

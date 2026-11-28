@@ -26,8 +26,15 @@ export function parseTourFilters(params: SearchParams): TourFilters {
     duration: pick(DURATIONS, firstParam(params.duration)),
     type: pick(TOUR_TYPES, firstParam(params.type)),
     season: pick(SEASONS, firstParam(params.season)),
+    experience: firstParam(params.experience)?.match(/^[a-z0-9-]{1,60}$/)?.[0],
+    travellers: parseTravellers(firstParam(params.travellers)),
     query: query || undefined,
   };
+}
+
+function parseTravellers(value: string | undefined): number | undefined {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 && n <= 50 ? n : undefined;
 }
 
 /** Serialize filters back into a query string (without the leading "?"). */
@@ -38,6 +45,8 @@ export function serializeTourFilters(filters: TourFilters): string {
   if (filters.destination) params.set("destination", filters.destination);
   if (filters.duration) params.set("duration", filters.duration);
   if (filters.season) params.set("season", filters.season);
+  if (filters.experience) params.set("experience", filters.experience);
+  if (filters.travellers) params.set("travellers", String(filters.travellers));
   return params.toString();
 }
 
@@ -45,7 +54,13 @@ export function hasActiveFilters(filters: TourFilters): boolean {
   return Object.values(filters).some(Boolean);
 }
 
-export function matchesTourFilters(tour: TourSummary, filters: TourFilters): boolean {
+/**
+ * `experienceTours` lists the tour slugs of the filtered experience (resolved
+ * by the tour service), so this stays a pure function.
+ */
+export function matchesTourFilters(tour: TourSummary, filters: TourFilters, experienceTours?: readonly string[]): boolean {
+  if (filters.experience && experienceTours && !experienceTours.includes(tour.slug)) return false;
+  if (filters.travellers && tour.groupSize.max < filters.travellers) return false;
   if (filters.type && tour.type !== filters.type) return false;
   if (filters.destination && !tour.destinationSlugs.includes(filters.destination)) return false;
   if (filters.duration && durationBucket(tour.durationDays) !== filters.duration) return false;

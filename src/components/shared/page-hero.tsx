@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Container } from "@/components/ui/container";
 import { ParallaxImage } from "@/components/ui/parallax-image";
 import { Reveal } from "@/components/ui/reveal";
+import { currentLocale, getDictionary } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import type { ImageAsset } from "@/types/common";
 
@@ -16,15 +17,20 @@ interface PageHeroProps {
   top?: ReactNode;
   /** Rendered below the description, e.g. key facts or buttons. */
   children?: ReactNode;
+  /** The page body is fully translated; hides the "content in English" note. */
+  translated?: boolean;
 }
 
 /**
  * Dark, image-led hero used at the top of every inner page. The header is
  * transparent over it, so every page must start with a dark hero.
  */
-export function PageHero({ eyebrow, title, description, image, size = "medium", top, children }: PageHeroProps) {
+export async function PageHero({ eyebrow, title, description, image, size = "medium", top, children, translated = false }: PageHeroProps) {
+  const locale = await currentLocale();
+  const t = await getDictionary(locale);
   return (
     <section
+      data-header-overlay
       className={cn(
         "relative isolate flex items-end overflow-hidden bg-sky-950 text-white",
         size === "large" ? "min-h-[88svh]" : "min-h-[68svh] sm:min-h-[60svh]",
@@ -37,6 +43,9 @@ export function PageHero({ eyebrow, title, description, image, size = "medium", 
       />
       <Container className="pt-36 pb-14 sm:pb-20 lg:pb-24">
         {top && <div className="mb-8">{top}</div>}
+        {locale !== "en" && !translated && (
+          <p className="mb-6 inline-flex rounded-full bg-white/10 px-4 py-1.5 text-xs text-sky-100 backdrop-blur-sm">{t.common.englishOnlyNotice}</p>
+        )}
         <Reveal className="max-w-4xl">
           {eyebrow && <p className="eyebrow mb-5 text-copper-300">{eyebrow}</p>}
           <h1 className="font-display text-[2.75rem] leading-[1.02] font-light tracking-tight text-balance sm:text-6xl lg:text-7xl xl:text-[5.5rem]">

@@ -34,7 +34,9 @@ def test_trip_plan_opens_a_linked_chat(customer: TestClient, admin: TestClient) 
     assert plans[0]["reference"] == reference
     assert plans[0]["status"] == "new"
     assert plans[0]["unreadCount"] == 1
-    assert admin.get("/api/admin/summary").json() == {"newTripPlans": 1, "unreadConversations": 1}
+    summary = admin.get("/api/admin/summary").json()
+    assert summary["newTripPlans"] == 1
+    assert summary["unreadConversations"] == 1
 
 
 def test_chat_round_trip_and_unread_markers(customer: TestClient, admin: TestClient) -> None:

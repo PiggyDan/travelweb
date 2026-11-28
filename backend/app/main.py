@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from app.config import DEV_SECRET_KEY, get_settings
 from app.db import Base, engine
-from app.routers import admin, public
+from app.routers import admin, marketplace, public
 
 
 @asynccontextmanager
@@ -23,6 +23,8 @@ app = FastAPI(title="Eternal Sky Tour API", version="1.0.0", lifespan=lifespan)
 app.include_router(public.router)
 app.include_router(admin.auth_router)
 app.include_router(admin.router)
+app.include_router(marketplace.public_router)
+app.include_router(marketplace.admin_router)
 
 
 @app.get("/api/health", tags=["meta"])

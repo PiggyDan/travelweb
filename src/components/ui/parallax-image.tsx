@@ -27,7 +27,16 @@ export function ParallaxImage({ image, sizes, priority, strength = 8, className 
   return (
     <div ref={ref} className={cn("absolute inset-0 overflow-hidden", className)}>
       <motion.div style={{ y }} className="absolute -inset-y-[12%] inset-x-0 will-change-transform">
-        <Image src={image.src} alt={image.alt} fill priority={priority} sizes={sizes} className="object-cover" />
+        {/* The hero image is usually the LCP element: fetch it first (`priority` is deprecated in Next 16). */}
+        <Image
+          src={image.src}
+          alt={image.alt}
+          fill
+          loading={priority ? "eager" : undefined}
+          fetchPriority={priority ? "high" : undefined}
+          sizes={sizes}
+          className="object-cover"
+        />
       </motion.div>
     </div>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BookingSearch } from "@/components/booking/booking-search";
 import { LocaleLink } from "@/components/shared/locale-link";
 import { PageHero } from "@/components/shared/page-hero";
 import { TourFilters } from "@/components/tours/tour-filters";
@@ -7,52 +8,51 @@ import { TourTypeNav } from "@/components/tours/tour-type-nav";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
-import { TOUR_TYPE_DESCRIPTIONS } from "@/lib/labels";
+import { format } from "@/i18n/format";
+import { getDictionary } from "@/i18n/server";
 import { resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { parseTourFilters } from "@/lib/tour-filters";
 import { getPageImages } from "@/services/content-service";
 import { getTourFilterOptions, getTours } from "@/services/tour-service";
+import type { Season } from "@/types/common";
+import type { DurationBucket, TourType } from "@/types/tour";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/tours">): Promise<Metadata> {
   const locale = await resolveLocale(params);
-  return buildPageMetadata({
-    locale,
-    path: routes.tours,
-    title: "Mongolia Tours",
-    description:
-      "Small-group departures, private journeys and custom itineraries across the Gobi, Altai, Khuvsgul and central Mongolia. Filter by destination, length and season.",
-  });
+  const t = await getDictionary(locale);
+  return buildPageMetadata({ locale, path: routes.tours, title: t.toursPage.title, description: t.toursPage.body });
 }
 
 export default async function ToursPage({ params, searchParams }: PageProps<"/[locale]/tours">) {
-  await resolveLocale(params);
+  const locale = await resolveLocale(params);
+  const t = await getDictionary(locale);
+  const tp = t.toursPage;
   const filters = parseTourFilters(await searchParams);
-  const [tours, options, images] = await Promise.all([
-    getTours(filters),
-    getTourFilterOptions(),
-    getPageImages(),
-  ]);
+  const [tours, rawOptions, images] = await Promise.all([getTours(filters), getTourFilterOptions(), getPageImages()]);
+
+  type ExperienceKey = keyof typeof t.journey.experiences.items;
+  const options = {
+    ...rawOptions,
+    experiences: rawOptions.experiences.map((o) => ({ ...o, label: t.journey.experiences.items[o.value as ExperienceKey]?.title ?? o.label })),
+    durations: rawOptions.durations.map((o) => ({ ...o, label: tp.durations[o.value as DurationBucket] })),
+    types: rawOptions.types.map((o) => ({ ...o, label: t.journey.planner.styles[o.value as TourType] })),
+    seasons: rawOptions.seasons.map((o) => ({ ...o, label: t.labels.seasons[o.value as Season] })),
+  };
 
   return (
     <>
-      <PageHero
-        eyebrow="Tours"
-        title="Journeys across Mongolia"
-        description="Every itinerary is a starting point. Join a small group, travel privately, or let us build something entirely your own."
-        image={images.toursHero}
-      />
+      <PageHero eyebrow={tp.eyebrow} title={tp.title} description={tp.body} image={images.toursHero}>
+        <BookingSearch destinations={options.destinations} experiences={options.experiences} className="max-w-4xl" />
+      </PageHero>
 
       <section aria-labelledby="tour-results-title" className="py-16 sm:py-24">
         <Container>
           <h2 id="tour-results-title" className="sr-only">
-            Available tours
+            {tp.title}
           </h2>
           <TourTypeNav filters={filters} />
-          {filters.type && (
-            <p className="mt-5 text-charcoal-600">{TOUR_TYPE_DESCRIPTIONS[filters.type]}</p>
-          )}
 
           <div className="mt-8">
             <TourFilters filters={filters} options={options} />
@@ -60,18 +60,13 @@ export default async function ToursPage({ params, searchParams }: PageProps<"/[l
 
           <div className="mt-10 mb-8 flex flex-wrap items-baseline justify-between gap-4" aria-live="polite">
             <p className="text-sm text-charcoal-600">
-              <span className="font-semibold text-sky-950">{tours.length}</span>{" "}
-              {tours.length === 1 ? "journey" : "journeys"}
-              {filters.query && (
-                <>
-                  {" "}
-                  matching <span className="font-semibold text-sky-950">“{filters.query}”</span>
-                </>
-              )}
+              <span className="font-semibold text-sky-950">{tours.length === 1 ? tp.result : format(tp.results, { count: tours.length })}</span>
+              {filters.travellers && <> · {format(tp.forTravellers, { count: filters.travellers })}</>}
+              {filters.query && <> · {format(tp.matching, { query: filters.query })}</>}
             </p>
-            {filters.query && (
+            {(filters.query || filters.travellers) && (
               <LocaleLink href={routes.tours} className="text-sm font-semibold text-copper-600 underline-offset-4 hover:underline">
-                Clear search
+                {tp.clear}
               </LocaleLink>
             )}
           </div>
@@ -80,15 +75,15 @@ export default async function ToursPage({ params, searchParams }: PageProps<"/[l
             <TourGrid tours={tours} />
           ) : (
             <EmptyState
-              title="No journeys match — yet"
-              description="Try widening your filters, or tell us what you have in mind and we'll design it for you."
+              title={tp.emptyTitle}
+              description={tp.emptyBody}
               action={
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <ButtonLink href={routes.tours} variant="outline-dark">
-                    Show all tours
+                    {tp.showAll}
                   </ButtonLink>
                   <ButtonLink href={routes.tripPlanner} variant="dark">
-                    Design my journey
+                    {tp.design}
                   </ButtonLink>
                 </div>
               }

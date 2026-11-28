@@ -1,11 +1,13 @@
 import { BedDouble, Route, Utensils } from "lucide-react";
-import { MEAL_LABELS } from "@/lib/labels";
+import { format } from "@/i18n/format";
+import { getDictionary } from "@/i18n/server";
 import type { ItineraryDay } from "@/types/tour";
 import { TourSection } from "./tour-section";
 
-export function TourItinerary({ days }: { days: readonly ItineraryDay[] }) {
+export async function TourItinerary({ days }: { days: readonly ItineraryDay[] }) {
+  const t = await getDictionary();
   return (
-    <TourSection id="itinerary" eyebrow="Day by day" title="The journey">
+    <TourSection id="itinerary" eyebrow={t.tour.dayByDay} title={t.tour.theJourney}>
       <ol className="relative">
         {days.map((day, index) => {
           const isLast = index === days.length - 1;
@@ -15,7 +17,7 @@ export function TourItinerary({ days }: { days: readonly ItineraryDay[] }) {
                 <span aria-hidden className="absolute top-14 bottom-2 left-[1.625rem] w-px bg-sand-300 sm:left-8" />
               )}
               <div className="flex size-13 flex-col items-center justify-center rounded-full border border-sand-300 bg-felt-50 sm:size-16">
-                <span className="text-[0.5625rem] font-semibold tracking-[0.18em] text-charcoal-500 uppercase">Day</span>
+                <span className="text-[0.5625rem] font-semibold tracking-[0.18em] text-charcoal-500 uppercase">{format(t.tour.dayLabel, { day: "" }).trim()}</span>
                 <span className="font-display text-lg leading-none text-sky-950 sm:text-xl">{day.day}</span>
               </div>
               <div className="pt-2">
@@ -25,21 +27,21 @@ export function TourItinerary({ days }: { days: readonly ItineraryDay[] }) {
                   {day.overnight !== "—" && (
                     <li className="inline-flex items-center gap-1.5">
                       <BedDouble aria-hidden className="size-3.5 text-copper-600" />
-                      <span className="sr-only">Overnight: </span>
+                      <span className="sr-only">{t.tour.overnight}: </span>
                       {day.overnight}
                     </li>
                   )}
                   {day.meals.length > 0 && (
                     <li className="inline-flex items-center gap-1.5">
                       <Utensils aria-hidden className="size-3.5 text-copper-600" />
-                      <span className="sr-only">Meals: </span>
-                      {day.meals.map((meal) => MEAL_LABELS[meal]).join(", ")}
+                      <span className="sr-only">{t.tour.meals}: </span>
+                      {day.meals.map((meal) => t.labels.meals[meal]).join(", ")}
                     </li>
                   )}
                   {day.distanceKm && (
                     <li className="inline-flex items-center gap-1.5">
                       <Route aria-hidden className="size-3.5 text-copper-600" />
-                      <span className="sr-only">Distance: </span>~{day.distanceKm} km
+                      {format(t.tour.distance, { km: day.distanceKm })}
                     </li>
                   )}
                 </ul>
