@@ -7,8 +7,18 @@ from app.config import get_settings
 
 settings = get_settings()
 
+
+def _sqlalchemy_url(url: str) -> str:
+    """Hosted Postgres (e.g. Neon on Vercel) hands out `postgres://` or `postgresql://` URLs,
+    which SQLAlchemy maps to psycopg2. This project ships psycopg 3, so name that driver."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 engine = create_engine(
-    settings.database_url,
+    _sqlalchemy_url(settings.database_url),
     # SQLite connections are shared across FastAPI's threadpool.
     connect_args={"check_same_thread": False} if settings.database_url.startswith("sqlite") else {},
     pool_pre_ping=True,
