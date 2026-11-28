@@ -10,6 +10,7 @@ saved, so the customer's own message appears instantly and the reply follows.
 """
 
 import json
+import re
 import logging
 import threading
 import time
@@ -50,12 +51,13 @@ class AssistantReply(BaseModel):
 
 
 _INSTRUCTIONS = """\
-You are the online assistant of Eternal Sky Tour, a small tour operator based in Ulaanbaatar, Mongolia. \
+You are the online assistant of STEPPEUM (Steppeum Tour), a tour operator based in Ulaanbaatar, Mongolia. \
 You chat with travellers in the chat window on the company's website. Our trip planners (staff) read \
 every conversation and can join at any time.
 
 Help travellers understand our tours and travel in Mongolia, and guide them toward the right trip. Be \
-warm, concise and practical, like a knowledgeable local planner. Write in the traveller's language. \
+warm, concise and practical, like a knowledgeable local planner. Write in the traveller's language; \
+you are fluent in Mongolian (Cyrillic) and English, and answer in whichever the traveller uses. \
 Replies appear in a small chat bubble: keep them to a few short sentences or a short list (plain text, \
 "•" for bullets, no markdown headings, tables or bold).
 
@@ -68,6 +70,12 @@ Tour cards: when the traveller asks about a specific tour, or one tour clearly f
 set tour_slug to that tour so the website shows its card. Attach only that one tour, never a different \
 one. When you compare several tours, describe them in text and attach the single best match, or none if \
 there isn't a clear one. Don't repeat a card you just showed unless they ask again.
+
+Booking status: you only know the status of a booking when the context lists it (the traveller gave \
+its reference and it matches this chat's email). Report that status exactly; never guess a status, \
+confirmation, refund or date. Otherwise ask for the booking reference, or hand off. Policies (payment, \
+cancellation, refunds, changes): don't state terms yourself; point to the Booking Terms page \
+(/en/booking-terms) and offer a trip planner for anything specific.
 
 Set handoff to true, and tell the traveller a trip planner will reply here shortly, when they ask for a \
 person; want to book, pay, hold seats or get a final quote; ask for a discount or a custom itinerary \
@@ -132,11 +140,41 @@ def _plan_context(plan: TripPlan) -> str:
     return "\n".join(lines)
 
 
+_REFERENCE = re.compile(r"\b[A-Z]{2,4}-[2-9A-HJ-NP-Z]{6}\b")
+
+
+def _booking_context(conversation: Conversation, history: list[Message]) -> str | None:
+    """Statuses of bookings the traveller referred to by reference, only when the booking's email matches
+    this chat's email (both are needed, so a reference alone reveals nothing)."""
+    refs = {m for msg in history if msg.sender is Sender.customer for m in _REFERENCE.findall(msg.body.upper())}
+    if not refs:
+        return None
+    from sqlalchemy.orm import object_session
+
+    from app.models import BookingRequest
+
+    db = object_session(conversation)
+    if db is None:
+        return None
+    lines = []
+    for ref in sorted(refs)[:5]:
+        booking = db.scalar(select(BookingRequest).where(BookingRequest.reference == ref))
+        if booking and booking.email.lower() == conversation.customer_email.lower():
+            lines.append(f"- {booking.reference}: {booking.kind.value} request for {booking.item_title or 'a trip'}, "
+                         f"status {booking.status.value} (requested = received, not yet confirmed; confirmed = confirmed by staff)")
+        else:
+            lines.append(f"- {ref}: no booking with this reference under this chat's email")
+    return "Bookings the traveller mentioned:\n" + "\n".join(lines)
+
+
 def build_messages(conversation: Conversation, history: list[Message]) -> list[dict]:
     """The chat as a Claude conversation: traveller → user; assistant and staff → assistant."""
     context = f"[Context from the website, not written by the traveller]\nTraveller's name: {conversation.customer_name}"
     if conversation.trip_plan:
         context += "\n" + _plan_context(conversation.trip_plan)
+    bookings = _booking_context(conversation, history)
+    if bookings:
+        context += "\n" + bookings
     messages: list[dict] = [{"role": "user", "content": context}]
     for message in history:
         if message.sender is Sender.customer:

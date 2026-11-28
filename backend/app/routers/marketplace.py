@@ -29,6 +29,7 @@ from app.schemas import (
     PartnerApplicationOut,
     PartnerApplicationUpdate,
 )
+from app.rbac import require
 from app.security import get_current_admin, new_reference
 
 public_router = APIRouter(prefix="/api", tags=["marketplace"])
@@ -78,7 +79,7 @@ def create_partner_application(
 # --- Staff --------------------------------------------------------------------------------------
 
 
-@admin_router.get("/booking-requests", response_model=list[BookingRequestOut])
+@admin_router.get("/booking-requests", response_model=list[BookingRequestOut], dependencies=[Depends(require("orders.view"))])
 def list_booking_requests(
     status_filter: BookingStatus | None = Query(default=None, alias="status"),
     kind: BookingKind | None = None,
@@ -92,7 +93,7 @@ def list_booking_requests(
     return list(db.scalars(query))
 
 
-@admin_router.patch("/booking-requests/{request_id}", response_model=BookingRequestOut)
+@admin_router.patch("/booking-requests/{request_id}", response_model=BookingRequestOut, dependencies=[Depends(require("orders.edit"))])
 def update_booking_request(
     request_id: int, payload: BookingRequestUpdate, db: Session = Depends(get_db)
 ) -> BookingRequest:
@@ -104,7 +105,7 @@ def update_booking_request(
     return row
 
 
-@admin_router.get("/partner-applications", response_model=list[PartnerApplicationOut])
+@admin_router.get("/partner-applications", response_model=list[PartnerApplicationOut], dependencies=[Depends(require("crm.view"))])
 def list_partner_applications(
     status_filter: PartnerApplicationStatus | None = Query(default=None, alias="status"),
     db: Session = Depends(get_db),
@@ -115,7 +116,7 @@ def list_partner_applications(
     return list(db.scalars(query))
 
 
-@admin_router.patch("/partner-applications/{application_id}", response_model=PartnerApplicationOut)
+@admin_router.patch("/partner-applications/{application_id}", response_model=PartnerApplicationOut, dependencies=[Depends(require("crm.manage"))])
 def update_partner_application(
     application_id: int, payload: PartnerApplicationUpdate, db: Session = Depends(get_db)
 ) -> PartnerApplication:

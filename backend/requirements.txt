@@ -5,6 +5,7 @@ psycopg[binary]>=3.2  # Postgres driver for production DATABASE_URL
 pydantic>=2.8
 pydantic-settings>=2.4
 email-validator>=2.2
+python-multipart>=0.0.20  # file uploads (staff profile pictures)
 PyJWT>=2.9
 argon2-cffi>=23.1
 anthropic>=1.11,<2  # chat assistant (Claude)

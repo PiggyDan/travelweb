@@ -1,12 +1,16 @@
 """Staff endpoints: sign-in, trip plan management and the chat inbox. All except login require a session."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from datetime import UTC, datetime, timedelta
+
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.audit import audit, client_ip
 from app.chat import add_message, last_messages, latest_message_id, messages_after, unread_counts
 from app.config import get_settings
 from app.db import get_db
+from app.hub_models import AuditLog, StaffProfile, StaffStatus
 from app.models import (
     AdminUser,
     BookingRequest,
@@ -33,6 +37,7 @@ from app.schemas import (
     TripPlanSummary,
     TripPlanUpdate,
 )
+from app.rbac import require
 from app.security import ADMIN_COOKIE, create_admin_token, get_current_admin, hash_password, verify_password
 
 _settings = get_settings()
@@ -47,14 +52,52 @@ _DUMMY_HASH = hash_password("not-a-real-password")
 # --- Auth ---------------------------------------------------------------------------------------
 
 
+_LOGIN_WINDOW = timedelta(minutes=15)
+_LOGIN_MAX_FAILURES = 8
+
+
+def _recent_failures(db: Session, identifier: str, ip: str | None) -> int:
+    since = datetime.now(UTC) - _LOGIN_WINDOW
+    query = select(func.count()).select_from(AuditLog).where(
+        AuditLog.action == "auth.login_failed", AuditLog.created_at >= since
+    )
+    # Per account and per address, so one attacker can't lock everyone out and can't spray accounts.
+    by_account = db.scalar(query.where(AuditLog.entity_id == identifier[:40])) or 0
+    by_ip = db.scalar(query.where(AuditLog.ip == ip)) or 0 if ip else 0
+    return max(by_account, by_ip // 3)
+
+
 @auth_router.post("/login", response_model=AdminOut)
-def login(payload: LoginRequest, response: Response, db: Session = Depends(get_db)) -> AdminUser:
-    admin = db.scalar(select(AdminUser).where(func.lower(AdminUser.email) == str(payload.email).lower()))
-    if not verify_password(admin.password_hash if admin else _DUMMY_HASH, payload.password) or admin is None:
+def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)) -> AdminUser:
+    identifier = str(payload.email).strip().lower()
+    ip = client_ip(request)
+    if _recent_failures(db, identifier, ip) >= _LOGIN_MAX_FAILURES:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many attempts. Please wait 15 minutes and try again.")
+
+    # Sign in with an email address or a hub username.
+    admin = db.scalar(select(AdminUser).where(func.lower(AdminUser.email) == identifier))
+    if admin is None:
+        profile = db.scalar(select(StaffProfile).where(func.lower(StaffProfile.username) == identifier))
+        admin = db.get(AdminUser, profile.user_id) if profile else None
+    password_ok = verify_password(admin.password_hash if admin else _DUMMY_HASH, payload.password)
+    profile = db.get(StaffProfile, admin.id) if admin else None
+    inactive = profile is not None and profile.status is not StaffStatus.active
+    if not password_ok or admin is None or inactive:
+        audit(db, None, "auth.login_failed", f"Failed sign-in for {identifier[:80]}", entity_type="login",
+              entity_id=identifier[:40], request=request)
+        db.commit()
+        if password_ok and inactive:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "This account is suspended or deactivated.")
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
+
+    if profile is not None:
+        profile.last_login_at = datetime.now(UTC)
+        profile.last_active_at = profile.last_login_at
+    audit(db, admin, "auth.login", f"{admin.name} signed in", entity_type="staff", entity_id=admin.id, request=request)
+    db.commit()
     response.set_cookie(
         ADMIN_COOKIE,
-        create_admin_token(admin.id),
+        create_admin_token(admin.id, profile.session_version if profile else 1),
         max_age=_settings.admin_session_hours * 3600,
         httponly=True,
         secure=_settings.cookie_secure,
@@ -65,14 +108,18 @@ def login(payload: LoginRequest, response: Response, db: Session = Depends(get_d
 
 
 @auth_router.post("/logout", response_model=Ok)
-def logout(response: Response) -> Ok:
+def logout(request: Request, response: Response, db: Session = Depends(get_db),
+           esk_admin: str | None = Cookie(default=None)) -> Ok:
+    if esk_admin:
+        try:
+            admin = get_current_admin(esk_admin, db)
+            audit(db, admin, "auth.logout", f"{admin.name} signed out", entity_type="staff", entity_id=admin.id,
+                  request=request)
+            db.commit()
+        except HTTPException:
+            pass
     response.delete_cookie(ADMIN_COOKIE, path="/")
     return Ok()
-
-
-@router.get("/me", response_model=AdminOut)
-def me(admin: AdminUser = Depends(get_current_admin)) -> AdminUser:
-    return admin
 
 
 @router.get("/summary", response_model=AdminSummary)
@@ -111,7 +158,7 @@ def _with_chat(db: Session, plans: list[TripPlan], model: type[TripPlanSummary])
     return out
 
 
-@router.get("/trip-plans", response_model=list[TripPlanSummary])
+@router.get("/trip-plans", response_model=list[TripPlanSummary], dependencies=[Depends(require("orders.view"))])
 def list_trip_plans(
     status_filter: TripPlanStatus | None = Query(default=None, alias="status"),
     q: str | None = Query(default=None, max_length=120),
@@ -135,12 +182,12 @@ def _get_plan(db: Session, plan_id: int) -> TripPlan:
     return plan
 
 
-@router.get("/trip-plans/{plan_id}", response_model=TripPlanDetail)
+@router.get("/trip-plans/{plan_id}", response_model=TripPlanDetail, dependencies=[Depends(require("orders.view"))])
 def get_trip_plan(plan_id: int, db: Session = Depends(get_db)) -> TripPlanSummary:
     return _with_chat(db, [_get_plan(db, plan_id)], TripPlanDetail)[0]
 
 
-@router.patch("/trip-plans/{plan_id}", response_model=TripPlanDetail)
+@router.patch("/trip-plans/{plan_id}", response_model=TripPlanDetail, dependencies=[Depends(require("orders.edit"))])
 def update_trip_plan(plan_id: int, payload: TripPlanUpdate, db: Session = Depends(get_db)) -> TripPlanSummary:
     plan = _get_plan(db, plan_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
@@ -174,7 +221,7 @@ def _summaries(db: Session, conversations: list[Conversation]) -> list[AdminConv
     ]
 
 
-@router.get("/conversations", response_model=list[AdminConversationSummary])
+@router.get("/conversations", response_model=list[AdminConversationSummary], dependencies=[Depends(require("support.view"))])
 def list_conversations(db: Session = Depends(get_db)) -> list[AdminConversationSummary]:
     conversations = list(db.scalars(select(Conversation).order_by(Conversation.last_message_at.desc()).limit(300)))
     return _summaries(db, conversations)
@@ -187,7 +234,7 @@ def _get_conversation(db: Session, conversation_id: int) -> Conversation:
     return conversation
 
 
-@router.get("/conversations/{conversation_id}", response_model=AdminConversation)
+@router.get("/conversations/{conversation_id}", response_model=AdminConversation, dependencies=[Depends(require("support.view"))])
 def get_conversation(
     conversation_id: int, after: int = Query(default=0, ge=0), db: Session = Depends(get_db)
 ) -> AdminConversation:
@@ -199,7 +246,10 @@ def get_conversation(
 
 
 @router.post(
-    "/conversations/{conversation_id}/messages", response_model=MessageOut, status_code=status.HTTP_201_CREATED
+    "/conversations/{conversation_id}/messages",
+    response_model=MessageOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require("support.edit"))],
 )
 def reply(
     conversation_id: int,
@@ -218,7 +268,7 @@ def reply(
     return MessageOut.model_validate(message)
 
 
-@router.patch("/conversations/{conversation_id}", response_model=AdminConversationSummary)
+@router.patch("/conversations/{conversation_id}", response_model=AdminConversationSummary, dependencies=[Depends(require("support.edit"))])
 def update_conversation(
     conversation_id: int, payload: ConversationUpdate, db: Session = Depends(get_db)
 ) -> AdminConversationSummary:
@@ -229,7 +279,7 @@ def update_conversation(
     return _summaries(db, [conversation])[0]
 
 
-@router.post("/conversations/{conversation_id}/read", response_model=Ok)
+@router.post("/conversations/{conversation_id}/read", response_model=Ok, dependencies=[Depends(require("support.view"))])
 def mark_read(conversation_id: int, db: Session = Depends(get_db)) -> Ok:
     conversation = _get_conversation(db, conversation_id)
     conversation.admin_last_read_id = latest_message_id(db, conversation.id)

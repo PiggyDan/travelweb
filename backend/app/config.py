@@ -33,6 +33,13 @@ class Settings(BaseSettings):
     # Where the website runs; the assistant reads the tour catalog from {site_url}/catalog.json.
     site_url: str = "http://127.0.0.1:3000"
 
+    # --- Business Hub internal assistant (app/hub_ai.py) ---
+    # Off by default: no AI calls (and no cost) until the owner switches it on.
+    hub_ai_enabled: bool = False
+    # "anthropic" (Claude), or "mock" for a labelled development stub that never calls an API.
+    hub_ai_provider: str = "anthropic"
+    hub_ai_model: str = "claude-opus-5-5"
+
 
 @lru_cache
 def get_settings() -> Settings:

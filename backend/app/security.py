@@ -30,9 +30,13 @@ def verify_password(password_hash: str, password: str) -> bool:
         return False
 
 
-def create_admin_token(admin_id: int) -> str:
+def create_admin_token(admin_id: int, session_version: int = 1) -> str:
     expires = datetime.now(UTC) + timedelta(hours=_settings.admin_session_hours)
-    return jwt.encode({"sub": str(admin_id), "exp": expires}, _settings.secret_key, algorithm="HS256")
+    # `sv` ties the token to the account's session version: suspending someone or resetting their
+    # password bumps it, which ends every session they had open.
+    return jwt.encode(
+        {"sub": str(admin_id), "sv": session_version, "exp": expires}, _settings.secret_key, algorithm="HS256"
+    )
 
 
 def get_current_admin(
@@ -45,9 +49,16 @@ def get_current_admin(
     try:
         payload = jwt.decode(esk_admin, _settings.secret_key, algorithms=["HS256"])
         admin = db.get(AdminUser, int(payload["sub"]))
-    except (jwt.PyJWTError, KeyError, ValueError):
+        token_version = int(payload.get("sv", 1))
+    except (jwt.PyJWTError, KeyError, ValueError, TypeError):
         raise unauthorized from None
     if admin is None:
+        raise unauthorized
+    # Imported here: hub_models imports this module's dependencies, not the other way round.
+    from app.hub_models import StaffProfile, StaffStatus
+
+    profile = db.get(StaffProfile, admin.id)
+    if profile is not None and (profile.status is not StaffStatus.active or profile.session_version != token_version):
         raise unauthorized
     return admin
 

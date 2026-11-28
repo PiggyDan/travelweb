@@ -4,7 +4,8 @@ from fastapi import FastAPI
 
 from app.config import DEV_SECRET_KEY, get_settings
 from app.db import Base, engine
-from app.routers import admin, marketplace, public
+from app import hub_models  # noqa: F401  (registers the hub tables for create_all)
+from app.routers import admin, hub_ai, hub_crm, hub_ops, hub_staff, hub_work, marketplace, public
 
 
 @asynccontextmanager
@@ -25,6 +26,12 @@ app.include_router(admin.auth_router)
 app.include_router(admin.router)
 app.include_router(marketplace.public_router)
 app.include_router(marketplace.admin_router)
+app.include_router(hub_staff.router)
+app.include_router(hub_staff.public_router)
+app.include_router(hub_crm.router)
+app.include_router(hub_ops.router)
+app.include_router(hub_work.router)
+app.include_router(hub_ai.router)
 
 
 @app.get("/api/health", tags=["meta"])
