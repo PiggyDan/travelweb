@@ -109,9 +109,9 @@ export function AdminChat({
   return (
     <div className={cn("flex min-h-0 flex-col overflow-hidden", className)}>
       {ai && (
-        <div className="flex items-center justify-between gap-3 border-b border-sand-200 bg-felt-50 px-4 py-2.5">
-          <p className="inline-flex items-center gap-2 text-xs text-charcoal-600">
-            <Sparkles aria-hidden className="size-3.5 text-copper-500" />
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--hub-border)] bg-white/[0.04] px-4 py-2.5">
+          <p className="inline-flex items-center gap-2 text-xs text-[var(--hub-text)]">
+            <Sparkles aria-hidden className="size-3.5 text-[var(--hub-gold)]" />
             {ai.enabled ? "AI assistant is answering" : "AI assistant is off: you're answering"}
           </p>
           <button
@@ -122,13 +122,13 @@ export function AdminChat({
             onClick={toggleAi}
             className={cn(
               "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
-              ai.enabled ? "bg-copper-500" : "bg-sand-300",
+              ai.enabled ? "bg-[var(--hub-accent-strong)]" : "bg-white/10",
             )}
           >
             <span
               aria-hidden
               className={cn(
-                "inline-block size-5 rounded-full bg-white shadow transition-transform",
+                "inline-block size-5 rounded-full bg-white/[0.04] shadow transition-transform",
                 ai.enabled ? "translate-x-5.5" : "translate-x-0.5",
               )}
             />
@@ -136,9 +136,9 @@ export function AdminChat({
         </div>
       )}
       {loaded ? (
-        <MessageList messages={messages} viewer="admin" typing={ai?.pending} className="min-h-0 flex-1 bg-sand-50" />
+        <MessageList messages={messages} viewer="admin" typing={ai?.pending} className="min-h-0 flex-1 bg-white/[0.04]" />
       ) : (
-        <p className="flex-1 p-6 text-sm text-charcoal-500">Loading…</p>
+        <p className="flex-1 p-6 text-sm text-[var(--hub-text-2)]">Loading…</p>
       )}
       {error && <p className="px-4 pb-1 text-xs text-red-700">{error}</p>}
       <Composer onSend={send} placeholder="Reply to the traveller…" disabled={!loaded} />

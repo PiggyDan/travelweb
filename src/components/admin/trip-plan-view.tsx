@@ -50,7 +50,7 @@ export function TripPlanView({ id, labels }: { id: number; labels: Record<string
   }
 
   if (error) return <p className="p-10 text-sm text-red-700">{error}</p>;
-  if (!plan) return <p className="p-10 text-sm text-charcoal-500">Loading…</p>;
+  if (!plan) return <p className="p-10 text-sm text-[var(--hub-text-2)]">Loading…</p>;
 
   const savedNotes = plan.adminNotes ?? "";
   const named = (values: string[]) => values.map((v) => labels[v] ?? v).join(", ") || "—";
@@ -68,15 +68,15 @@ export function TripPlanView({ id, labels }: { id: number; labels: Record<string
   return (
     <div className="grid min-h-svh lg:grid-cols-[minmax(0,1fr)_26rem]">
       <div className="p-5 sm:p-8 lg:p-10">
-        <Link href="/admin" className="inline-flex items-center gap-2 text-sm text-charcoal-500 hover:text-sky-950">
+        <Link href="/admin" className="inline-flex items-center gap-2 text-sm text-[var(--hub-text-2)] hover:text-white">
           <ArrowLeft aria-hidden className="size-4" /> All trip plans
         </Link>
 
         <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-xs text-charcoal-500">{plan.reference}</p>
-            <h1 className="mt-1 font-display text-4xl font-light text-sky-950">{plan.fullName}</h1>
-            <p className="mt-2 text-sm text-charcoal-500">
+            <p className="font-mono text-xs text-[var(--hub-text-2)]">{plan.reference}</p>
+            <h1 className="mt-1 font-display text-4xl font-light text-white">{plan.fullName}</h1>
+            <p className="mt-2 text-sm text-[var(--hub-text-2)]">
               Received {formatWhen(plan.createdAt)}
               {plan.country ? ` · from ${plan.country}` : ""}
             </p>
@@ -85,36 +85,36 @@ export function TripPlanView({ id, labels }: { id: number; labels: Record<string
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3 text-sm">
-          <a href={`mailto:${plan.email}?subject=Your Mongolia journey (${plan.reference})`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-sand-300 px-4 text-sky-950 hover:border-sky-950">
+          <a href={`mailto:${plan.email}?subject=Your Mongolia journey (${plan.reference})`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--hub-border-strong)] px-4 text-white hover:border-[var(--hub-accent)]">
             <Mail aria-hidden className="size-4" /> {plan.email}
           </a>
           {plan.phone && (
-            <a href={`tel:${plan.phone.replace(/[^+\d]/g, "")}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-sand-300 px-4 text-sky-950 hover:border-sky-950">
+            <a href={`tel:${plan.phone.replace(/[^+\d]/g, "")}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--hub-border-strong)] px-4 text-white hover:border-[var(--hub-accent)]">
               <Phone aria-hidden className="size-4" /> {plan.phone}
             </a>
           )}
         </div>
 
-        <dl className="mt-8 grid gap-x-8 gap-y-5 rounded-2xl bg-felt-50 p-6 ring-1 ring-sand-200 sm:grid-cols-2">
+        <dl className="mt-8 grid gap-x-8 gap-y-5 rounded-2xl bg-white/[0.04] p-6 ring-1 ring-white/10 sm:grid-cols-2">
           {facts.map(([label, value]) => (
             <div key={label}>
-              <dt className="text-xs font-semibold tracking-wide text-charcoal-500 uppercase">{label}</dt>
-              <dd className="mt-1 text-sm text-charcoal-900">{value}</dd>
+              <dt className="text-xs font-semibold tracking-wide text-[var(--hub-text-2)] uppercase">{label}</dt>
+              <dd className="mt-1 text-sm text-[var(--hub-text)]">{value}</dd>
             </div>
           ))}
           {plan.message && (
             <div className="sm:col-span-2">
-              <dt className="text-xs font-semibold tracking-wide text-charcoal-500 uppercase">Their message</dt>
-              <dd className="mt-1 text-sm whitespace-pre-wrap text-charcoal-900">{plan.message}</dd>
+              <dt className="text-xs font-semibold tracking-wide text-[var(--hub-text-2)] uppercase">Their message</dt>
+              <dd className="mt-1 text-sm whitespace-pre-wrap text-[var(--hub-text)]">{plan.message}</dd>
             </div>
           )}
         </dl>
 
-        <section aria-labelledby="manage" className="mt-8 rounded-2xl bg-felt-50 p-6 ring-1 ring-sand-200">
-          <h2 id="manage" className="font-display text-xl text-sky-950">
+        <section aria-labelledby="manage" className="mt-8 rounded-2xl bg-white/[0.04] p-6 ring-1 ring-white/10">
+          <h2 id="manage" className="font-display text-xl text-white">
             Manage
           </h2>
-          <label htmlFor="status" className="mt-4 mb-2 block text-sm font-semibold text-sky-950">
+          <label htmlFor="status" className="mt-4 mb-2 block text-sm font-semibold text-white">
             Status
           </label>
           <select
@@ -122,7 +122,7 @@ export function TripPlanView({ id, labels }: { id: number; labels: Record<string
             value={plan.status}
             disabled={saving}
             onChange={(event) => update({ status: event.target.value as TripPlanStatus })}
-            className="min-h-11 w-full max-w-xs rounded-xl border border-sand-300 bg-white px-3 text-sm"
+            className="min-h-11 w-full max-w-xs rounded-xl border border-[var(--hub-border-strong)] bg-white/[0.04] px-3 text-sm"
           >
             {STATUSES.map((value) => (
               <option key={value} value={value}>
@@ -130,8 +130,8 @@ export function TripPlanView({ id, labels }: { id: number; labels: Record<string
               </option>
             ))}
           </select>
-          <label htmlFor="notes" className="mt-5 mb-2 block text-sm font-semibold text-sky-950">
-            Internal notes <span className="font-normal text-charcoal-500">(only staff see these)</span>
+          <label htmlFor="notes" className="mt-5 mb-2 block text-sm font-semibold text-white">
+            Internal notes <span className="font-normal text-[var(--hub-text-2)]">(only staff see these)</span>
           </label>
           <textarea
             id="notes"
@@ -139,19 +139,19 @@ export function TripPlanView({ id, labels }: { id: number; labels: Record<string
             onChange={(event) => setNotes(event.target.value)}
             maxLength={8000}
             rows={5}
-            className="w-full rounded-xl border border-sand-300 bg-white px-3.5 py-2.5 text-sm focus:border-sky-700 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--hub-border-strong)] bg-white/[0.04] px-3.5 py-2.5 text-sm focus:border-[var(--hub-accent)] focus:outline-none"
           />
           <div className="mt-3 flex items-center gap-4">
             <button
               type="button"
               disabled={saving || notes === null || notes === savedNotes}
               onClick={() => notes !== null && update({ adminNotes: notes })}
-              className="min-h-10 rounded-full bg-sky-950 px-5 text-sm font-semibold text-white disabled:opacity-40"
+              className="min-h-10 rounded-full bg-[var(--hub-accent-strong)] px-5 text-sm font-semibold text-white disabled:opacity-40"
             >
               Save notes
             </button>
             {notice && (
-              <p role="status" className="text-sm text-charcoal-500">
+              <p role="status" className="text-sm text-[var(--hub-text-2)]">
                 {notice}
               </p>
             )}
@@ -159,15 +159,15 @@ export function TripPlanView({ id, labels }: { id: number; labels: Record<string
         </section>
       </div>
 
-      <aside aria-label="Chat with traveller" className="flex h-[75svh] flex-col border-t border-sand-200 bg-felt-50 lg:sticky lg:top-0 lg:h-svh lg:border-t-0 lg:border-l">
-        <div className="border-b border-sand-200 px-5 py-4">
-          <h2 className="font-display text-xl text-sky-950">Chat</h2>
-          <p className="text-xs text-charcoal-500">Replies appear in the chat on the traveller&apos;s screen.</p>
+      <aside aria-label="Chat with traveller" className="flex h-[75svh] flex-col border-t border-[var(--hub-border)] bg-white/[0.04] lg:sticky lg:top-0 lg:h-svh lg:border-t-0 lg:border-l">
+        <div className="border-b border-[var(--hub-border)] px-5 py-4">
+          <h2 className="font-display text-xl text-white">Chat</h2>
+          <p className="text-xs text-[var(--hub-text-2)]">Replies appear in the chat on the traveller&apos;s screen.</p>
         </div>
         {plan.conversationId ? (
           <AdminChat conversationId={plan.conversationId} className="min-h-0 flex-1" onActivity={() => void load()} />
         ) : (
-          <p className="p-5 text-sm text-charcoal-500">This plan has no chat. Reply by email instead.</p>
+          <p className="p-5 text-sm text-[var(--hub-text-2)]">This plan has no chat. Reply by email instead.</p>
         )}
       </aside>
     </div>

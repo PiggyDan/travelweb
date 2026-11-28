@@ -1,0 +1,221 @@
+/*
+ * STEPPEUM Business Hub design system (staff area only).
+ * Dark, layered glass on a midnight ground, lit by faint blue / violet / cyan.
+ * Tokens are CSS variables so components stay consistent; Tailwind utilities do the layout.
+ */
+
+.hub {
+  color-scheme: dark;
+  --hub-bg: #070a12;
+  --hub-surface: rgba(20, 27, 45, 0.55);
+  --hub-surface-strong: rgba(24, 32, 54, 0.78);
+  --hub-surface-solid: #111827;
+  --hub-chart-surface: #0d1220;
+  --hub-border: rgba(148, 170, 214, 0.12);
+  --hub-border-strong: rgba(148, 170, 214, 0.22);
+  --hub-highlight: rgba(255, 255, 255, 0.06);
+  --hub-text: #e8ecf5;
+  --hub-text-2: #a3adc2;
+  --hub-text-3: #7c869c;
+  --hub-accent: #7c9cff;
+  --hub-accent-strong: #5b7cfa;
+  --hub-cyan: #4fd1e0;
+  --hub-violet: #a78bfa;
+  --hub-gold: #e2b98c;
+  /* Status colours: reserved for state, always shown with a label. */
+  --hub-good: #34d399;
+  --hub-warn: #fbbf24;
+  --hub-serious: #fb923c;
+  --hub-critical: #f87171;
+  /* Chart series (validated for the dark surface: dataviz validator, all checks pass). */
+  --hub-series-1: #338ced;
+  --hub-series-2: #00a888;
+  --hub-series-3: #9887ef;
+  --hub-radius: 1.1rem;
+  --hub-shadow: 0 1px 0 0 var(--hub-highlight) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Ambient light: three slow, very soft blooms behind everything. */
+.hub-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(60rem 40rem at 12% -10%, rgba(91, 124, 250, 0.16), transparent 60%),
+    radial-gradient(50rem 36rem at 105% 10%, rgba(167, 139, 250, 0.12), transparent 60%),
+    radial-gradient(46rem 30rem at 60% 115%, rgba(79, 209, 224, 0.08), transparent 60%);
+}
+.hub-ambient::before,
+.hub-ambient::after {
+  content: "";
+  position: absolute;
+  width: 42rem;
+  height: 42rem;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.18;
+  animation: hub-drift 38s ease-in-out infinite alternate;
+}
+.hub-ambient::before {
+  left: -10rem;
+  top: 30%;
+  background: #3b5bdb;
+}
+.hub-ambient::after {
+  right: -12rem;
+  top: -6rem;
+  background: #7048e8;
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+}
+@keyframes hub-drift {
+  to {
+    transform: translate3d(6rem, -3rem, 0) scale(1.08);
+  }
+}
+
+/* Component classes live in the components layer so Tailwind utilities (w-auto, pl-9, …) can override them. */
+@layer components {
+/* Glass surfaces. */
+.glass {
+  background: var(--hub-surface);
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  box-shadow: var(--hub-shadow);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+.glass-strong {
+  background: var(--hub-surface-strong);
+  border: 1px solid var(--hub-border-strong);
+  box-shadow: var(--hub-shadow), 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+.glass-interactive {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.25s,
+    background-color 0.25s;
+}
+.glass-interactive:hover {
+  border-color: var(--hub-border-strong);
+  background: rgba(28, 37, 62, 0.62);
+  transform: translateY(-2px);
+}
+
+/* Blur is costly on weak devices and unwanted for some people: fall back to solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  .hub .glass,
+  .hub .glass-strong {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--hub-surface-solid);
+  }
+}
+.hub[data-lite="true"] .glass,
+.hub[data-lite="true"] .glass-strong {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--hub-surface-solid);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-ambient::before,
+  .hub-ambient::after {
+    animation: none;
+  }
+  .hub .glass-interactive:hover {
+    transform: none;
+  }
+}
+
+/* Form controls. */
+.hub-input {
+  min-height: 2.5rem;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--hub-border-strong);
+  background: rgba(8, 12, 22, 0.55);
+  padding: 0.5rem 0.8rem;
+  font-size: 0.875rem;
+  color: var(--hub-text);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.hub-input::placeholder {
+  color: var(--hub-text-3);
+}
+.hub-input:focus {
+  outline: none;
+  border-color: var(--hub-accent);
+  box-shadow: 0 0 0 3px rgba(124, 156, 255, 0.18);
+}
+.hub-input:disabled {
+  opacity: 0.55;
+}
+select.hub-input {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--hub-text-2) 50%),
+    linear-gradient(135deg, var(--hub-text-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 55%,
+    calc(100% - 11px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2rem;
+}
+select.hub-input option {
+  background: #111827;
+  color: var(--hub-text);
+}
+.hub-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hub-text-3);
+}
+
+.hub :focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
+}
+
+/* Thin scrollbars inside panels. */
+.hub-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 170, 214, 0.25) transparent;
+}
+
+.hub-skeleton {
+  background: linear-gradient(90deg, rgba(148, 170, 214, 0.06), rgba(148, 170, 214, 0.14), rgba(148, 170, 214, 0.06));
+  background-size: 200% 100%;
+  animation: hub-shimmer 1.6s ease-in-out infinite;
+  border-radius: 0.6rem;
+}
+@keyframes hub-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-skeleton {
+    animation: none;
+  }
+}
+
+}
+
+.hub-title {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}

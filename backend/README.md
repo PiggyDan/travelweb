@@ -37,6 +37,49 @@ API docs: http://localhost:8000/docs
 You'll be asked for a password (at least 10 characters). Running the command
 again for an existing email resets that person's password.
 
+## Business Hub (`/admin`)
+
+The staff area is the STEPPEUM Business Hub: dashboard, CRM (leads, pipeline, customers), orders,
+products & inventory, tasks, team chat, customer support, internal AI assistant, employees, reports,
+activity log and settings.
+
+**Roles and permissions** (`app/rbac.py`): Owner, Administrator, Manager, Sales, Customer support,
+Employee. Each role is a default set of `category.action` permissions; individual grants/revokes per
+person sit on top. Every hub route checks permissions on the server (`require(...)`), plus record
+scope (e.g. Sales edit only their own leads; tasks are visible to assignee, creator, their manager's
+department, or `tasks.manage`).
+
+- **Owner:** set once with `python -m app.cli set-owner --email <email or username>`. It refuses if
+  someone already owns the hub; after that, ownership only moves via *Transfer ownership* (owner's
+  password required). Nobody else can change, suspend, reset or demote the owner.
+- **No escalation:** you can only manage people ranked below you, assign roles below your own, and
+  grant/revoke permissions you hold yourself.
+- **Accounts without a hub profile** (created before roles existed) act as Administrators until
+  their profile is edited.
+- **Invitations / password resets** are single-use, expiring links (only a SHA-256 is stored).
+  There's no outgoing email yet: the person creating one copies the link and sends it.
+- **Sessions** end immediately when someone is suspended, deactivated or resets their password.
+- **Sign-in** accepts email or username and locks for 15 minutes after 8 failures per account
+  (counted from the audit log, so it works across serverless instances).
+- **Audit log** (`audit_logs`) is append-only: there is no API to edit or delete entries.
+
+**Database:** the hub only *adds* tables (`staff_*`, `crm_*`, `order_financials`, `hub_tasks*`,
+`team_*`, `support_*`, `hub_notifications`, `audit_logs`, `ai_pending_actions`). They're created on
+start-up; existing tables are not altered, so deploying it touches no existing data.
+
+**Internal AI assistant** (`app/hub_ai.py`): off by default. To enable it on the backend:
+
+| Variable | Value |
+| --- | --- |
+| `HUB_AI_ENABLED` | `true` |
+| `ANTHROPIC_API_KEY` | your key (usage is billed by Anthropic) |
+| `HUB_AI_PROVIDER` | `anthropic` (default) or `mock` for a labelled development stub |
+| `HUB_AI_MODEL` | `claude-opus-5-5` (default) |
+
+It only calls explicit tools filtered by the signed-in person's permissions (re-checked when each
+tool runs), treats tool output as untrusted data, and can only *propose* tasks, which run after the
+person confirms. It can't delete, refund, message customers or change permissions.
+
 ## How chat works
 
 - A traveller's chat starts when they submit the trip planner, or from the chat
@@ -103,6 +146,7 @@ Before going live, also consider:
 - **Migrations:** tables are created on start-up. Add Alembic before changing
   columns on a database that holds real data.
 - **Rate limiting** on `POST /api/trip-plans` and the chat endpoints (at the
-  reverse proxy, or with a library such as `slowapi`) to deter spam.
-- **Notifications:** staff only see new plans and messages in the admin area.
+  reverse proxy, or with a library such as `slowapi`) to deter spam. Staff sign-in is already
+  rate-limited (see Business Hub).
+- **Notifications:** staff see them in the Hub's notification centre; there is no email or push yet.
   An email or Telegram alert on new messages is a natural next step.

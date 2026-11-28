@@ -10,7 +10,7 @@ from app.audit import audit, client_ip
 from app.chat import add_message, last_messages, latest_message_id, messages_after, unread_counts
 from app.config import get_settings
 from app.db import get_db
-from app.hub_models import AuditLog, StaffProfile, StaffStatus
+from app.hub_models import AuditLog, StaffProfile, StaffStatus, SupportStatus, SupportTicket
 from app.models import (
     AdminUser,
     BookingRequest,
@@ -264,6 +264,12 @@ def reply(
     # Replying to a new plan means the customer has been contacted.
     if conversation.trip_plan and conversation.trip_plan.status is TripPlanStatus.new:
         conversation.trip_plan.status = TripPlanStatus.contacted
+    # Support workflow: the ball is now in the customer's court.
+    ticket = db.get(SupportTicket, conversation.id) or SupportTicket(conversation_id=conversation.id, labels=[])
+    ticket.status = SupportStatus.waiting_customer
+    ticket.assignee_id = ticket.assignee_id or admin.id
+    ticket.updated_at = datetime.now(UTC)
+    db.add(ticket)
     db.commit()
     return MessageOut.model_validate(message)
 

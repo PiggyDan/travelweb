@@ -21,10 +21,10 @@ export default function PartnerApplicationsPage() {
       fresh="new"
       summary={(row) => (
         <>
-          <span className="block truncate font-semibold text-sky-950">
+          <span className="block truncate font-semibold text-white">
             {row.businessName} · {row.category.replace("_", " ")}
           </span>
-          <span className="block truncate text-xs text-charcoal-500">
+          <span className="block truncate text-xs text-[var(--hub-text-2)]">
             {row.reference} · {row.contactName} · {row.region}
           </span>
         </>
@@ -53,7 +53,7 @@ function Item({ label, value }: { label: string; value: ReactNode }) {
   if (value === null || value === undefined || value === "") return null;
   return (
     <div>
-      <dt className="text-xs font-semibold tracking-[0.14em] text-charcoal-500 uppercase">{label}</dt>
+      <dt className="text-xs font-semibold tracking-[0.14em] text-[var(--hub-text-2)] uppercase">{label}</dt>
       <dd className="mt-1">{value}</dd>
     </div>
   );

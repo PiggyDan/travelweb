@@ -69,8 +69,8 @@ export function AdminQueue<Row extends QueueRow>({ title, description, endpoint,
 
   return (
     <div className="p-5 sm:p-8 lg:p-10">
-      <h1 className="font-display text-4xl font-light text-sky-950">{title}</h1>
-      <p className="mt-1 text-sm text-charcoal-500">{description}</p>
+      <h1 className="font-display text-4xl font-light text-white">{title}</h1>
+      <p className="mt-1 text-sm text-[var(--hub-text-2)]">{description}</p>
 
       <div role="tablist" aria-label="Filter by status" className="mt-6 flex flex-wrap gap-2">
         {["all", ...statuses].map((value) => (
@@ -82,7 +82,7 @@ export function AdminQueue<Row extends QueueRow>({ title, description, endpoint,
             onClick={() => setFilter(value)}
             className={cn(
               "min-h-9 rounded-full px-4 text-xs font-semibold capitalize",
-              filter === value ? "bg-sky-950 text-white" : "bg-white text-charcoal-600 ring-1 ring-sand-200 hover:ring-sand-400",
+              filter === value ? "bg-[var(--hub-accent-strong)] text-white" : "bg-white/[0.04] text-[var(--hub-text)] ring-1 ring-white/10 hover:ring-white/10",
             )}
           >
             {value}
@@ -90,30 +90,30 @@ export function AdminQueue<Row extends QueueRow>({ title, description, endpoint,
         ))}
       </div>
 
-      {error && <p className="mt-6 text-sm text-copper-700">{error}</p>}
+      {error && <p className="mt-6 text-sm text-[var(--hub-gold)]">{error}</p>}
       {rows === null ? (
-        <p className="mt-10 text-sm text-charcoal-500">Loading…</p>
+        <p className="mt-10 text-sm text-[var(--hub-text-2)]">Loading…</p>
       ) : rows.length === 0 ? (
-        <p className="mt-10 text-sm text-charcoal-500">Nothing here yet.</p>
+        <p className="mt-10 text-sm text-[var(--hub-text-2)]">Nothing here yet.</p>
       ) : (
-        <ul className="mt-6 divide-y divide-sand-200 overflow-hidden rounded-2xl bg-white ring-1 ring-sand-200">
+        <ul className="mt-6 divide-y divide-white/10 overflow-hidden rounded-2xl bg-white/[0.04] ring-1 ring-white/10">
           {rows.map((row) => (
             <li key={row.id}>
               <button
                 type="button"
                 aria-expanded={open === row.id}
                 onClick={() => setOpen((id) => (id === row.id ? null : row.id))}
-                className="flex w-full items-center gap-4 px-5 py-4 text-left hover:bg-sand-50"
+                className="flex w-full items-center gap-4 px-5 py-4 text-left hover:bg-white/[0.05]"
               >
-                <span className={cn("size-2 shrink-0 rounded-full", row.status === fresh ? "bg-copper-500" : "bg-transparent")} />
+                <span className={cn("size-2 shrink-0 rounded-full", row.status === fresh ? "bg-[var(--hub-accent-strong)]" : "bg-transparent")} />
                 <span className="min-w-0 flex-1">{summary(row)}</span>
-                <span className="hidden text-xs text-charcoal-500 sm:block">{formatWhen(row.createdAt)}</span>
-                <span className="rounded-full bg-sand-100 px-2.5 py-0.5 text-xs font-semibold text-charcoal-700 capitalize">{row.status}</span>
-                <ChevronDown aria-hidden className={cn("size-4 text-charcoal-400 transition-transform", open === row.id && "rotate-180")} />
+                <span className="hidden text-xs text-[var(--hub-text-2)] sm:block">{formatWhen(row.createdAt)}</span>
+                <span className="rounded-full bg-white/[0.04] px-2.5 py-0.5 text-xs font-semibold text-[var(--hub-text)] capitalize">{row.status}</span>
+                <ChevronDown aria-hidden className={cn("size-4 text-[var(--hub-text-3)] transition-transform", open === row.id && "rotate-180")} />
               </button>
               {open === row.id && (
-                <div className="grid gap-6 border-t border-sand-100 bg-sand-50/60 px-5 py-6 lg:grid-cols-[1fr_20rem]">
-                  <div className="text-sm text-charcoal-700">{detail(row)}</div>
+                <div className="grid gap-6 border-t border-[var(--hub-border)] bg-white/[0.03] px-5 py-6 lg:grid-cols-[1fr_20rem]">
+                  <div className="text-sm text-[var(--hub-text)]">{detail(row)}</div>
                   <RowActions row={row} statuses={statuses} onSave={(changes) => update(row, changes)} />
                 </div>
               )}
@@ -129,12 +129,12 @@ function RowActions({ row, statuses, onSave }: { row: QueueRow; statuses: readon
   const [notes, setNotes] = useState(row.adminNotes ?? "");
   return (
     <div className="space-y-4">
-      <label className="block text-xs font-semibold tracking-[0.14em] text-charcoal-500 uppercase">
+      <label className="block text-xs font-semibold tracking-[0.14em] text-[var(--hub-text-2)] uppercase">
         Status
         <select
           value={row.status}
           onChange={(event) => onSave({ status: event.target.value })}
-          className="mt-2 block min-h-10 w-full rounded-xl border border-sand-300 bg-white px-3 text-sm text-charcoal-900 capitalize normal-case"
+          className="mt-2 block min-h-10 w-full rounded-xl border border-[var(--hub-border-strong)] bg-white/[0.04] px-3 text-sm text-[var(--hub-text)] capitalize normal-case"
         >
           {statuses.map((status) => (
             <option key={status} value={status}>
@@ -143,18 +143,18 @@ function RowActions({ row, statuses, onSave }: { row: QueueRow; statuses: readon
           ))}
         </select>
       </label>
-      <label className="block text-xs font-semibold tracking-[0.14em] text-charcoal-500 uppercase">
+      <label className="block text-xs font-semibold tracking-[0.14em] text-[var(--hub-text-2)] uppercase">
         Notes (staff only)
         <textarea
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
-          className="mt-2 block min-h-28 w-full rounded-xl border border-sand-300 bg-white p-3 text-sm text-charcoal-900 normal-case"
+          className="mt-2 block min-h-28 w-full rounded-xl border border-[var(--hub-border-strong)] bg-white/[0.04] p-3 text-sm text-[var(--hub-text)] normal-case"
         />
       </label>
       <button
         type="button"
         onClick={() => onSave({ adminNotes: notes })}
-        className="min-h-10 rounded-full bg-sky-950 px-5 text-xs font-semibold tracking-[0.14em] text-white uppercase"
+        className="min-h-10 rounded-full bg-[var(--hub-accent-strong)] px-5 text-xs font-semibold tracking-[0.14em] text-white uppercase"
       >
         Save notes
       </button>

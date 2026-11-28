@@ -19,7 +19,9 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    if (pathname === "/admin/login" || request.cookies.has(ADMIN_COOKIE)) return NextResponse.next();
+    // Sign-in and the single-use invitation / password-reset links are opened without a session.
+    const open = pathname === "/admin/login" || pathname.startsWith("/admin/invite/") || pathname.startsWith("/admin/reset/");
+    if (open || request.cookies.has(ADMIN_COOKIE)) return NextResponse.next();
     return NextResponse.redirect(new URL("/admin/login", request.url));
   }
 
