@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 // The FastAPI backend (see backend/README.md). Browsers only ever talk to this
 // site: `/api/*` is proxied there, so session cookies stay first-party.
-const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
+// Trailing slashes are stripped: "https://host/" would proxy to "//api/…", which the
+// backend redirects to a relative "/api/…" — and the browser follows that back to this site.
+const backendUrl = (process.env.BACKEND_URL ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
