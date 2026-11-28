@@ -1,9 +1,10 @@
 /**
  * Site-wide configuration.
  *
- * PLACEHOLDERS: the domain, email, phone, address and social URLs below are
- * not real yet. Replace them before launch (the site URL can also be set via
- * the NEXT_PUBLIC_SITE_URL environment variable).
+ * `url` is the canonical domain used for SEO (canonical tags, hreflang, sitemap, robots,
+ * Open Graph and JSON-LD). It can be overridden with NEXT_PUBLIC_SITE_URL, e.g. for staging.
+ *
+ * PLACEHOLDERS: the social URLs below are not real yet.
  */
 export const siteConfig = {
   name: "Steppeum Tour",
@@ -11,7 +12,7 @@ export const siteConfig = {
   tagline: "Journeys across Mongolia, guided by people who call it home.",
   description:
     "Steppeum Tour designs small-group, private and tailor-made journeys across Mongolia — from the Gobi Desert and Altai Mountains to Lake Khuvsgul — led by Mongolian guides.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.example.com").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://steppeum.com").replace(/\/$/, ""),
   ogImage: {
     src: "/images/gobi/dune-hikers.jpg",
     width: 1920,
@@ -19,8 +20,8 @@ export const siteConfig = {
     alt: "Two travellers on the crest of a vast sand dune in the Gobi Desert",
   },
   contact: {
-    email: "hello@example.com",
-    phone: "+976 0000 0000",
+    email: "odolgion222@gmail.com",
+    phone: "+976 8909 0126", // tel: links strip the spaces → +97689090126
     address: "Ulaanbaatar, Mongolia",
     hours: "Mon – Sat, 09:00 – 18:00 (UTC+8)",
   },

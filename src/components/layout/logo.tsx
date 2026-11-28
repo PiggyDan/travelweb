@@ -1,3 +1,5 @@
+import Image from "next/image";
+import emblemLogo from "../../../public/brand/steppeum-icon.png";
 import { LocaleLink } from "@/components/shared/locale-link";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -27,11 +29,28 @@ export function Wordmark({ className, size = "md" }: { className?: string; size?
   );
 }
 
-/** Steppeum Tour brand lockup, linking home. */
+export const LOGO_ALT = "STEPPEUM — Discover Mongolia Beyond the Horizon";
+
+/**
+ * The official STEPPEUM emblem (gold artwork, supplied as PNG — never redrawn), linking home.
+ * Made for dark backgrounds: the header, mobile menu and footer all sit on deep navy.
+ * `compact` (header, mobile menu) sizes it for the bar; otherwise (footer) it is larger.
+ *
+ * The horizontal logo (emblem + STEPPEUM wordmark) is not used yet: the file supplied was
+ * cropped (the final "M" and the foot of the emblem were cut off). To use it, save the
+ * uncropped PNG as /public/brand/steppeum-navbar-logo.png and show it from `sm` up here
+ * (an art-directed <picture>, ~200–230 px wide), keeping the emblem on phones.
+ */
 export function Logo({ className, onClick, compact = false }: { className?: string; onClick?: () => void; compact?: boolean }) {
   return (
-    <LocaleLink href={routes.home} onClick={onClick} aria-label="Steppeum Tour — home" className={cn("inline-flex shrink-0", className)}>
-      <Wordmark size={compact ? "md" : "lg"} />
+    <LocaleLink href={routes.home} onClick={onClick} className={cn("inline-flex shrink-0 items-center", className)}>
+      <Image
+        src={emblemLogo}
+        alt={LOGO_ALT}
+        sizes={compact ? "96px" : "160px"}
+        loading="eager"
+        className={cn("block w-auto object-contain", compact ? "h-10 sm:h-12" : "h-20")}
+      />
     </LocaleLink>
   );
 }

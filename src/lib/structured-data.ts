@@ -21,14 +21,17 @@ export function organizationJsonLd(locale: Locale): JsonLdObject {
     description: siteConfig.description,
     url: absoluteUrl(localizePath(locale, routes.home)),
     image: absoluteUrl(siteConfig.ogImage.src),
+    logo: absoluteUrl("/brand/steppeum-icon.png"),
     email: siteConfig.contact.email,
+    telephone: siteConfig.contact.phone.replace(/\s/g, ""),
     address: {
       "@type": "PostalAddress",
       addressLocality: "Ulaanbaatar",
       addressCountry: "MN",
     },
     areaServed: { "@type": "Country", name: "Mongolia" },
-    sameAs: Object.values(siteConfig.social),
+    // Only real profile URLs: a bare network homepage (a placeholder) would misidentify the business.
+    sameAs: Object.values(siteConfig.social).filter((url) => new URL(url).pathname.length > 1),
   };
 }
 

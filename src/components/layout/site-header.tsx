@@ -22,24 +22,23 @@ interface SiteHeaderProps {
 }
 
 /**
- * Transparent over the hero, solid ivory once the page scrolls past it.
+ * Transparent over the hero, deep navy glass once the page scrolls past it — always dark,
+ * because the official STEPPEUM logo is gold artwork made for dark backgrounds.
  * Every page begins with a dark hero, so light text is safe at the top.
  * On the home journey it stays transparent (and compact) until the journey ends.
  */
 export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
   const t = useT();
-  const [tone, setTone] = useState<"clear" | "glass" | "light">("clear");
-  const scrolled = tone === "light";
+  const [tone, setTone] = useState<"clear" | "glass">("clear");
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
   const locale = useLocale();
 
   useEffect(() => {
-    // Dark sections mark themselves with `data-header-overlay`. Over one, the
-    // header keeps light text: fully transparent over the cinematic stages
-    // (`="clear"`, which carry their own scrims) and at the very top of a page,
-    // otherwise on dark glass so it never sits directly on body text.
+    // Fully transparent at the very top of a page and over the cinematic stages
+    // (`data-header-overlay="clear"`, which carry their own scrims); everywhere
+    // else on dark glass, so it never sits directly on body text.
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -49,7 +48,7 @@ export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
         return rect.top <= line && rect.bottom > line + 40;
       });
       const top = window.scrollY <= 24;
-      setTone(under ? (top || under.dataset.headerOverlay === "clear" ? "clear" : "glass") : top ? "clear" : "light");
+      setTone(top || under?.dataset.headerOverlay === "clear" ? "clear" : "glass");
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -74,18 +73,14 @@ export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
-  const iconButton = cn(
-    "inline-flex size-11 items-center justify-center rounded-full transition-colors",
-    scrolled ? "hover:bg-sky-950/5" : "hover:bg-white/10",
-  );
+  const iconButton = "inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-white/10";
 
   return (
     <>
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,color] duration-500",
-          tone === "light" && "bg-felt-100/95 text-sky-950 shadow-[0_1px_0_rgba(11,21,34,0.08)] backdrop-blur-md",
-          tone === "glass" && "bg-sky-950/80 text-white shadow-[0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md",
+          tone === "glass" && "bg-sky-950/90 text-white shadow-[0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md",
           // A soft scrim, so the logo and navigation stay legible over bright photography.
           tone === "clear" && "bg-transparent bg-linear-to-b from-[#03060b]/50 to-transparent text-white",
         )}
@@ -120,11 +115,11 @@ export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
               <Search aria-hidden className="size-5" strokeWidth={1.5} />
             </button>
             <span className="hidden sm:contents">
-              <ThemeToggle className={scrolled ? "hover:bg-sky-950/5" : "hover:bg-white/10"} />
+              <ThemeToggle className="hover:bg-white/10" />
             </span>
-            <PreferencesMenu tone={scrolled ? "dark" : "light"} className="hidden sm:block" />
+            <PreferencesMenu tone="light" className="hidden sm:block" />
             <div className="ml-2 hidden md:block">
-              <LocaleLink href={routes.tripPlanner} className={buttonClasses(scrolled ? "dark" : "light", "md", "whitespace-nowrap")}>
+              <LocaleLink href={routes.tripPlanner} className={buttonClasses("light", "md", "whitespace-nowrap")}>
                 {t.nav.planTrip}
               </LocaleLink>
             </div>
