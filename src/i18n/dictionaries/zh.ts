@@ -119,7 +119,7 @@ export const zh: Dictionary = {
       destination: "乌兰巴托",
     },
     flight: {
-      eyebrow: "第一章 · 飞行中",
+      eyebrow: "飞行中",
       lines: ["在云层之上的某处，地图开始悄然改变。", "下方是阿尔泰、戈壁与无尽的草原。", "请系好安全带，我们即将降落蒙古。"],
       altitude: "巡航中",
       descending: "下降中",
@@ -131,7 +131,7 @@ export const zh: Dictionary = {
       subtitle: "你的旅程，从这里开始。",
     },
     arrival: {
-      eyebrow: "第二章 · 抵达乌兰巴托",
+      eyebrow: "抵达乌兰巴托",
       title: "欢迎来到蒙古。",
       body: "走出到达大厅时，我们的同事会举着你的名字等候——一辆温暖的车，和接下来几天的完整安排。",
       servicesTitle: "落地之前，一切就绪",
@@ -147,7 +147,7 @@ export const zh: Dictionary = {
       note: "每项服务均由我们的团队亲自确认，不在线收取任何费用。",
     },
     city: {
-      eyebrow: "第三章 · 乌兰巴托",
+      eyebrow: "乌兰巴托",
       title: "草原边缘的首都。",
       body: "寺院与玻璃大厦，羊绒工坊与羊肉包子。这座一百五十万人口的城市，离草原从不超过一小时。大多数旅程在这里开始，也在这里结束。",
       services: {
@@ -160,7 +160,7 @@ export const zh: Dictionary = {
       partnerCta: "经营酒店或餐厅？欢迎加入",
     },
     wild: {
-      eyebrow: "第四章 · 走进旷野",
+      eyebrow: "走进旷野",
       title: "然后，城市渐渐远去。",
       body: "柏油路走到尽头，地平线豁然开阔，蒙古开始显露它真正的辽阔。",
       kmFromCity: "距乌兰巴托 {km} 公里",
@@ -174,7 +174,7 @@ export const zh: Dictionary = {
       },
     },
     experiences: {
-      eyebrow: "第五章 · 体验",
+      eyebrow: "体验",
       title: "不是观光，而是生活过的日子。",
       body: "每一项体验都与我们熟识的家庭和向导一同进行。选择一项，即可查看包含它的行程。",
       findTours: "包含此体验的行程",
@@ -191,7 +191,7 @@ export const zh: Dictionary = {
       },
     },
     planner: {
-      eyebrow: "第六章 · 你的旅程从这里开始",
+      eyebrow: "你的旅程从这里开始",
       title: "草原会带你去哪里？",
       body: "告诉我们一点点。我们会推荐合适的行程，蒙古本地的规划师也能为你量身打造。",
       destination: "目的地",

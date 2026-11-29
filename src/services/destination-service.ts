@@ -1,6 +1,5 @@
 import { destinationCoordinates } from "@/data/destination-coordinates";
-import { destinationGuides } from "@/data/destination-guides";
-import { destinations } from "@/data/destinations";
+import { siteData } from "./localized-data";
 import type { Destination, DestinationGuide, DestinationSummary } from "@/types/destination";
 
 /**
@@ -22,22 +21,27 @@ function toSummary(destination: Destination): DestinationSummary {
 }
 
 export async function getDestinations(): Promise<DestinationSummary[]> {
+  const { destinations } = await siteData();
   return destinations.map(toSummary);
 }
 
 export async function getFeaturedDestinations(): Promise<DestinationSummary[]> {
+  const { destinations } = await siteData();
   return destinations.filter((d) => d.featured).map(toSummary);
 }
 
 export async function getDestinationBySlug(slug: string): Promise<Destination | null> {
+  const { destinations } = await siteData();
   return destinations.find((d) => d.slug === slug) ?? null;
 }
 
 export async function getDestinationSlugs(): Promise<string[]> {
+  const { destinations } = await siteData();
   return destinations.map((d) => d.slug);
 }
 
 export async function getDestinationGuide(slug: string): Promise<DestinationGuide | null> {
+  const { destinationGuides } = await siteData();
   return destinationGuides.find((guide) => guide.slug === slug) ?? null;
 }
 

@@ -127,7 +127,7 @@ export const en = {
       destination: "Ulaanbaatar",
     },
     flight: {
-      eyebrow: "Chapter one · In flight",
+      eyebrow: "In flight",
       lines: [
         "Somewhere over the clouds, the map begins to change.",
         "Below: the Altai, the Gobi, the endless steppe.",
@@ -143,7 +143,7 @@ export const en = {
       subtitle: "Your journey begins here.",
     },
     arrival: {
-      eyebrow: "Chapter two · Arrival in Ulaanbaatar",
+      eyebrow: "Arrival in Ulaanbaatar",
       title: "Welcome to Mongolia.",
       body: "Someone from our team will be waiting when you walk through arrivals — with your name, a warm car and a plan for the days ahead.",
       servicesTitle: "Arranged before you land",
@@ -159,7 +159,7 @@ export const en = {
       note: "Every service is confirmed personally by our team. Nothing is charged online.",
     },
     city: {
-      eyebrow: "Chapter three · Ulaanbaatar",
+      eyebrow: "Ulaanbaatar",
       title: "A capital at the edge of the steppe.",
       body: "Monasteries and glass towers, cashmere ateliers and mutton dumplings, a city of one and a half million where the countryside is never more than an hour away. Most journeys begin and end here.",
       services: {
@@ -172,7 +172,7 @@ export const en = {
       partnerCta: "Own a hotel or restaurant? Join us",
     },
     wild: {
-      eyebrow: "Chapter four · Into the wilderness",
+      eyebrow: "Into the wilderness",
       title: "Then the city falls away.",
       body: "The paved road ends, the horizon opens, and Mongolia begins to show how large it really is.",
       kmFromCity: "{km} km from Ulaanbaatar",
@@ -186,7 +186,7 @@ export const en = {
       },
     },
     experiences: {
-      eyebrow: "Chapter five · The experiences",
+      eyebrow: "The experiences",
       title: "Not sights. Days you live.",
       body: "Every experience is run with families and guides we know by name. Choose one to see the journeys that include it.",
       findTours: "Journeys with this",
@@ -203,7 +203,7 @@ export const en = {
       },
     },
     planner: {
-      eyebrow: "Chapter six · Your journey begins",
+      eyebrow: "Your journey begins",
       title: "Where will the steppe take you?",
       body: "Tell us a little. We’ll show the journeys that fit, and a Mongolia-based planner can shape one around you.",
       destination: "Destination",

@@ -120,7 +120,7 @@ export const ko: Dictionary = {
       destination: "울란바토르",
     },
     flight: {
-      eyebrow: "제1장 · 비행 중",
+      eyebrow: "비행 중",
       lines: ["구름 위 어딘가에서, 지도가 조금씩 바뀌기 시작합니다.", "아래로는 알타이, 고비, 끝없는 초원.", "안전벨트를 매 주세요. 곧 몽골로 하강합니다."],
       altitude: "순항 중",
       descending: "하강 중",
@@ -132,7 +132,7 @@ export const ko: Dictionary = {
       subtitle: "당신의 여정이 여기서 시작됩니다.",
     },
     arrival: {
-      eyebrow: "제2장 · 울란바토르 도착",
+      eyebrow: "울란바토르 도착",
       title: "몽골에 오신 것을 환영합니다.",
       body: "입국장을 나서면 저희 팀이 이름을 들고 기다리고 있습니다. 따뜻한 차와 앞으로의 일정과 함께요.",
       servicesTitle: "도착 전에 모두 준비해 둡니다",
@@ -148,7 +148,7 @@ export const ko: Dictionary = {
       note: "모든 서비스는 저희 팀이 직접 확인합니다. 온라인 결제는 없습니다.",
     },
     city: {
-      eyebrow: "제3장 · 울란바토르",
+      eyebrow: "울란바토르",
       title: "초원의 가장자리에 선 수도.",
       body: "사원과 유리 빌딩, 캐시미어 공방과 양고기 만두. 인구 150만의 이 도시에서 초원까지는 한 시간이면 충분합니다. 대부분의 여정은 이곳에서 시작하고 이곳에서 끝납니다.",
       services: {
@@ -161,7 +161,7 @@ export const ko: Dictionary = {
       partnerCta: "호텔·레스토랑을 운영하시나요? 함께해요",
     },
     wild: {
-      eyebrow: "제4장 · 대자연 속으로",
+      eyebrow: "대자연 속으로",
       title: "그리고 도시가 멀어집니다.",
       body: "포장도로가 끝나고 지평선이 열리면, 몽골은 비로소 그 진짜 크기를 보여주기 시작합니다.",
       kmFromCity: "울란바토르에서 {km} km",
@@ -175,7 +175,7 @@ export const ko: Dictionary = {
       },
     },
     experiences: {
-      eyebrow: "제5장 · 체험",
+      eyebrow: "체험",
       title: "구경이 아닌, 살아보는 하루.",
       body: "모든 체험은 저희가 이름까지 아는 가족과 가이드와 함께합니다. 하나를 고르면 그 체험이 포함된 여행을 보여드립니다.",
       findTours: "이 체험이 포함된 여행",
@@ -192,7 +192,7 @@ export const ko: Dictionary = {
       },
     },
     planner: {
-      eyebrow: "제6장 · 당신의 여정이 시작됩니다",
+      eyebrow: "당신의 여정이 시작됩니다",
       title: "초원은 당신을 어디로 데려갈까요?",
       body: "조금만 알려주세요. 꼭 맞는 여행을 보여드리고, 몽골 현지 플래너가 당신만의 여행을 만들어 드립니다.",
       destination: "여행지",

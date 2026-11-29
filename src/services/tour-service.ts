@@ -1,6 +1,5 @@
-import { experiences } from "@/data/experiences";
-import { tours } from "@/data/tours";
 import { DURATION_LABELS, SEASON_LABELS, TOUR_TYPE_LABELS } from "@/lib/labels";
+import { siteData } from "./localized-data";
 import { matchesTourFilters } from "@/lib/tour-filters";
 import type { SelectOption, Season } from "@/types/common";
 import type { DurationBucket, Tour, TourFilters, TourSummary, TourType } from "@/types/tour";
@@ -33,6 +32,7 @@ function toSummary(tour: Tour): TourSummary {
 }
 
 export async function getTours(filters: TourFilters = {}): Promise<TourSummary[]> {
+  const { experiences, tours } = await siteData();
   const experienceTours = filters.experience
     ? (experiences.find((experience) => experience.slug === filters.experience)?.tourSlugs ?? [])
     : undefined;
@@ -40,6 +40,7 @@ export async function getTours(filters: TourFilters = {}): Promise<TourSummary[]
 }
 
 export async function getFeaturedTours(limit = 6): Promise<TourSummary[]> {
+  const { tours } = await siteData();
   return tours
     .filter((tour) => tour.featured)
     .slice(0, limit)
@@ -47,10 +48,12 @@ export async function getFeaturedTours(limit = 6): Promise<TourSummary[]> {
 }
 
 export async function getTourBySlug(slug: string): Promise<Tour | null> {
+  const { tours } = await siteData();
   return tours.find((tour) => tour.slug === slug) ?? null;
 }
 
 export async function getTourSlugs(): Promise<string[]> {
+  const { tours } = await siteData();
   return tours.map((tour) => tour.slug);
 }
 
@@ -60,6 +63,7 @@ export async function getToursByDestination(destinationSlug: string): Promise<To
 
 /** Tours sharing a destination with `tour`, falling back to other tours. */
 export async function getRelatedTours(tour: Tour, limit = 3): Promise<TourSummary[]> {
+  const { tours } = await siteData();
   const others = tours.filter((candidate) => candidate.id !== tour.id);
   const overlapping = others.filter((candidate) =>
     candidate.destinationSlugs.some((slug) => tour.destinationSlugs.includes(slug)),
@@ -77,6 +81,7 @@ export interface TourFilterOptions {
 }
 
 export async function getTourFilterOptions(): Promise<TourFilterOptions> {
+  const { experiences } = await siteData();
   const destinations = await getDestinations();
   return {
     experiences: experiences.map((e) => ({ value: e.slug, label: e.title })),

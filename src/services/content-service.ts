@@ -1,16 +1,5 @@
-import { blogPosts } from "@/data/blog";
-import { brandPillars, featuredStory } from "@/data/brand";
-import { experiences } from "@/data/experiences";
-import { faqGroups } from "@/data/faqs";
-import { festivals } from "@/data/festivals";
-import { galleryImages } from "@/data/gallery";
-import { guestHouse } from "@/data/guest-house";
-import { images } from "@/data/images";
-import { legalDocuments } from "@/data/legal";
-import { seasonGuides } from "@/data/seasons";
-import { testimonials } from "@/data/testimonials";
-import { travelInfoSections } from "@/data/travel-info";
 import type { FaqGroup, ImageAsset } from "@/types/common";
+import { siteData } from "./localized-data";
 import type {
   BlogPost,
   BrandPillar,
@@ -31,65 +20,80 @@ import type {
  */
 
 export async function getExperiences(): Promise<Experience[]> {
+  const { experiences } = await siteData();
   return experiences;
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
+  const { testimonials } = await siteData();
   return testimonials;
 }
 
 export async function getJournalPosts(limit?: number): Promise<BlogPost[]> {
+  const { blogPosts } = await siteData();
   const sorted = [...blogPosts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   return limit ? sorted.slice(0, limit) : sorted;
 }
 
 export async function getJournalPostBySlug(slug: string): Promise<BlogPost | null> {
+  const { blogPosts } = await siteData();
   return blogPosts.find((post) => post.slug === slug) ?? null;
 }
 
 export async function getFaqGroups(): Promise<FaqGroup[]> {
+  const { faqGroups } = await siteData();
   return faqGroups;
 }
 
 export async function getFestivals(): Promise<Festival[]> {
+  const { festivals } = await siteData();
   return festivals;
 }
 
 export async function getGalleryImages(): Promise<GalleryImage[]> {
+  const { galleryImages } = await siteData();
   return galleryImages;
 }
 
 export async function getSeasonGuides(): Promise<SeasonGuide[]> {
+  const { seasonGuides } = await siteData();
   return seasonGuides;
 }
 
 export async function getGuestHouse(): Promise<GuestHouse> {
+  const { guestHouse } = await siteData();
   return guestHouse;
 }
 
 export async function getTravelInfoSections(): Promise<TravelInfoSection[]> {
+  const { travelInfoSections } = await siteData();
   return travelInfoSections;
 }
 
 export async function getBrandPillars(): Promise<BrandPillar[]> {
+  const { brandPillars } = await siteData();
   return brandPillars;
 }
 
 export async function getFeaturedStory(): Promise<FeaturedStory> {
+  const { featuredStory } = await siteData();
   return featuredStory;
 }
 
 export async function getLegalDocument(id: LegalDocument["id"]): Promise<LegalDocument> {
+  const { legalDocuments } = await siteData();
   return legalDocuments[id];
 }
 
 /** Every registered photo with attribution, for the credits list. */
 export async function getImageCredits(): Promise<ImageAsset[]> {
+  const { images } = await siteData();
   return Object.values(images).filter((image) => "credit" in image && image.credit);
 }
 
 /** Named images used directly by page heroes. */
 export async function getPageImages() {
+  const { images } = await siteData();
   return {
     homeHero: images.gobiDuneHikers,
     intro: images.tereljSky,

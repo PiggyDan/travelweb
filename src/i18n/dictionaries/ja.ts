@@ -120,7 +120,7 @@ export const ja: Dictionary = {
       destination: "ウランバートル",
     },
     flight: {
-      eyebrow: "第一章 · 空の上で",
+      eyebrow: "空の上で",
       lines: ["雲の上のどこかで、地図が少しずつ変わっていく。", "眼下には、アルタイ、ゴビ、果てしない草原。", "シートベルトをお締めください。まもなくモンゴルへ降下します。"],
       altitude: "巡航中",
       descending: "降下中",
@@ -132,7 +132,7 @@ export const ja: Dictionary = {
       subtitle: "あなたの旅は、ここから始まる。",
     },
     arrival: {
-      eyebrow: "第二章 · ウランバートル到着",
+      eyebrow: "ウランバートル到着",
       title: "モンゴルへようこそ。",
       body: "到着ロビーを抜けると、私たちのスタッフがお名前を掲げてお待ちしています。温かい車と、これからの日々の計画とともに。",
       servicesTitle: "到着前にすべて手配",
@@ -148,7 +148,7 @@ export const ja: Dictionary = {
       note: "すべてのサービスは私たちのチームが個別に確認します。オンラインでの決済はありません。",
     },
     city: {
-      eyebrow: "第三章 · ウランバートル",
+      eyebrow: "ウランバートル",
       title: "草原のほとりの首都。",
       body: "僧院とガラスのビル、カシミヤのアトリエと羊肉の蒸し餃子。人口150万人のこの街から、草原までは一時間とかかりません。多くの旅はここで始まり、ここで終わります。",
       services: {
@@ -161,7 +161,7 @@ export const ja: Dictionary = {
       partnerCta: "ホテル・レストランの方はこちら",
     },
     wild: {
-      eyebrow: "第四章 · 大自然へ",
+      eyebrow: "大自然へ",
       title: "そして、街が遠ざかる。",
       body: "舗装路が途切れ、地平線がひらけ、モンゴルが本当の広さを見せはじめる。",
       kmFromCity: "ウランバートルから{km} km",
@@ -175,7 +175,7 @@ export const ja: Dictionary = {
       },
     },
     experiences: {
-      eyebrow: "第五章 · 体験",
+      eyebrow: "体験",
       title: "観光ではなく、生きる一日を。",
       body: "どの体験も、顔の見える家族やガイドとともに行います。選ぶと、その体験を含む旅が表示されます。",
       findTours: "この体験を含む旅",
@@ -192,7 +192,7 @@ export const ja: Dictionary = {
       },
     },
     planner: {
-      eyebrow: "第六章 · 旅のはじまり",
+      eyebrow: "旅のはじまり",
       title: "草原は、あなたをどこへ連れていく？",
       body: "少しだけ教えてください。ぴったりの旅をご提案し、モンゴル在住のプランナーがあなただけの旅を形にします。",
       destination: "行き先",
