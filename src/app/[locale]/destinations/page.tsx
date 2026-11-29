@@ -6,7 +6,7 @@ import { CtaBanner } from "@/components/shared/cta-banner";
 import { PageHero } from "@/components/shared/page-hero";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
-import { getDictionary } from "@/i18n/server";
+import { getDictionary, getTx } from "@/i18n/server";
 import { resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
@@ -14,17 +14,19 @@ import { getPageImages, getSeasonGuides } from "@/services/content-service";
 import { getDestinationPins, getDestinations } from "@/services/destination-service";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/destinations">): Promise<Metadata> {
+  const tx = await getTx();
   const locale = await resolveLocale(params);
   return buildPageMetadata({
     locale,
     path: routes.destinations,
-    title: "Destinations in Mongolia",
+    title: tx("Destinations in Mongolia"),
     description:
-      "The Gobi Desert, Altai Mountains, Lake Khuvsgul, the Orkhon Valley and more — discover Mongolia's regions and the best season to visit each.",
+      tx("The Gobi Desert, Altai Mountains, Lake Khuvsgul, the Orkhon Valley and more — discover Mongolia's regions and the best season to visit each."),
   });
 }
 
 export default async function DestinationsPage({ params }: PageProps<"/[locale]/destinations">) {
+  const tx = await getTx();
   const locale = await resolveLocale(params);
   const t = await getDictionary(locale);
   const [destinations, seasons, images, pins] = await Promise.all([getDestinations(), getSeasonGuides(), getPageImages(), getDestinationPins()]);
@@ -55,20 +57,18 @@ export default async function DestinationsPage({ params }: PageProps<"/[locale]/
               id="destinations-intro"
               className="font-display text-4xl leading-[1.08] font-light tracking-tight text-sky-950 sm:text-5xl"
             >
-              Fewer places, <span className="italic">seen properly.</span>
+              {tx("Fewer places,")}{" "}<span className="italic">{tx("seen properly.")}</span>
             </h2>
           </Reveal>
           <Reveal delay={0.1} className="text-lg leading-relaxed text-charcoal-700 lg:col-span-5 lg:col-start-8">
             <p>
-              Mongolia is three times the size of France with a fraction of the roads. Rather than racing between
-              highlights, we suggest choosing one or two regions and giving them time. Every destination below can be
-              explored on its own or combined into a longer journey.
+              {tx("Mongolia is three times the size of France with a fraction of the roads. Rather than racing between highlights, we suggest choosing one or two regions and giving them time. Every destination below can be explored on its own or combined into a longer journey.")}
             </p>
           </Reveal>
         </Container>
       </section>
 
-      <section aria-label="All destinations" className="pb-24 sm:pb-32">
+      <section aria-label={tx("All destinations")} className="pb-24 sm:pb-32">
         <Container>
           <DestinationMosaic destinations={destinations} headingLevel="h3" />
         </Container>
@@ -77,16 +77,16 @@ export default async function DestinationsPage({ params }: PageProps<"/[locale]/
       <SeasonGuide seasons={seasons} />
 
       <CtaBanner
-        eyebrow="Not sure where to begin?"
+        eyebrow={tx("Not sure where to begin?")}
         title={
           <>
-            Let us draw <span className="italic">the map.</span>
+            {tx("Let us draw")}{" "}<span className="italic">{tx("the map.")}</span>
           </>
         }
-        description="Share your dates and interests, and we'll suggest the regions that suit them best."
+        description={tx("Share your dates and interests, and we'll suggest the regions that suit them best.")}
         image={images.finalCta}
-        primary={{ label: "Plan my journey", href: routes.tripPlanner }}
-        secondary={{ label: "Browse tours", href: routes.tours }}
+        primary={{ label: tx("Plan my journey"), href: routes.tripPlanner }}
+        secondary={{ label: tx("Browse tours"), href: routes.tours }}
       />
     </>
   );

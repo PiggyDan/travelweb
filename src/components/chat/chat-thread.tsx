@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/providers/preferences-provider";
 import { ArrowUpRight, SendHorizontal, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
@@ -9,17 +10,18 @@ import type { ChatMessage, TourAttachment } from "@/types/chat";
 const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
-function dayLabel(iso: string) {
+function dayLabel(iso: string, tx: (s: string) => string) {
   const date = new Date(iso);
   const today = new Date();
-  if (date.toDateString() === today.toDateString()) return "Today";
+  if (date.toDateString() === today.toDateString()) return tx("Today");
   today.setDate(today.getDate() - 1);
-  if (date.toDateString() === today.toDateString()) return "Yesterday";
+  if (date.toDateString() === today.toDateString()) return tx("Yesterday");
   return dayFormat.format(date);
 }
 
 /** The tour the assistant attached to a reply: the one trip the traveller asked about. */
 function TourCard({ tour, newTab }: { tour: TourAttachment; newTab?: boolean }) {
+  const tx = useTx();
   return (
     <a
       href={tour.url}
@@ -33,10 +35,10 @@ function TourCard({ tour, newTab }: { tour: TourAttachment; newTab?: boolean }) 
       <span className="block p-3.5">
         <span className="block font-display text-base leading-snug text-sky-950">{tour.title}</span>
         <span className="mt-1 block text-xs text-charcoal-500">
-          {tour.region} · {tour.durationDays} days · from {tour.priceFrom}
+          {tour.region} · {tour.durationDays}{" "}{tx("days · from")}{" "}{tour.priceFrom}
         </span>
         <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-copper-600">
-          View tour <ArrowUpRight aria-hidden className="size-3.5" />
+          {tx("View tour")}{" "}<ArrowUpRight aria-hidden className="size-3.5" />
         </span>
       </span>
     </a>
@@ -63,6 +65,7 @@ export function MessageList({
   className?: string;
   emptyState?: React.ReactNode;
 }) {
+  const tx = useTx();
   const ref = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
 
@@ -87,14 +90,14 @@ export function MessageList({
       <ol className="space-y-3">
         {messages.map((message, index) => {
           const previous = messages[index - 1];
-          const newDay = !previous || dayLabel(previous.createdAt) !== dayLabel(message.createdAt);
+          const newDay = !previous || dayLabel(previous.createdAt, tx) !== dayLabel(message.createdAt, tx);
           const mine = message.sender === viewer || (viewer === "admin" && message.sender === "assistant");
           const ai = message.sender === "assistant";
           return (
             <li key={message.id}>
               {newDay && (
                 <p className="my-4 text-center text-[0.6875rem] font-semibold tracking-[0.16em] text-charcoal-400 uppercase">
-                  {dayLabel(message.createdAt)}
+                  {dayLabel(message.createdAt, tx)}
                 </p>
               )}
               {message.sender === "system" ? (
@@ -117,7 +120,7 @@ export function MessageList({
                   {message.attachment && <TourCard tour={message.attachment} newTab={viewer === "admin"} />}
                   <p className="mt-1 inline-flex items-center gap-1 px-1 text-[0.6875rem] text-charcoal-400">
                     {ai && <Sparkles aria-hidden className="size-3 text-copper-500" />}
-                    {ai ? "AI assistant · " : !mine && message.authorName ? `${message.authorName} · ` : ""}
+                    {ai ? tx("AI assistant · ") : !mine && message.authorName ? `${message.authorName} · ` : ""}
                     {timeFormat.format(new Date(message.createdAt))}
                   </p>
                 </div>
@@ -129,7 +132,7 @@ export function MessageList({
       {typing && (
         <div className={cn("mt-3 flex", viewer === "admin" ? "justify-end" : "justify-start")}>
           <p className="inline-flex items-center gap-1 rounded-2xl bg-white px-4 py-3 ring-1 ring-sand-200">
-            <span className="sr-only">The assistant is typing</span>
+            <span className="sr-only">{tx("The assistant is typing")}</span>
             {[0, 150, 300].map((delay) => (
               <span
                 key={delay}
@@ -148,7 +151,7 @@ export function MessageList({
 /** Message box: Enter sends, Shift+Enter adds a line. */
 export function Composer({
   onSend,
-  placeholder = "Write a message…",
+  placeholder: placeholderProp,
   disabled,
   autoFocus,
 }: {
@@ -157,6 +160,8 @@ export function Composer({
   disabled?: boolean;
   autoFocus?: boolean;
 }) {
+  const tx = useTx();
+  const placeholder = placeholderProp ?? tx("Write a message…");
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -180,7 +185,7 @@ export function Composer({
   return (
     <form onSubmit={send} className="flex items-end gap-2 border-t border-sand-200 p-3">
       <label className="sr-only" htmlFor="chat-composer">
-        Message
+        {tx("Message")}
       </label>
       <textarea
         id="chat-composer"
@@ -197,7 +202,7 @@ export function Composer({
       <button
         type="submit"
         disabled={disabled || sending || !body.trim()}
-        aria-label="Send message"
+        aria-label={tx("Send message")}
         className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-copper-600 text-white transition-colors hover:bg-copper-700 disabled:opacity-40"
       >
         <SendHorizontal aria-hidden className="size-4.5" />

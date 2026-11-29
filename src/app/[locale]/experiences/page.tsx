@@ -1,3 +1,4 @@
+import { getTx } from "@/i18n/server";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { CtaBanner } from "@/components/shared/cta-banner";
@@ -11,30 +12,32 @@ import { cn } from "@/lib/utils";
 import { getExperiences, getPageImages } from "@/services/content-service";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/experiences">): Promise<Metadata> {
+  const tx = await getTx();
   const locale = await resolveLocale(params);
   return buildPageMetadata({
     locale,
     path: routes.experiences,
-    title: "Experiences in Mongolia",
+    title: tx("Experiences in Mongolia"),
     description:
-      "Horseback riding, nomadic family stays, eagle hunters, ger camps, Gobi adventures, photography, hiking and festivals.",
+      tx("Horseback riding, nomadic family stays, eagle hunters, ger camps, Gobi adventures, photography, hiking and festivals."),
   });
 }
 
 export default async function ExperiencesPage({ params }: PageProps<"/[locale]/experiences">) {
+  const tx = await getTx();
   await resolveLocale(params);
   const [experiences, images] = await Promise.all([getExperiences(), getPageImages()]);
 
   return (
     <>
       <PageHero
-        eyebrow="Experiences"
-        title="Ways to feel the land"
-        description="Mix any of these into a journey. Our planners will match them to the right season, region and pace."
+        eyebrow={tx("Experiences")}
+        title={tx("Ways to feel the land")}
+        description={tx("Mix any of these into a journey. Our planners will match them to the right season, region and pace.")}
         image={images.experiencesHero}
       />
 
-      <section aria-label="All experiences" className="py-20 sm:py-28">
+      <section aria-label={tx("All experiences")} className="py-20 sm:py-28">
         <Container>
           <ul className="space-y-20 sm:space-y-28">
             {experiences.map((experience, index) => (
@@ -70,13 +73,13 @@ export default async function ExperiencesPage({ params }: PageProps<"/[locale]/e
       <CtaBanner
         title={
           <>
-            Combine them <span className="italic">your way.</span>
+            {tx("Combine them")}{" "}<span className="italic">{tx("your way.")}</span>
           </>
         }
-        description="Tell us which experiences call to you and we'll weave them into one journey."
+        description={tx("Tell us which experiences call to you and we'll weave them into one journey.")}
         image={images.finalCta}
-        primary={{ label: "Plan my journey", href: routes.tripPlanner }}
-        secondary={{ label: "Browse tours", href: routes.tours }}
+        primary={{ label: tx("Plan my journey"), href: routes.tripPlanner }}
+        secondary={{ label: tx("Browse tours"), href: routes.tours }}
       />
     </>
   );

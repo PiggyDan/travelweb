@@ -1,16 +1,18 @@
+import { getTx } from "@/i18n/server";
 import { Container } from "@/components/ui/container";
 import { formatDate } from "@/lib/utils";
 import type { LegalDocument } from "@/types/content";
 
-export function LegalDocumentView({ document }: { document: LegalDocument }) {
+export async function LegalDocumentView({ document }: { document: LegalDocument }) {
+  const tx = await getTx();
   return (
     <article className="py-20 sm:py-28">
       <Container width="narrow">
         <p className="rounded-2xl bg-sand-100 px-5 py-4 text-sm text-sand-700">
-          Draft — this document is a placeholder and will be finalised before bookings open.
+          {tx("Draft — this document is a placeholder and will be finalised before bookings open.")}
         </p>
         <p className="mt-10 text-sm text-charcoal-500">
-          Last updated <time dateTime={document.updatedAt}>{formatDate(document.updatedAt)}</time>
+          {tx("Last updated")}{" "}<time dateTime={document.updatedAt}>{formatDate(document.updatedAt)}</time>
         </p>
         <div className="mt-8 space-y-10">
           {document.sections.map((section) => (

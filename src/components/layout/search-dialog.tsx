@@ -3,7 +3,7 @@
 import { ArrowRight, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useT } from "@/components/providers/preferences-provider";
+import { useT, useTx } from "@/components/providers/preferences-provider";
 import { LocaleLink, useLocale } from "@/components/shared/locale-link";
 import { localizePath } from "@/lib/i18n";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -22,6 +22,7 @@ const SUGGESTIONS = [
  * Escape handling. Searches tours via the /tours?q= filter.
  */
 export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const tx = useTx();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const locale = useLocale();
@@ -79,7 +80,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
               autoFocus
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Gobi, horses, eagle hunters…"
+              placeholder={tx("Gobi, horses, eagle hunters…")}
               className="min-w-0 flex-1 bg-transparent font-display text-2xl text-sky-950 placeholder:text-charcoal-400 focus:outline-none sm:text-3xl"
             />
             <button

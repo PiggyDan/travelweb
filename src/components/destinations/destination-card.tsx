@@ -1,3 +1,4 @@
+import { getTx } from "@/i18n/server";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { LocaleLink } from "@/components/shared/locale-link";
@@ -19,13 +20,14 @@ interface DestinationCardProps {
  * Full-bleed image tile with text over a gradient. The whole tile is
  * clickable via a stretched link, while the heading stays the link text.
  */
-export function DestinationCard({
+export async function DestinationCard({
   destination,
   sizes,
   className,
   emphasis = false,
   headingLevel: Heading = "h3",
 }: DestinationCardProps) {
+  const tx = await getTx();
   return (
     <article
       className={cn(
@@ -64,7 +66,7 @@ export function DestinationCard({
           aria-hidden
           className="mt-6 inline-flex items-center gap-2 text-[0.6875rem] font-semibold tracking-[0.2em] uppercase"
         >
-          Explore
+          {tx("Explore")}
           <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </div>

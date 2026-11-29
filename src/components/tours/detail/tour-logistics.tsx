@@ -1,7 +1,7 @@
 import { ArrowUpRight, Car, FileText, Plane, ShieldCheck } from "lucide-react";
 import { LocaleLink } from "@/components/shared/locale-link";
 import { format } from "@/i18n/format";
-import { getDictionary } from "@/i18n/server";
+import { getDictionary, getTx } from "@/i18n/server";
 import { routes } from "@/lib/routes";
 import type { Tour } from "@/types/tour";
 import { TourSection } from "./tour-section";
@@ -36,13 +36,14 @@ export async function TourTransport({ tour }: { tour: Tour }) {
 }
 
 export async function TourOperator() {
+  const tx = await getTx();
   const t = await getDictionary();
   return (
     <TourSection id="operator" eyebrow={t.tour.operator} title={t.tour.whoRunsIt}>
       <div className="flex flex-col gap-6 rounded-[1.5rem] bg-sand-100 p-6 sm:flex-row sm:items-start sm:p-8">
         <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-copper-600 font-display text-2xl text-white">S</span>
         <div>
-          <p className="font-display text-2xl text-sky-950">Steppeum Tour</p>
+          <p className="font-display text-2xl text-sky-950">{tx("Steppeum Tour")}</p>
           <p className="mt-3 max-w-xl leading-relaxed text-charcoal-600">{t.tour.operatorBody}</p>
           <LocaleLink
             href={routes.partner("steppeum-tour")}

@@ -1,3 +1,4 @@
+import { getTx } from "@/i18n/server";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHero } from "@/components/shared/page-hero";
@@ -9,29 +10,31 @@ import { routes } from "@/lib/routes";
 import { getGalleryImages, getImageCredits, getPageImages } from "@/services/content-service";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/gallery">): Promise<Metadata> {
+  const tx = await getTx();
   const locale = await resolveLocale(params);
   return buildPageMetadata({
     locale,
     path: routes.gallery,
-    title: "Gallery",
-    description: "Landscapes, nomadic life, festivals and camps — a visual journey through Mongolia.",
+    title: tx("Gallery"),
+    description: tx("Landscapes, nomadic life, festivals and camps — a visual journey through Mongolia."),
   });
 }
 
 export default async function GalleryPage({ params }: PageProps<"/[locale]/gallery">) {
+  const tx = await getTx();
   await resolveLocale(params);
   const [gallery, credits, images] = await Promise.all([getGalleryImages(), getImageCredits(), getPageImages()]);
 
   return (
     <>
       <PageHero
-        eyebrow="Gallery"
-        title="Mongolia in light and space"
-        description="A collection of moments from the regions we travel — dunes, lakes, festivals and the people who welcome us."
+        eyebrow={tx("Gallery")}
+        title={tx("Mongolia in light and space")}
+        description={tx("A collection of moments from the regions we travel — dunes, lakes, festivals and the people who welcome us.")}
         image={images.galleryHero}
       />
 
-      <section aria-label="Photographs" className="py-20 sm:py-28">
+      <section aria-label={tx("Photographs")} className="py-20 sm:py-28">
         <Container>
           <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>li]:mb-4">
             {gallery.map((item) => (
@@ -60,9 +63,9 @@ export default async function GalleryPage({ params }: PageProps<"/[locale]/galle
         <Container>
           <SectionHeading
             id="credits-title"
-            eyebrow="Photo credits"
-            title="With thanks to the photographers"
-            description="Photographs on this site are openly licensed works from Wikimedia Commons, used under the licences listed below."
+            eyebrow={tx("Photo credits")}
+            title={tx("With thanks to the photographers")}
+            description={tx("Photographs on this site are openly licensed works from Wikimedia Commons, used under the licences listed below.")}
             className="mb-10"
           />
           <ul className="grid gap-x-10 gap-y-3 text-sm text-charcoal-600 sm:grid-cols-2 lg:grid-cols-3">

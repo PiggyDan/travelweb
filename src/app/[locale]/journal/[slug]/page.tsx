@@ -1,3 +1,4 @@
+import { getTx } from "@/i18n/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
@@ -33,14 +34,15 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/journal/
 }
 
 export default async function JournalPostPage({ params }: PageProps<"/[locale]/journal/[slug]">) {
+  const tx = await getTx();
   const locale = await resolveLocale(params);
   const { slug } = await params;
   const [post, images] = await Promise.all([getJournalPostBySlug(slug), getPageImages()]);
   if (!post) notFound();
 
   const breadcrumbs = [
-    { name: "Home", path: routes.home },
-    { name: "Journal", path: routes.journal },
+    { name: tx("Home"), path: routes.home },
+    { name: tx("Journal"), path: routes.journal },
     { name: post.title, path: routes.journalPost(post.slug) },
   ];
 
@@ -54,7 +56,7 @@ export default async function JournalPostPage({ params }: PageProps<"/[locale]/j
         description={
           <p>
             <time dateTime={post.publishedAt}>{formatDate(post.publishedAt, { day: "numeric", month: "long", year: "numeric" })}</time>{" "}
-            · {post.readingMinutes} min read
+            · {post.readingMinutes}{" "}{tx("min read")}
           </p>
         }
       />
@@ -78,12 +80,12 @@ export default async function JournalPostPage({ params }: PageProps<"/[locale]/j
       <CtaBanner
         title={
           <>
-            Ready to see it <span className="italic">for yourself?</span>
+            {tx("Ready to see it")}{" "}<span className="italic">{tx("for yourself?")}</span>
           </>
         }
         image={images.finalCta}
-        primary={{ label: "Plan my journey", href: routes.tripPlanner }}
-        secondary={{ label: "More articles", href: routes.journal }}
+        primary={{ label: tx("Plan my journey"), href: routes.tripPlanner }}
+        secondary={{ label: tx("More articles"), href: routes.journal }}
       />
       <JsonLd data={breadcrumbJsonLd(locale, breadcrumbs)} />
     </>

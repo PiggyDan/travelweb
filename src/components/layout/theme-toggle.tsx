@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/providers/preferences-provider";
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ export function useDarkTheme(): boolean {
 
 /** Switches between day and night themes and remembers the choice. */
 export function ThemeToggle({ className }: { className?: string }) {
+  const tx = useTx();
   const dark = useDarkTheme();
 
   function toggle() {
@@ -43,7 +45,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={dark ? "Switch to day mode" : "Switch to night mode"}
+      aria-label={dark ? tx("Switch to day mode") : tx("Switch to night mode")}
       aria-pressed={dark}
       className={cn("inline-flex size-11 items-center justify-center rounded-full transition-colors", className)}
     >

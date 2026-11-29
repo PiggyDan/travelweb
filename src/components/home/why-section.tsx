@@ -1,3 +1,4 @@
+import { getTx } from "@/i18n/server";
 import { Container } from "@/components/ui/container";
 import { ParallaxImage } from "@/components/ui/parallax-image";
 import { Reveal } from "@/components/ui/reveal";
@@ -15,12 +16,10 @@ interface WhySectionProps {
  * Editorial composition: a sticky statement and image on the left, a
  * numbered manifesto on the right. Deliberately not a grid of icon boxes.
  */
-export function WhySection({
-  pillars,
-  image,
-  eyebrow = "Why Steppeum Tour",
-  title = "We travel the way our families always have — with time, and with respect.",
-}: WhySectionProps) {
+export async function WhySection({ pillars, image, eyebrow: eyebrowProp, title: titleProp }: WhySectionProps) {
+  const tx = await getTx();
+  const eyebrow = eyebrowProp ?? tx("Why Steppeum Tour");
+  const title = titleProp ?? tx("We travel the way our families always have — with time, and with respect.");
   return (
     <section aria-labelledby="why-title" className="bg-sky-950 py-24 text-felt-50 sm:py-32 lg:py-40">
       <Container className="grid gap-16 lg:grid-cols-12 lg:gap-12">

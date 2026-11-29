@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/providers/preferences-provider";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, Minus, Plus, Sparkles } from "lucide-react";
 import { useId, useRef, useState, type FormEvent } from "react";
@@ -77,6 +78,7 @@ type Outcome = { kind: "accepted"; reference: string } | { kind: "unavailable"; 
  * a reference and opens a chat between the traveller and our planners.
  */
 export function TripPlannerForm({ interests, destinations, initial = {} }: TripPlannerFormProps) {
+  const tx = useTx();
   const uid = useId();
   const [startDate, setStartDate] = useState(initial.startDate ?? "");
   const [endDate, setEndDate] = useState("");
@@ -159,47 +161,45 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
             {result.kind === "accepted" ? (
               <>
                 <h2 className="mt-6 font-display text-4xl leading-tight font-light sm:text-5xl">
-                  Thank you, {fullName.split(" ")[0]}. Your journey has begun.
+                  {tx("Thank you,")}{" "}{fullName.split(" ")[0]}{tx(". Your journey has begun.")}
                 </h2>
                 <p className="mt-5 max-w-xl text-sky-100">
-                  Your reference is <strong className="font-semibold text-white">{result.reference}</strong>. A
-                  trip planner will reply in the chat (bottom right of every page), usually within a few hours,
-                  and can also reach you at {email}.
+                  {tx("Your reference is")}{" "}<strong className="font-semibold text-white">{result.reference}</strong>{tx(". A trip planner will reply in the chat (bottom right of every page), usually within a few hours, and can also reach you at")}{" "}{email}.
                 </p>
               </>
             ) : (
               <>
                 <h2 className="mt-6 font-display text-4xl leading-tight font-light sm:text-5xl">
-                  We couldn&apos;t send your plan just now.
+                  {tx("We couldn't send your plan just now.")}
                 </h2>
                 <p className="mt-5 max-w-xl text-sky-100">
-                  {result.message} Your answers are still here, so you can try again or contact us directly.
+                  {result.message}{" "}{tx("Your answers are still here, so you can try again or contact us directly.")}
                 </p>
               </>
             )}
             <dl className="mt-10 grid gap-6 border-t border-white/15 pt-8 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-sky-300">Length</dt>
+                <dt className="text-sky-300">{tx("Length")}</dt>
                 <dd className="mt-1 text-white">
-                  {days} days · {adults} adult{adults === 1 ? "" : "s"}
-                  {children > 0 && `, ${children} child${children === 1 ? "" : "ren"}`}
+                  {days}{" "}{tx("days ·")}{" "}{adults} {tx(adults === 1 ? "adult" : "adults")}
+                  {children > 0 && `, ${children} ${tx(children === 1 ? "child" : "children")}`}
                 </dd>
               </div>
               <div>
-                <dt className="text-sky-300">Style</dt>
+                <dt className="text-sky-300">{tx("Style")}</dt>
                 <dd className="mt-1 text-white">
-                  {labelFor(ACTIVITY_OPTIONS, [activity])} · {labelFor(ACCOMMODATION_OPTIONS, [accommodation])}
+                  {tx(labelFor(ACTIVITY_OPTIONS, [activity]))} · {tx(labelFor(ACCOMMODATION_OPTIONS, [accommodation]))}
                 </dd>
               </div>
               {selectedInterests.length > 0 && (
                 <div>
-                  <dt className="text-sky-300">Interests</dt>
+                  <dt className="text-sky-300">{tx("Interests")}</dt>
                   <dd className="mt-1 text-white">{labelFor(interests, selectedInterests)}</dd>
                 </div>
               )}
               {selectedDestinations.length > 0 && (
                 <div>
-                  <dt className="text-sky-300">Destinations</dt>
+                  <dt className="text-sky-300">{tx("Destinations")}</dt>
                   <dd className="mt-1 text-white">{labelFor(destinations, selectedDestinations)}</dd>
                 </div>
               )}
@@ -208,15 +208,15 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
               {result.kind === "accepted" ? (
                 <Button variant="light" onClick={openChat}>
                   <MessageCircle aria-hidden className="size-4" />
-                  Chat with your planner
+                  {tx("Chat with your planner")}
                 </Button>
               ) : (
                 <LocaleLink href={routes.contact} className={buttonClasses("light")}>
-                  Contact us
+                  {tx("Contact us")}
                 </LocaleLink>
               )}
               <Button variant="outline-light" onClick={() => setResult(null)}>
-                {result.kind === "accepted" ? "Plan another trip" : "Back to my answers"}
+                {result.kind === "accepted" ? tx("Plan another trip") : tx("Back to my answers")}
               </Button>
             </div>
           </motion.div>
@@ -231,12 +231,12 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
           >
             <section aria-labelledby={`${uid}-when`} className="grid gap-6 sm:grid-cols-2">
               <h2 id={`${uid}-when`} className="font-display text-2xl font-light text-sky-950 sm:col-span-2">
-                1. When &amp; who
+                {tx("1. When & who")}
               </h2>
-              <Field id={`${uid}-start`} label="Arrival date">
+              <Field id={`${uid}-start`} label={tx("Arrival date")}>
                 <TextInput id={`${uid}-start`} type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
               </Field>
-              <Field id={`${uid}-end`} label="Departure date">
+              <Field id={`${uid}-end`} label={tx("Departure date")}>
                 <TextInput
                   id={`${uid}-end`}
                   type="date"
@@ -245,7 +245,7 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
                   onChange={(e) => setEndDate(e.target.value)}
                 />
               </Field>
-              <Field id={`${uid}-days`} label="Number of days" hint="Flexible? Give us your best guess.">
+              <Field id={`${uid}-days`} label={tx("Number of days")} hint={tx("Flexible? Give us your best guess.")}>
                 <Select id={`${uid}-days`} value={days} onChange={(e) => setDays(Number(e.target.value))}>
                   {[4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 21].map((n) => (
                     <option key={n} value={n}>
@@ -255,18 +255,18 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
                 </Select>
               </Field>
               <div className="flex flex-wrap gap-8">
-                <Stepper id={`${uid}-adults`} label="Adults" value={adults} min={1} max={20} onChange={setAdults} />
-                <Stepper id={`${uid}-children`} label="Children" value={children} min={0} max={10} onChange={setChildren} />
+                <Stepper id={`${uid}-adults`} label={tx("Adults")} value={adults} min={1} max={20} onChange={setAdults} />
+                <Stepper id={`${uid}-children`} label={tx("Children")} value={children} min={0} max={10} onChange={setChildren} />
               </div>
             </section>
 
             <section aria-labelledby={`${uid}-what`} className="space-y-8">
               <h2 id={`${uid}-what`} className="font-display text-2xl font-light text-sky-950">
-                2. What moves you
+                {tx("2. What moves you")}
               </h2>
               <ChoiceChips
-                legend="Interests"
-                hint="Choose as many as you like."
+                legend={tx("Interests")}
+                hint={tx("Choose as many as you like.")}
                 name="interests"
                 mode="multiple"
                 options={interests}
@@ -274,8 +274,8 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
                 onChange={setSelectedInterests}
               />
               <ChoiceChips
-                legend="Preferred destinations"
-                hint="Leave blank if you'd like our suggestions."
+                legend={tx("Preferred destinations")}
+                hint={tx("Leave blank if you'd like our suggestions.")}
                 name="destinations"
                 mode="multiple"
                 options={destinations}
@@ -286,29 +286,29 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
 
             <section aria-labelledby={`${uid}-how`} className="space-y-8">
               <h2 id={`${uid}-how`} className="font-display text-2xl font-light text-sky-950">
-                3. How you travel
+                {tx("3. How you travel")}
               </h2>
               <ChoiceChips
-                legend="Activity level"
+                legend={tx("Activity level")}
                 name="activity"
                 mode="single"
-                options={ACTIVITY_OPTIONS}
+                options={ACTIVITY_OPTIONS.map((o) => ({ ...o, label: tx(o.label) }))}
                 value={[activity]}
                 onChange={([v]) => v && setActivity(v as ActivityPreference)}
               />
               <ChoiceChips
-                legend="Accommodation style"
+                legend={tx("Accommodation style")}
                 name="accommodation"
                 mode="single"
-                options={ACCOMMODATION_OPTIONS}
+                options={ACCOMMODATION_OPTIONS.map((o) => ({ ...o, label: tx(o.label) }))}
                 value={[accommodation]}
                 onChange={([v]) => v && setAccommodation(v as AccommodationStyle)}
               />
-              <Field id={`${uid}-budget`} label="Budget range" className="max-w-md">
+              <Field id={`${uid}-budget`} label={tx("Budget range")} className="max-w-md">
                 <Select id={`${uid}-budget`} value={budget} onChange={(e) => setBudget(e.target.value as BudgetRange)}>
                   {BUDGET_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.label}
+                      {tx(option.label)}
                     </option>
                   ))}
                 </Select>
@@ -317,9 +317,9 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
 
             <section aria-labelledby={`${uid}-who`} className="grid gap-6 sm:grid-cols-2">
               <h2 id={`${uid}-who`} className="font-display text-2xl font-light text-sky-950 sm:col-span-2">
-                4. About you
+                {tx("4. About you")}
               </h2>
-              <Field id={`${uid}-name`} label="Full name" required hint={fieldErrors.fullName}>
+              <Field id={`${uid}-name`} label={tx("Full name")} required hint={fieldErrors.fullName}>
                 <TextInput
                   id={`${uid}-name`}
                   value={fullName}
@@ -330,7 +330,7 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
                   aria-invalid={!!fieldErrors.fullName}
                 />
               </Field>
-              <Field id={`${uid}-email`} label="Email" required hint={fieldErrors.email}>
+              <Field id={`${uid}-email`} label={tx("Email")} required hint={fieldErrors.email}>
                 <TextInput
                   id={`${uid}-email`}
                   type="email"
@@ -341,7 +341,7 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
                   aria-invalid={!!fieldErrors.email}
                 />
               </Field>
-              <Field id={`${uid}-phone`} label="Phone or WhatsApp" hint="Optional, if you would like us to call or message you.">
+              <Field id={`${uid}-phone`} label={tx("Phone or WhatsApp")} hint={tx("Optional, if you would like us to call or message you.")}>
                 <TextInput
                   id={`${uid}-phone`}
                   type="tel"
@@ -351,7 +351,7 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
                   autoComplete="tel"
                 />
               </Field>
-              <Field id={`${uid}-country`} label="Country you are travelling from">
+              <Field id={`${uid}-country`} label={tx("Country you are travelling from")}>
                 <TextInput
                   id={`${uid}-country`}
                   value={country}
@@ -362,8 +362,8 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
               </Field>
               <Field
                 id={`${uid}-message`}
-                label="Anything else we should know?"
-                hint="Special occasions, dietary needs, must-sees…"
+                label={tx("Anything else we should know?")}
+                hint={tx("Special occasions, dietary needs, must-sees…")}
                 className="sm:col-span-2"
               >
                 <TextArea
@@ -384,7 +384,7 @@ export function TripPlannerForm({ interests, destinations, initial = {} }: TripP
               )}
               <Button type="submit" variant="dark" disabled={pending} className="w-full sm:w-auto">
                 <Sparkles aria-hidden className="size-4" />
-                {pending ? "Sending…" : "Send my journey to a planner"}
+                {pending ? tx("Sending…") : tx("Send my journey to a planner")}
               </Button>
             </div>
           </motion.form>

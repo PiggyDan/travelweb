@@ -1,3 +1,4 @@
+import { getTx } from "@/i18n/server";
 import type { Metadata } from "next";
 import { FaqList } from "@/components/shared/faq-list";
 import { JsonLd } from "@/components/shared/json-ld";
@@ -11,31 +12,33 @@ import { faqJsonLd } from "@/lib/structured-data";
 import { getFaqGroups, getPageImages } from "@/services/content-service";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/faq">): Promise<Metadata> {
+  const tx = await getTx();
   const locale = await resolveLocale(params);
   return buildPageMetadata({
     locale,
     path: routes.faq,
-    title: "Frequently Asked Questions",
-    description: "Answers about planning, travelling and booking a journey in Mongolia with Steppeum Tour.",
+    title: tx("Frequently Asked Questions"),
+    description: tx("Answers about planning, travelling and booking a journey in Mongolia with Steppeum Tour."),
   });
 }
 
 export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
+  const tx = await getTx();
   await resolveLocale(params);
   const [groups, images] = await Promise.all([getFaqGroups(), getPageImages()]);
 
   return (
     <>
       <PageHero
-        eyebrow="FAQ"
-        title="Questions, answered"
-        description="Everything travellers usually ask before their first journey to Mongolia. Can't find yours? Ask us."
+        eyebrow={tx("FAQ")}
+        title={tx("Questions, answered")}
+        description={tx("Everything travellers usually ask before their first journey to Mongolia. Can't find yours? Ask us.")}
         image={images.faqHero}
       />
 
-      <section aria-label="Frequently asked questions" className="py-20 sm:py-28">
+      <section aria-label={tx("Frequently asked questions")} className="py-20 sm:py-28">
         <Container className="grid gap-14 lg:grid-cols-12">
-          <nav aria-label="FAQ topics" className="lg:col-span-3">
+          <nav aria-label={tx("FAQ topics")} className="lg:col-span-3">
             <ul className="space-y-1 lg:sticky lg:top-28">
               {groups.map((group) => (
                 <li key={group.id}>
@@ -59,10 +62,10 @@ export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
               </section>
             ))}
             <div className="rounded-[1.5rem] bg-sand-100 p-8">
-              <h2 className="font-display text-2xl text-sky-950">Still wondering about something?</h2>
-              <p className="mt-3 text-charcoal-600">Our planners are happy to answer anything, however small.</p>
+              <h2 className="font-display text-2xl text-sky-950">{tx("Still wondering about something?")}</h2>
+              <p className="mt-3 text-charcoal-600">{tx("Our planners are happy to answer anything, however small.")}</p>
               <ButtonLink href={routes.contact} variant="dark" className="mt-6">
-                Ask a planner
+                {tx("Ask a planner")}
               </ButtonLink>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { getTx } from "@/i18n/server";
 import { CalendarDays, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -13,29 +14,31 @@ import { cn } from "@/lib/utils";
 import { getFestivals, getPageImages } from "@/services/content-service";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/festivals">): Promise<Metadata> {
+  const tx = await getTx();
   const locale = await resolveLocale(params);
   return buildPageMetadata({
     locale,
     path: routes.festivals,
-    title: "Mongolian Festivals",
-    description: "Naadam, the Golden Eagle Festival, Tsagaan Sar and the Khuvsgul Ice Festival — when they happen and how to be there.",
+    title: tx("Mongolian Festivals"),
+    description: tx("Naadam, the Golden Eagle Festival, Tsagaan Sar and the Khuvsgul Ice Festival — when they happen and how to be there."),
   });
 }
 
 export default async function FestivalsPage({ params }: PageProps<"/[locale]/festivals">) {
+  const tx = await getTx();
   await resolveLocale(params);
   const [festivals, images] = await Promise.all([getFestivals(), getPageImages()]);
 
   return (
     <>
       <PageHero
-        eyebrow="Festivals"
-        title="Celebrations of the steppe"
-        description="Mongolia's festivals are joyous, deeply rooted and rarely staged for visitors. We'll help you be there as a guest."
+        eyebrow={tx("Festivals")}
+        title={tx("Celebrations of the steppe")}
+        description={tx("Mongolia's festivals are joyous, deeply rooted and rarely staged for visitors. We'll help you be there as a guest.")}
         image={images.festivalsHero}
       />
 
-      <section aria-label="Festival calendar" className="py-20 sm:py-28">
+      <section aria-label={tx("Festival calendar")} className="py-20 sm:py-28">
         <Container>
           <ul className="space-y-16 sm:space-y-24">
             {festivals.map((festival, index) => (
@@ -61,14 +64,14 @@ export default async function FestivalsPage({ params }: PageProps<"/[locale]/fes
                       <div className="flex items-center gap-2">
                         <dt>
                           <CalendarDays aria-hidden className="size-4 text-copper-600" />
-                          <span className="sr-only">When</span>
+                          <span className="sr-only">{tx("When")}</span>
                         </dt>
                         <dd>{festival.timing}</dd>
                       </div>
                       <div className="flex items-center gap-2">
                         <dt>
                           <MapPin aria-hidden className="size-4 text-copper-600" />
-                          <span className="sr-only">Where</span>
+                          <span className="sr-only">{tx("Where")}</span>
                         </dt>
                         <dd>{festival.location}</dd>
                       </div>
@@ -76,7 +79,7 @@ export default async function FestivalsPage({ params }: PageProps<"/[locale]/fes
                     <p className="mt-6 text-lg leading-relaxed text-charcoal-700">{festival.summary}</p>
                     {festival.relatedTourSlug && (
                       <ButtonLink href={routes.tour(festival.relatedTourSlug)} variant="outline-dark" className="mt-8">
-                        See the journey
+                        {tx("See the journey")}
                       </ButtonLink>
                     )}
                   </div>
@@ -85,8 +88,7 @@ export default async function FestivalsPage({ params }: PageProps<"/[locale]/fes
             ))}
           </ul>
           <p className="mt-20 text-sm text-charcoal-500">
-            Festival dates move with the lunar calendar or are set by local organisers each year. We confirm exact dates
-            when you enquire.
+            {tx("Festival dates move with the lunar calendar or are set by local organisers each year. We confirm exact dates when you enquire.")}
           </p>
         </Container>
       </section>
@@ -94,12 +96,12 @@ export default async function FestivalsPage({ params }: PageProps<"/[locale]/fes
       <CtaBanner
         title={
           <>
-            Time your journey <span className="italic">to a celebration.</span>
+            {tx("Time your journey")}{" "}<span className="italic">{tx("to a celebration.")}</span>
           </>
         }
         image={images.finalCta}
-        primary={{ label: "Plan my journey", href: routes.tripPlanner }}
-        secondary={{ label: "Contact us", href: routes.contact }}
+        primary={{ label: tx("Plan my journey"), href: routes.tripPlanner }}
+        secondary={{ label: tx("Contact us"), href: routes.contact }}
       />
     </>
   );

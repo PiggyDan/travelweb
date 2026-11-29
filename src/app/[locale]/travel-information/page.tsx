@@ -1,3 +1,4 @@
+import { getTx } from "@/i18n/server";
 import { Lightbulb } from "lucide-react";
 import type { Metadata } from "next";
 import { SeasonGuide } from "@/components/destinations/season-guide";
@@ -10,32 +11,34 @@ import { routes } from "@/lib/routes";
 import { getPageImages, getSeasonGuides, getTravelInfoSections } from "@/services/content-service";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/travel-information">): Promise<Metadata> {
+  const tx = await getTx();
   const locale = await resolveLocale(params);
   return buildPageMetadata({
     locale,
     path: routes.travelInformation,
-    title: "Mongolia Travel Information",
-    description: "Visas, getting there, money, health, connectivity and etiquette — practical information for travelling in Mongolia.",
+    title: tx("Mongolia Travel Information"),
+    description: tx("Visas, getting there, money, health, connectivity and etiquette — practical information for travelling in Mongolia."),
   });
 }
 
 export default async function TravelInformationPage({ params }: PageProps<"/[locale]/travel-information">) {
+  const tx = await getTx();
   await resolveLocale(params);
   const [sections, seasons, images] = await Promise.all([getTravelInfoSections(), getSeasonGuides(), getPageImages()]);
 
   return (
     <>
       <PageHero
-        eyebrow="Travel information"
-        title="Before you go"
-        description="Practical notes from our team to help you arrive prepared — and relaxed."
+        eyebrow={tx("Travel information")}
+        title={tx("Before you go")}
+        description={tx("Practical notes from our team to help you arrive prepared — and relaxed.")}
         image={images.travelInfoHero}
       />
 
-      <section aria-label="Travel essentials" className="py-20 sm:py-28">
+      <section aria-label={tx("Travel essentials")} className="py-20 sm:py-28">
         <Container className="grid gap-14 lg:grid-cols-12">
-          <nav aria-label="On this page" className="lg:col-span-3">
-            <p className="eyebrow mb-4 text-copper-600">On this page</p>
+          <nav aria-label={tx("On this page")} className="lg:col-span-3">
+            <p className="eyebrow mb-4 text-copper-600">{tx("On this page")}</p>
             <ul className="space-y-1 lg:sticky lg:top-28">
               {sections.map((section) => (
                 <li key={section.id}>
@@ -70,8 +73,7 @@ export default async function TravelInformationPage({ params }: PageProps<"/[loc
               </section>
             ))}
             <p className="pt-10 text-sm text-charcoal-500">
-              This page is general guidance. Entry, health and currency rules change — always confirm with official
-              sources before you travel.
+              {tx("This page is general guidance. Entry, health and currency rules change — always confirm with official sources before you travel.")}
             </p>
           </div>
         </Container>
@@ -82,12 +84,12 @@ export default async function TravelInformationPage({ params }: PageProps<"/[loc
       <CtaBanner
         title={
           <>
-            Questions before <span className="italic">you book?</span>
+            {tx("Questions before")}{" "}<span className="italic">{tx("you book?")}</span>
           </>
         }
         image={images.finalCta}
-        primary={{ label: "Ask a planner", href: routes.contact }}
-        secondary={{ label: "Read the FAQ", href: routes.faq }}
+        primary={{ label: tx("Ask a planner"), href: routes.contact }}
+        secondary={{ label: tx("Read the FAQ"), href: routes.faq }}
       />
     </>
   );

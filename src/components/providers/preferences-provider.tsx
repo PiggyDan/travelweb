@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { makeTx, type Tx } from "@/i18n/ui";
 import {
   BASE_CURRENCY,
   CURRENCY_STORAGE_KEY,
@@ -21,6 +22,8 @@ interface Preferences {
   locale: Locale;
   intlLocale: string;
   t: Dictionary;
+  /** Translates inline English copy (see `i18n/ui`). */
+  tx: Tx;
   currency: DisplayCurrency;
   setCurrency: (currency: DisplayCurrency) => void;
   rates: RatesState;
@@ -44,7 +47,18 @@ function loadRates(): Promise<FxRates | null> {
 }
 
 /** Language dictionary, display currency and reference rates for client components. */
-export function PreferencesProvider({ locale, dictionary, children }: { locale: Locale; dictionary: Dictionary; children: ReactNode }) {
+export function PreferencesProvider({
+  locale,
+  dictionary,
+  ui,
+  children,
+}: {
+  locale: Locale;
+  dictionary: Dictionary;
+  /** Inline-copy catalog for this locale (see `i18n/ui`). */
+  ui: Record<string, string>;
+  children: ReactNode;
+}) {
   const [currency, setCurrencyState] = useState<DisplayCurrency>(DEFAULT_CURRENCY_BY_LOCALE[locale]);
   const [rates, setRates] = useState<RatesState>({ status: "idle" });
 
@@ -73,6 +87,7 @@ export function PreferencesProvider({ locale, dictionary, children }: { locale: 
       locale,
       intlLocale,
       t: dictionary,
+      tx: makeTx(ui),
       currency,
       setCurrency,
       rates,
@@ -83,7 +98,7 @@ export function PreferencesProvider({ locale, dictionary, children }: { locale: 
         return { primary: formatMoney(roundIndicative(usd * rate), currency, intlLocale), usd: usdLabel, converted: true };
       },
     };
-  }, [locale, dictionary, currency, setCurrency, rates]);
+  }, [locale, dictionary, ui, currency, setCurrency, rates]);
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 }
@@ -93,6 +108,14 @@ export function usePreferences(): Preferences {
   if (!value) throw new Error("usePreferences must be used inside <PreferencesProvider>");
   return value;
 }
+
+/** Translator for inline copy in client components: `const tx = useTx(); tx("Send enquiry")`. */
+export function useTx(): Tx {
+  // Outside the public site (the admin hub reuses the chat thread) there is no provider: English.
+  return useContext(PreferencesContext)?.tx ?? englishTx;
+}
+
+const englishTx: Tx = (text) => text;
 
 /** Shorthand for the active dictionary. */
 export function useT(): Dictionary {

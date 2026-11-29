@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/providers/preferences-provider";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -24,6 +25,7 @@ const TYPING_POLL_MS = 1500;
  * (just for the unread badge) while it is closed.
  */
 export function ChatWidget() {
+  const tx = useTx();
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [conversation, setConversation] = useState<Omit<CustomerConversation, "messages"> | null>(null);
@@ -104,7 +106,7 @@ export function ChatWidget() {
       void refresh();
       return true;
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Message not sent. Please try again.");
+      setError(err instanceof ApiError ? err.message : tx("Message not sent. Please try again."));
       return false;
     }
   }
@@ -115,7 +117,7 @@ export function ChatWidget() {
         {open && (
           <motion.section
             id={panelId}
-            aria-label="Chat with Steppeum Tour"
+            aria-label={tx("Chat with Steppeum Tour")}
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -124,17 +126,17 @@ export function ChatWidget() {
           >
             <header className="flex items-center justify-between gap-3 bg-sky-950 px-5 py-4 text-white">
               <div>
-                <p className="font-display text-lg leading-tight">Chat with a trip planner</p>
+                <p className="font-display text-lg leading-tight">{tx("Chat with a trip planner")}</p>
                 <p className="text-xs text-sky-200">
                   {conversation?.tripReference
-                    ? `Trip plan ${conversation.tripReference}`
-                    : "AI assistant · trip planners join anytime"}
+                    ? `${tx("Trip plan")} ${conversation.tripReference}`
+                    : tx("AI assistant · trip planners join anytime")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close chat"
+                aria-label={tx("Close chat")}
                 className="inline-flex size-10 items-center justify-center rounded-full hover:bg-white/10"
               >
                 <X aria-hidden className="size-5" />
@@ -142,7 +144,7 @@ export function ChatWidget() {
             </header>
 
             {!loaded ? (
-              <p className="flex-1 p-6 text-sm text-charcoal-500">Loading…</p>
+              <p className="flex-1 p-6 text-sm text-charcoal-500">{tx("Loading…")}</p>
             ) : conversation ? (
               <>
                 <MessageList
@@ -166,7 +168,7 @@ export function ChatWidget() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={open ? "Close chat" : unread > 0 ? `Open chat, ${unread} new message${unread === 1 ? "" : "s"}` : "Chat with us"}
+        aria-label={open ? tx("Close chat") : unread > 0 ? `${tx("Open chat")}, ${unread} ${tx(unread === 1 ? "new message" : "new messages")}` : tx("Chat with us")}
         className="fixed right-4 bottom-5 z-[55] inline-flex size-14 items-center justify-center rounded-full bg-copper-600 text-white shadow-xl shadow-sky-950/25 transition-transform hover:scale-105 hover:bg-copper-700 sm:right-6"
       >
         {open ? <X aria-hidden className="size-6" /> : <MessageCircle aria-hidden className="size-6" strokeWidth={1.75} />}
@@ -181,6 +183,7 @@ export function ChatWidget() {
 }
 
 function StartForm({ onStarted }: { onStarted: (conversation: CustomerConversation) => void }) {
+  const tx = useTx();
   const uid = useId();
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -198,7 +201,7 @@ function StartForm({ onStarted }: { onStarted: (conversation: CustomerConversati
       );
     } catch (err) {
       setErrors(err instanceof ApiError ? err.fieldErrors : {});
-      setFormError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      setFormError(err instanceof ApiError ? err.message : tx("Something went wrong. Please try again."));
     } finally {
       setPending(false);
     }
@@ -207,20 +210,20 @@ function StartForm({ onStarted }: { onStarted: (conversation: CustomerConversati
   return (
     <form onSubmit={submit} data-lenis-prevent className="flex-1 space-y-4 overflow-y-auto p-5">
       <p className="text-sm leading-relaxed text-charcoal-600">
-        Ask us anything about travelling in Mongolia. Leave your email so we can reach you if you step away.
+        {tx("Ask us anything about travelling in Mongolia. Leave your email so we can reach you if you step away.")}
       </p>
-      <Field id={`${uid}-name`} label="Your name" required>
+      <Field id={`${uid}-name`} label={tx("Your name")} required>
         <TextInput id={`${uid}-name`} name="name" required maxLength={120} autoComplete="name" aria-invalid={!!errors.name} />
       </Field>
-      <Field id={`${uid}-email`} label="Email" required hint={errors.email}>
+      <Field id={`${uid}-email`} label={tx("Email")} required hint={errors.email}>
         <TextInput id={`${uid}-email`} name="email" type="email" required autoComplete="email" aria-invalid={!!errors.email} />
       </Field>
-      <Field id={`${uid}-message`} label="Message" required>
+      <Field id={`${uid}-message`} label={tx("Message")} required>
         <TextArea id={`${uid}-message`} name="message" required maxLength={4000} className="min-h-24" />
       </Field>
       {formError && <p className="text-sm text-red-700 dark:text-red-300">{formError}</p>}
       <Button type="submit" variant="dark" size="md" disabled={pending} className="w-full">
-        {pending ? "Sending…" : "Start chat"}
+        {pending ? tx("Sending…") : tx("Start chat")}
       </Button>
     </form>
   );

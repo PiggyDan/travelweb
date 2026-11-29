@@ -3,7 +3,7 @@
 import { CircleAlert, MailCheck } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { Field, Select, TextArea, TextInput } from "@/components/forms/field";
-import { useT } from "@/components/providers/preferences-provider";
+import { useT, useTx } from "@/components/providers/preferences-provider";
 import { Button } from "@/components/ui/button";
 import { format } from "@/i18n/format";
 import { siteConfig } from "@/lib/site-config";
@@ -15,6 +15,7 @@ const LANGUAGES = ["Mongolian", "English", "Japanese", "Korean", "Chinese", "Rus
 
 /** Application to list a business on the platform. Saved for staff review; nothing is published automatically. */
 export function PartnerApplicationForm() {
+  const tx = useTx();
   const t = useT();
   const p = t.partners;
   const uid = useId();
@@ -82,7 +83,7 @@ export function PartnerApplicationForm() {
         </Select>
       </Field>
       <Field id={`${uid}-region`} label={p.form.region} required hint={fieldErrors.region}>
-        <TextInput id={`${uid}-region`} name="region" required minLength={2} placeholder="Ulaanbaatar, Khuvsgul…" />
+        <TextInput id={`${uid}-region`} name="region" required minLength={2} placeholder={tx("Ulaanbaatar, Khuvsgul…")} />
       </Field>
       <Field id={`${uid}-contact`} label={p.form.contactName} required hint={fieldErrors.contactName}>
         <TextInput id={`${uid}-contact`} name="contactName" required autoComplete="name" />
@@ -113,7 +114,7 @@ export function PartnerApplicationForm() {
                     : "min-h-10 rounded-full border border-sand-300 px-4 text-sm text-charcoal-700 hover:border-sand-500"
                 }
               >
-                {language}
+                {tx(language)}
               </button>
             );
           })}

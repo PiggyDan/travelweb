@@ -1,3 +1,4 @@
+import { getTx } from "@/i18n/server";
 import type { Metadata } from "next";
 import { TripPlannerForm } from "@/components/forms/trip-planner-form";
 import { PageHero } from "@/components/shared/page-hero";
@@ -11,16 +12,18 @@ import { getExperiences, getPageImages } from "@/services/content-service";
 import { getDestinations } from "@/services/destination-service";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/trip-planner">): Promise<Metadata> {
+  const tx = await getTx();
   const locale = await resolveLocale(params);
   return buildPageMetadata({
     locale,
     path: routes.tripPlanner,
-    title: "Plan Your Trip",
-    description: "Tell us your dates, interests and travel style, and start shaping a Mongolia journey designed around you.",
+    title: tx("Plan Your Trip"),
+    description: tx("Tell us your dates, interests and travel style, and start shaping a Mongolia journey designed around you."),
   });
 }
 
 export default async function TripPlannerPage({ params, searchParams }: PageProps<"/[locale]/trip-planner">) {
+  const tx = await getTx();
   await resolveLocale(params);
   const [images, experiences, destinations] = await Promise.all([getPageImages(), getExperiences(), getDestinations()]);
   const query = await searchParams;
@@ -43,12 +46,12 @@ export default async function TripPlannerPage({ params, searchParams }: PageProp
   return (
     <>
       <PageHero
-        eyebrow="Trip planner"
-        title="Design your Mongolia"
-        description="Answer a few questions about how you like to travel. It takes about two minutes."
+        eyebrow={tx("Trip planner")}
+        title={tx("Design your Mongolia")}
+        description={tx("Answer a few questions about how you like to travel. It takes about two minutes.")}
         image={images.tripPlannerHero}
       />
-      <section aria-label="Trip planner" className="py-20 sm:py-28">
+      <section aria-label={tx("Trip planner")} className="py-20 sm:py-28">
         <Container width="narrow" className="max-w-4xl">
           <TripPlannerForm
             interests={experiences.map((e) => ({ value: e.slug, label: e.title }))}

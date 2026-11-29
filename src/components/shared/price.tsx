@@ -1,6 +1,6 @@
 "use client";
 
-import { usePreferences } from "@/components/providers/preferences-provider";
+import { usePreferences, useTx } from "@/components/providers/preferences-provider";
 import { format } from "@/i18n/format";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -45,6 +45,7 @@ export function Price({ usd, className, showBase = false }: PriceProps) {
 
 /** The fine print under converted prices: source, date and "charged in USD". */
 export function CurrencyNote({ className }: { className?: string }) {
+  const tx = useTx();
   const { currency, rates, t, intlLocale } = usePreferences();
   if (currency === "USD") return null;
   if (rates.status === "unavailable") return <p className={cn("text-xs", className)}>{t.prefs.currencyUnavailable}</p>;
@@ -56,7 +57,7 @@ export function CurrencyNote({ className }: { className?: string }) {
         date: formatDate(rates.data.updatedAt.slice(0, 10), { day: "numeric", month: "short", year: "numeric" }, intlLocale),
       })}{" "}
       <a href={rates.data.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-        Rates by Exchange Rate API
+        {tx("Rates by Exchange Rate API")}
       </a>
     </p>
   );

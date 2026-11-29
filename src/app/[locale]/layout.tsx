@@ -10,6 +10,7 @@ import { localeStaticParams, resolveLocale } from "@/lib/locale-params";
 import { buildAlternates } from "@/lib/metadata";
 import { PreferencesProvider } from "@/components/providers/preferences-provider";
 import { getDictionary } from "@/i18n/server";
+import { uiCatalog } from "@/i18n/ui";
 import { buildNavigation } from "@/lib/navigation";
 import { siteConfig } from "@/lib/site-config";
 import { organizationJsonLd } from "@/lib/structured-data";
@@ -66,7 +67,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           {t.common.skipToContent}
         </a>
         <SmoothScroll />
-        <PreferencesProvider locale={locale} dictionary={t}>
+        <PreferencesProvider locale={locale} dictionary={t} ui={uiCatalog(locale)}>
           <MotionProvider>
             <SiteHeader primary={navigation.primary} secondary={navigation.secondary} />
             <main id="main" className="flex-1">

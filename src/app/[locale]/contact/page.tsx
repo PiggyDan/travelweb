@@ -1,3 +1,4 @@
+import { getTx } from "@/i18n/server";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { InquiryForm } from "@/components/forms/inquiry-form";
@@ -13,16 +14,18 @@ import { getPageImages } from "@/services/content-service";
 import { getTourBySlug, getTours } from "@/services/tour-service";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/contact">): Promise<Metadata> {
+  const tx = await getTx();
   const locale = await resolveLocale(params);
   return buildPageMetadata({
     locale,
     path: routes.contact,
-    title: "Contact Us",
-    description: "Speak with a Mongolia-based travel planner about tours, private journeys and the Steppeum Guest House.",
+    title: tx("Contact Us"),
+    description: tx("Speak with a Mongolia-based travel planner about tours, private journeys and the Steppeum Guest House."),
   });
 }
 
 export default async function ContactPage({ params, searchParams }: PageProps<"/[locale]/contact">) {
+  const tx = await getTx();
   await resolveLocale(params);
   const query = await searchParams;
   const tourSlug = firstParam(query.tour);
@@ -37,18 +40,18 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
   const departure = selectedTour?.departures.find((d) => d.id === departureId);
 
   const details = [
-    { label: "Email", value: siteConfig.contact.email, href: `mailto:${siteConfig.contact.email}`, Icon: Mail },
-    { label: "Phone", value: siteConfig.contact.phone, href: `tel:${siteConfig.contact.phone.replace(/\s/g, "")}`, Icon: Phone },
-    { label: "Office", value: siteConfig.contact.address, Icon: MapPin },
-    { label: "Hours", value: siteConfig.contact.hours, Icon: Clock },
+    { label: tx("Email"), value: siteConfig.contact.email, href: `mailto:${siteConfig.contact.email}`, Icon: Mail },
+    { label: tx("Phone"), value: siteConfig.contact.phone, href: `tel:${siteConfig.contact.phone.replace(/\s/g, "")}`, Icon: Phone },
+    { label: tx("Office"), value: siteConfig.contact.address, Icon: MapPin },
+    { label: tx("Hours"), value: siteConfig.contact.hours, Icon: Clock },
   ];
 
   return (
     <>
       <PageHero
-        eyebrow="Contact"
-        title="Let's start a conversation"
-        description="Tell us a little about your plans. A planner based in Ulaanbaatar will reply personally — never with a template."
+        eyebrow={tx("Contact")}
+        title={tx("Let's start a conversation")}
+        description={tx("Tell us a little about your plans. A planner based in Ulaanbaatar will reply personally — never with a template.")}
         image={images.contactHero}
       />
 
@@ -56,10 +59,10 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
         <Container className="grid gap-16 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
             <h2 id="contact-form-title" className="font-display text-3xl font-light text-sky-950 sm:text-4xl">
-              {selectedTour ? `Enquire about ${selectedTour.title}` : huntingInquiry ? "Enquire about Hunting & Shooting" : "Send us an enquiry"}
+              {selectedTour ? `${tx("Enquire about")} ${selectedTour.title}` : huntingInquiry ? tx("Enquire about Hunting & Shooting") : tx("Send us an enquiry")}
             </h2>
             <p className="mt-5 leading-relaxed text-charcoal-600">
-              Whether you have a tour in mind or just a feeling about Mongolia, we&apos;d love to hear from you.
+              {tx("Whether you have a tour in mind or just a feeling about Mongolia, we'd love to hear from you.")}
             </p>
             <ul className="mt-10 space-y-6">
               {details.map(({ label, value, href, Icon }) => (
@@ -86,7 +89,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
             <InquiryForm
               tours={tours.map((tour) => ({ value: tour.slug, label: tour.title }))}
               defaultTourSlug={selectedTour?.slug}
-              defaultMessage={huntingInquiry ? "I'm interested in the Hunting & Shooting countryside day trip. Please send available dates, group pricing and transport options." : undefined}
+              defaultMessage={huntingInquiry ? tx("I'm interested in the Hunting & Shooting countryside day trip. Please send available dates, group pricing and transport options.") : undefined}
               departureLabel={departure ? formatDateRange(departure.startDate, departure.endDate) : undefined}
             />
           </Reveal>
