@@ -66,6 +66,7 @@ export const ja: Dictionary = {
     joinAsPartner: "事業者として掲載する",
     operatorProfile: "運営会社のプロフィール",
     photoCredits: "写真クレジット",
+    learn: "学ぶ",
   },
   prefs: {
     language: "言語",
@@ -229,6 +230,11 @@ export const ja: Dictionary = {
       "モンゴルの旅を支える人々に、このプラットフォームを開いていきます。ガイド、ドライバー、ゲルキャンプ、ゲストハウス、ホテル、レストラン、アクティビティ事業者の皆さま。サービスを掲載して、世界中の旅行者に届けませんか。",
     partnerCta: "参加を申し込む",
     partnerSecondary: "仕組みを見る",
+    learnEyebrow: "Steppeum Learn",
+    learnTitle: "草原の言葉、モンゴル語を学ぶ。",
+    learnBody:
+      "モンゴル語、伝統文字、歴史と文化のコース。Steppeumのチームが英語とモンゴル語で教えます。まずは無料レッスンから、アカウント不要です。",
+    learnCta: "コースを見る",
     journalEyebrow: "読みもの",
     journalTitle: "旅の途中から",
   },

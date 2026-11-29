@@ -72,6 +72,7 @@ export const en = {
     joinAsPartner: "List your business",
     operatorProfile: "Operator profile",
     photoCredits: "Photo credits",
+    learn: "Learn",
   },
   prefs: {
     language: "Language",
@@ -240,6 +241,11 @@ export const en = {
       "We are opening the platform to the people who make Mongolian travel possible — guides, drivers, ger camps, guest houses, hotels, restaurants and activity providers. Apply to list your services and reach travellers from around the world.",
     partnerCta: "Apply to join",
     partnerSecondary: "How it works",
+    learnEyebrow: "Steppeum Learn",
+    learnTitle: "Learn Mongolian, the language of the open steppe.",
+    learnBody:
+      "Courses in Mongolian language, the traditional script, history and culture, taught in English and Mongolian by the people behind Steppeum. Start with a free lesson, no account needed.",
+    learnCta: "Explore courses",
     journalEyebrow: "Journal",
     journalTitle: "Stories from the road",
   },

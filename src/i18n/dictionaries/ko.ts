@@ -66,6 +66,7 @@ export const ko: Dictionary = {
     joinAsPartner: "업체 등록하기",
     operatorProfile: "운영사 프로필",
     photoCredits: "사진 출처",
+    learn: "배우기",
   },
   prefs: {
     language: "언어",
@@ -229,6 +230,11 @@ export const ko: Dictionary = {
       "몽골 여행을 가능하게 하는 사람들에게 플랫폼을 엽니다. 가이드, 기사, 게르 캠프, 게스트하우스, 호텔, 레스토랑, 액티비티 업체 여러분, 서비스를 등록하고 전 세계 여행자를 만나보세요.",
     partnerCta: "참여 신청하기",
     partnerSecondary: "진행 방식",
+    learnEyebrow: "Steppeum Learn",
+    learnTitle: "초원의 언어, 몽골어를 배우세요.",
+    learnBody:
+      "몽골어, 전통 문자, 역사와 문화 강좌를 Steppeum 팀이 영어와 몽골어로 가르칩니다. 계정 없이 무료 레슨으로 시작하세요.",
+    learnCta: "강좌 보기",
     journalEyebrow: "여행 이야기",
     journalTitle: "길 위에서 전하는 이야기",
   },

@@ -50,7 +50,7 @@ export const viewport: Viewport = {
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const t = await getDictionary(locale);
-  const navigation = buildNavigation(t);
+  const navigation = buildNavigation(t, locale);
 
   return (
     // The theme script adds `dark` to <html> before hydration.

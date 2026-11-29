@@ -1,5 +1,7 @@
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import type { Locale } from "@/types/common";
 import { routes } from "./routes";
+import { siteConfig } from "./site-config";
 
 export interface NavItem {
   label: string;
@@ -11,15 +13,22 @@ export interface NavGroup {
   items: NavItem[];
 }
 
+/** STEPPEUM Learn in the visitor's language: it has Mongolian and English, so every other language opens English. */
+export function learnHref(locale: Locale): string {
+  return `${siteConfig.learnUrl}/${locale === "mn" ? "mn" : "en"}`;
+}
+
 /** Site navigation with labels in the active language. */
-export function buildNavigation(t: Dictionary) {
+export function buildNavigation(t: Dictionary, locale: Locale) {
   const n = t.nav;
+  const learn: NavItem = { label: n.learn, href: learnHref(locale) };
   const primary: NavItem[] = [
     { label: n.destinations, href: routes.destinations },
     { label: n.tours, href: routes.tours },
     { label: n.experiences, href: routes.experiences },
     { label: n.stays, href: routes.stays },
     { label: n.transfers, href: routes.transfers },
+    learn,
     { label: n.partners, href: routes.partners },
   ];
 
@@ -56,6 +65,7 @@ export function buildNavigation(t: Dictionary) {
         { label: n.joinAsPartner, href: routes.partners },
         { label: n.operatorProfile, href: routes.partner("steppeum-tour") },
         { label: n.hunting, href: routes.hunting },
+        learn,
       ],
     },
     {

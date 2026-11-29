@@ -13,6 +13,8 @@ export const siteConfig = {
   description:
     "Steppeum Tour designs small-group, private and tailor-made journeys across Mongolia — from the Gobi Desert and Altai Mountains to Lake Khuvsgul — led by Mongolian guides.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://steppeum.com").replace(/\/$/, ""),
+  /** STEPPEUM Learn — the separate education site (its own Vercel project). It has English and Mongolian. */
+  learnUrl: (process.env.NEXT_PUBLIC_LEARN_URL ?? "https://learn.steppeum.com").replace(/\/$/, ""),
   ogImage: {
     src: "/images/gobi/dune-hikers.jpg",
     width: 1920,

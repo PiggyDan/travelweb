@@ -65,6 +65,7 @@ export const zh: Dictionary = {
     joinAsPartner: "商家入驻",
     operatorProfile: "运营方简介",
     photoCredits: "图片来源",
+    learn: "学习",
   },
   prefs: {
     language: "语言",
@@ -227,6 +228,11 @@ export const zh: Dictionary = {
     partnerBody: "我们正向成就蒙古旅行的人们开放平台——向导、司机、蒙古包营地、旅舍、酒店、餐厅与活动商家。申请上架你的服务，接触来自世界各地的旅客。",
     partnerCta: "申请加入",
     partnerSecondary: "了解流程",
+    learnEyebrow: "Steppeum Learn",
+    learnTitle: "学习蒙古语——草原的语言。",
+    learnBody:
+      "蒙古语、传统蒙古文、历史与文化课程，由 Steppeum 团队以英语和蒙古语授课。无需注册，从免费课程开始。",
+    learnCta: "浏览课程",
     journalEyebrow: "旅行札记",
     journalTitle: "来自路上的故事",
   },

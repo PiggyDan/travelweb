@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FeaturedToursSection } from "@/components/home/featured-tours-section";
 import { JournalSection } from "@/components/home/journal-section";
+import { LearnSection } from "@/components/home/learn-section";
 import { PartnersSection } from "@/components/home/partners-section";
 import { JourneyArrival } from "@/components/journey/journey-arrival";
 import { JourneyCity } from "@/components/journey/journey-city";
@@ -12,6 +13,7 @@ import { JourneyWilderness, type WildStop } from "@/components/journey/journey-w
 import { getDictionary } from "@/i18n/server";
 import { resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
+import { learnHref } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
 import { getExperiences, getJournalPosts, getPageImages } from "@/services/content-service";
 import { getDestinationBySlug, getDestinations } from "@/services/destination-service";
@@ -77,6 +79,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         copy={{ eyebrow: t.home.toursEyebrow, title: t.home.toursTitle, description: t.home.toursBody, cta: t.home.allTours }}
       />
       <PartnersSection t={t} image={images.partners} />
+      <LearnSection t={t} href={learnHref(locale)} />
       <JournalSection posts={posts} copy={{ eyebrow: t.home.journalEyebrow, title: t.home.journalTitle, cta: t.common.viewAll }} />
     </>
   );
