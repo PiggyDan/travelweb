@@ -26,6 +26,7 @@ import {
   Search,
   Settings,
   ShieldOff,
+  GraduationCap,
   ShoppingBag,
   Sparkles,
   UserRound,
@@ -133,6 +134,10 @@ const NAV: NavGroup[] = [
       { href: "/admin/support", label: "Customer Support", icon: Headphones, permission: "support.view", badge: "support" },
       { href: "/admin/ai", label: "AI Assistant", icon: Sparkles, permission: "ai.use" },
     ],
+  },
+  {
+    label: "Education",
+    items: [{ href: "/admin/education", label: "Course payments", icon: GraduationCap, permission: "education.view" }],
   },
   {
     label: "Company",

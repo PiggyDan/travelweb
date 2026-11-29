@@ -40,6 +40,20 @@ class Settings(BaseSettings):
     hub_ai_provider: str = "anthropic"
     hub_ai_model: str = "claude-opus-5-5"
 
+    # --- STEPPEUM Learn (app/routers/learn.py) ---
+    learn_site_url: str = "http://127.0.0.1:3001"
+    student_session_days: int = 30
+    # Bank accounts for manual transfers. Set ONLY from verified details, as environment variables
+    # (never in git). A currency is offered at checkout only once its account number/IBAN is set.
+    learn_bank_usd_name: str | None = None
+    learn_bank_usd_iban: str | None = None
+    learn_bank_usd_holder: str | None = None
+    learn_bank_usd_swift: str | None = None
+    learn_bank_mnt_name: str | None = None
+    learn_bank_mnt_account: str | None = None
+    learn_bank_mnt_iban: str | None = None
+    learn_bank_mnt_holder: str | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

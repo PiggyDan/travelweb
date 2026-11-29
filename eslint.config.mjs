@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Third-party worker copied in by scripts/copy-maplibre-worker.mjs.
     "public/vendor/**",
+    // Steppeum Learn is a separate app with its own lint config.
+    "learn/**",
   ]),
 ]);
 

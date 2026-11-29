@@ -1,0 +1,55 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import { LocaleProvider } from "@/components/locale-provider";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { getDictionary } from "@/lib/dictionary";
+import { LOCALES, isLocale } from "@/lib/i18n";
+import { site } from "@/lib/site";
+import { display, displayCyrillic, sans } from "../fonts";
+import "../globals.css";
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  const mn = locale === "mn";
+  return {
+    metadataBase: new URL(site.url),
+    title: { default: mn ? "Steppeum Learn — Монгол хэл, соёлын сургалт" : "Steppeum Learn — Learn Mongolian language and culture", template: "%s | Steppeum Learn" },
+    description: mn
+      ? "Монгол хэл, монгол бичиг, түүх, соёл, урлагийн хоёр хэлт онлайн сургалт."
+      : "Bilingual online courses in Mongolian language, traditional script, history, culture and the arts.",
+    applicationName: site.name,
+    alternates: { canonical: `/${locale}`, languages: { en: "/en", mn: "/mn", "x-default": "/en" } },
+    openGraph: { siteName: site.name, type: "website", locale: mn ? "mn_MN" : "en_US", images: [{ url: "/images/terelj-steppe.jpg" }] },
+  };
+}
+
+export const viewport: Viewport = { themeColor: "#f7f3ec", colorScheme: "light" };
+
+export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const d = getDictionary(locale);
+  return (
+    <html lang={locale} className={`${display.variable} ${displayCyrillic.variable} ${sans.variable}`}>
+      <body className="flex min-h-svh flex-col antialiased">
+        <a href="#main" className="sr-only z-50 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+          {d.nav.skip}
+        </a>
+        <LocaleProvider locale={locale} dictionary={d}>
+          <SiteHeader />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter locale={locale} />
+        </LocaleProvider>
+      </body>
+    </html>
+  );
+}

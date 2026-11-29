@@ -2,3 +2,5 @@
 backend/
 .env*
 *.db
+# Steppeum Learn is deployed as its own Vercel project (Root Directory: learn)
+learn/

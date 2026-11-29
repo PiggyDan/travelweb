@@ -1,0 +1,178 @@
+import { ArrowRight, BookOpen, Compass, Languages, ScrollText } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { CourseCard } from "@/components/course-card";
+import { CATEGORIES, COURSES, freeLessons, lessonCount } from "@/content/catalog";
+import { getDictionary } from "@/lib/dictionary";
+import { formatPrice, href, t } from "@/lib/i18n";
+import { resolveLocale } from "@/lib/params";
+
+const WHY_ICONS = [Compass, Languages, BookOpen, ScrollText];
+
+export default async function HomePage({ params }: PageProps<"/[locale]">) {
+  const locale = await resolveLocale(params);
+  const d = getDictionary(locale);
+  const featured = COURSES.find((c) => c.featured)!;
+  const price = featured.price ? formatPrice(featured.price, locale) : null;
+  const free = freeLessons().slice(0, 4);
+
+  return (
+    <>
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div className="container-page grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+          <div>
+            <p className="eyebrow">{d.home.eyebrow}</p>
+            <h1 className="display mt-5 text-[2.6rem] text-ink sm:text-6xl lg:text-[4.2rem]">{d.home.title}</h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">{d.home.lead}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href={href(locale, "/explore")} className="btn btn-primary">
+                {d.home.ctaPrimary} <ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <Link href={href(locale, "/free-lessons")} className="btn btn-secondary">
+                {d.home.ctaSecondary}
+              </Link>
+            </div>
+          </div>
+          <div className="relative">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-paper-2 sm:aspect-[5/4] lg:aspect-[4/5]">
+              <Image src="/images/riders-steppe.jpg" alt={locale === "mn" ? "Тал нутгаар давхих морьтон" : "Riders crossing the open steppe"} fill preload fetchPriority="high" sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+            </div>
+            <div className="absolute -bottom-6 left-4 max-w-[17rem] rounded-2xl border border-line bg-card p-4 shadow-[0_20px_40px_-24px_rgba(27,25,21,0.35)] sm:left-[-1.5rem]">
+              <p className="font-display text-3xl leading-none text-ink" lang="mn">
+                Сайн байна уу?
+              </p>
+              <p className="mt-2 text-xs text-ink-3">{locale === "mn" ? "Монгол хэлний хамгийн түгээмэл мэндчилгээ" : "“Hello, how are you?”: your first Mongolian phrase"}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Introduction */}
+      <section className="border-y border-line bg-card/60">
+        <div className="container-page grid gap-6 py-16 md:grid-cols-[1fr_1.3fr] md:gap-16">
+          <h2 className="display text-3xl text-ink md:text-4xl">{d.home.introTitle}</h2>
+          <p className="text-lg leading-relaxed text-ink-2">{d.home.introBody}</p>
+        </div>
+      </section>
+
+      {/* Featured course */}
+      <section className="container-page py-20">
+        <p className="eyebrow">{d.home.featured}</p>
+        <Link href={href(locale, `/courses/${featured.slug}`)} className="group mt-6 grid overflow-hidden rounded-[1.75rem] border border-line bg-card md:grid-cols-2">
+          <div className="relative aspect-[16/11] bg-paper-2 md:aspect-auto">
+            <Image src={featured.image} alt={t(featured.imageAlt, locale)} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+          </div>
+          <div className="flex flex-col p-7 md:p-10">
+            <span className="chip w-fit bg-accent-soft text-accent">{featured.level}</span>
+            <h3 className="display mt-4 text-3xl text-ink md:text-[2.4rem]">{t(featured.title, locale)}</h3>
+            <p className="mt-4 leading-relaxed text-ink-2">{t(featured.subtitle, locale)}</p>
+            <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-line pt-6 text-sm">
+              <div>
+                <dt className="text-ink-3">{d.course.modules}</dt>
+                <dd className="mt-1 text-xl font-semibold text-ink">{featured.modules.length}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-3">{d.course.lessons}</dt>
+                <dd className="mt-1 text-xl font-semibold text-ink">{lessonCount(featured)}</dd>
+              </div>
+              {price && (
+                <div>
+                  <dt className="text-ink-3">{d.course.price}</dt>
+                  <dd className="mt-1 text-xl font-semibold text-ink">{price.primary}</dd>
+                </div>
+              )}
+            </dl>
+            <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-accent">
+              {d.course.about} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            </span>
+          </div>
+        </Link>
+      </section>
+
+      {/* Categories */}
+      <section className="container-page pb-20">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="display text-3xl text-ink md:text-4xl">{d.home.categories}</h2>
+          <Link href={href(locale, "/explore")} className="hidden text-sm font-semibold text-accent hover:underline sm:inline">
+            {d.home.viewAll}
+          </Link>
+        </div>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {CATEGORIES.map((c) => (
+            <li key={c.slug}>
+              <Link href={href(locale, `/${c.slug}`)} className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-2xl bg-ink p-5 text-paper lg:aspect-[3/4]">
+                <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw" className="object-cover opacity-75 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-65" />
+                <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" aria-hidden />
+                <span className="relative">
+                  <span className="block font-display text-2xl">{t(c.title, locale)}</span>
+                  <span className="mt-1 block text-sm text-paper/80">{t(c.tagline, locale)}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Free lessons */}
+      <section className="border-y border-line bg-paper-2/50">
+        <div className="container-page py-20">
+          <div className="max-w-2xl">
+            <h2 className="display text-3xl text-ink md:text-4xl">{d.home.freeTitle}</h2>
+            <p className="mt-3 text-lg text-ink-2">{d.home.freeBody}</p>
+          </div>
+          <ul className="mt-10 grid gap-4 md:grid-cols-2">
+            {free.map(({ course, module, lesson }) => (
+              <li key={lesson.slug}>
+                <Link href={href(locale, `/learn/${course.slug}/${lesson.slug}`)} className="group flex h-full items-start gap-5 rounded-2xl border border-line bg-card p-6 transition-colors hover:border-line-2">
+                  <span className="font-display text-3xl leading-none text-ochre tabular-nums">{String(module.number).padStart(2, "0")}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold tracking-wide text-ink-3 uppercase">{t(module.title, locale)}</span>
+                    <span className="mt-1.5 block text-lg font-semibold text-ink">{t(lesson.title, locale)}</span>
+                    <span className="mt-1.5 block text-sm leading-relaxed text-ink-2">{t(lesson.summary, locale)}</span>
+                  </span>
+                  <ArrowRight className="mt-1 size-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-1 group-hover:text-ink" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Why learn Mongolian */}
+      <section className="container-page py-20">
+        <h2 className="display max-w-xl text-3xl text-ink md:text-4xl">{d.home.whyTitle}</h2>
+        <ul className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {d.home.why.map((item, i) => {
+            const Icon = WHY_ICONS[i]!;
+            return (
+              <li key={item.title} className="border-t border-ink pt-5">
+                <Icon className="size-5 text-accent" aria-hidden />
+                <h3 className="mt-4 text-lg font-semibold text-ink">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-2">{item.body}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Testimonials: only genuine ones. None yet, so we say so. */}
+      <section className="container-page">
+        <div className="rounded-[1.75rem] border border-dashed border-line-2 px-6 py-12 text-center">
+          <h2 className="display text-2xl text-ink">{d.home.testimonialsTitle}</h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm text-ink-3">{d.home.testimonialsEmpty}</p>
+        </div>
+      </section>
+
+      {/* Other courses */}
+      <section className="container-page pt-20">
+        <h2 className="display text-3xl text-ink md:text-4xl">{d.explore.title}</h2>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {COURSES.slice(0, 3).map((course) => (
+            <CourseCard key={course.slug} course={course} locale={locale} />
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}

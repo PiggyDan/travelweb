@@ -41,6 +41,7 @@ CATALOG: dict[str, tuple[str, ...]] = {
     "settings": ("view", "manage"),
     "audit": ("view",),
     "ai": ("use",),
+    "education": ("view", "approve", "manage"),  # STEPPEUM Learn orders, payments, enrollments
     "system": ("manage",),
 }
 ALL_PERMISSIONS: frozenset[str] = frozenset(f"{c}.{a}" for c, actions in CATALOG.items() for a in actions)

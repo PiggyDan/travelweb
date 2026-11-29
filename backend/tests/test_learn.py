@@ -1,0 +1,175 @@
+"""STEPPEUM Learn: accounts, orders, manual payment verification and access."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import get_settings
+from app.main import app
+
+COURSE = "mongolian-for-beginners-a1"
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+
+
+@pytest.fixture(autouse=True)
+def usd_account(monkeypatch):
+    s = get_settings()
+    monkeypatch.setattr(s, "learn_bank_usd_iban", "MN000000000000000000")
+    monkeypatch.setattr(s, "learn_bank_usd_name", "Test Bank")
+    monkeypatch.setattr(s, "learn_bank_mnt_account", None)
+    monkeypatch.setattr(s, "learn_bank_mnt_iban", None)
+
+
+def student(email="student@example.com", name="Test Student") -> TestClient:
+    client = TestClient(app)
+    r = client.post("/api/learn/register", json={"name": name, "email": email, "password": "long-enough-pass"})
+    assert r.status_code == 201, r.text
+    return client
+
+
+def place(client: TestClient, currency="USD") -> dict:
+    r = client.post("/api/learn/orders", json={"courseSlug": COURSE, "currency": currency})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def submit(client, ref, transfer="TX-1001", receipt=PNG):
+    files = {"receipt": ("r.png", receipt, "image/png")} if receipt else None
+    return client.post(f"/api/learn/orders/{ref}/payment", data={"transfer_reference": transfer}, files=files)
+
+
+def staff_id(admin, ref) -> int:
+    rows = admin.get("/api/hub/learn/orders", params={"status": "all"}).json()
+    return next(r["id"] for r in rows if r["reference"] == ref)
+
+
+def test_register_login_logout():
+    c = student()
+    assert c.get("/api/learn/me").json()["student"]["email"] == "student@example.com"
+    c.post("/api/learn/logout")
+    assert c.get("/api/learn/me").status_code == 401
+    assert c.post("/api/learn/login", json={"email": "student@example.com", "password": "wrong-password"}).status_code == 401
+    assert c.post("/api/learn/login", json={"email": "STUDENT@example.com", "password": "long-enough-pass"}).status_code == 200
+    # Duplicate account and weak password refused.
+    assert TestClient(app).post("/api/learn/register", json={"name": "X", "email": "student@example.com",
+                                                             "password": "long-enough-pass"}).status_code == 409
+    assert TestClient(app).post("/api/learn/register", json={"name": "X", "email": "y@example.com",
+                                                             "password": "short"}).status_code == 422
+
+
+def test_student_token_is_not_a_staff_token():
+    c = student()
+    c.cookies.set("esk_admin", c.cookies.get("sl_student"))
+    assert c.get("/api/hub/learn/orders").status_code == 401
+
+
+def test_full_payment_flow_grants_access_only_on_approval(admin):
+    c = student()
+    order = place(c)
+    ref = order["reference"]
+    assert order["status"] == "pendingPayment" or order["status"] == "pending_payment"
+    assert order["amount"] in ("39.00", 39, "39")
+    assert order["bank"]["iban"] == "MN000000000000000000"
+    assert order["bank"]["accountHolder"] is None
+
+    # Placing it again returns the same open order.
+    assert c.post("/api/learn/orders", json={"courseSlug": COURSE, "currency": "USD"}).json()["reference"] == ref
+
+    r = submit(c, ref)
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "payment_submitted"
+    # Submitting a reference or receipt grants nothing.
+    assert c.get(f"/api/learn/access/{COURSE}").json()["enrolled"] is False
+    assert c.get("/api/learn/me").json()["enrollments"] == []
+
+    oid = staff_id(admin, ref)
+    detail = admin.get(f"/api/hub/learn/orders/{oid}").json()
+    sub_id = detail["submissionList"][0]["id"]
+    receipt = admin.get(f"/api/hub/learn/receipts/{sub_id}")
+    assert receipt.status_code == 200 and receipt.content == PNG
+    assert "sandbox" in receipt.headers["content-security-policy"]
+
+    assert admin.post(f"/api/hub/learn/orders/{oid}/verify").json()["status"] == "under_verification"
+    assert admin.post(f"/api/hub/learn/orders/{oid}/notes", json={"text": "Checked statement"}).status_code == 200
+    approved = admin.post(f"/api/hub/learn/orders/{oid}/approve").json()
+    assert approved["status"] == "paid" and approved["decidedByName"] == "Saraa" and approved["decidedAt"]
+    assert approved["enrolled"] is True
+
+    # Double approval is refused; enrollment is unique.
+    assert admin.post(f"/api/hub/learn/orders/{oid}/approve").status_code == 409
+    me = c.get("/api/learn/me").json()
+    assert me["enrollments"] == [COURSE] and me["unreadNotifications"] == 1
+    assert c.get(f"/api/learn/access/{COURSE}").json()["enrolled"] is True
+    # Internal notes never reach the customer.
+    events = c.get(f"/api/learn/orders/{ref}").json()["events"]
+    assert all(not e["internal"] for e in events) and not any(e["body"] == "Checked statement" for e in events)
+    # Already enrolled: can't order again.
+    assert c.post("/api/learn/orders", json={"courseSlug": COURSE, "currency": "USD"}).status_code == 409
+
+
+def test_reject_then_reorder(admin):
+    c = student()
+    ref = place(c)["reference"]
+    submit(c, ref, receipt=None)
+    oid = staff_id(admin, ref)
+    r = admin.post(f"/api/hub/learn/orders/{oid}/reject", json={"reason": "No matching transfer found"})
+    assert r.json()["status"] == "rejected"
+    assert admin.post(f"/api/hub/learn/orders/{oid}/approve").status_code == 409
+    assert c.get(f"/api/learn/access/{COURSE}").json()["enrolled"] is False
+    detail = c.get(f"/api/learn/orders/{ref}").json()
+    assert detail["rejectionReason"] == "No matching transfer found" and detail["canSubmit"] is False
+    assert submit(c, ref, "TX-2").status_code == 409
+    assert place(c)["reference"] != ref
+
+
+def test_duplicate_submissions_are_flagged(admin):
+    a, b = student("a@example.com"), student("b@example.com")
+    ra, rb = place(a)["reference"], place(b)["reference"]
+    assert submit(a, ra, "TX 555").status_code == 200
+    assert submit(a, ra, "tx555").status_code == 409  # same order, same reference
+    assert submit(b, rb, "TX-OTHER", receipt=PNG).status_code == 200  # same receipt file as a's
+    detail = admin.get(f"/api/hub/learn/orders/{staff_id(admin, rb)}").json()
+    assert detail["hasDuplicates"] is True and ra in detail["submissionList"][0]["duplicateOf"]
+
+
+def test_orders_and_receipts_are_private(admin):
+    a, b = student("a@example.com"), student("b@example.com")
+    ref = place(a)["reference"]
+    submit(a, ref)
+    assert b.get(f"/api/learn/orders/{ref}").status_code == 404
+    sub = a.get(f"/api/learn/orders/{ref}").json()["submissions"][0]["id"]
+    assert a.get(f"/api/learn/orders/{ref}/submissions/{sub}/receipt").status_code == 200
+    assert b.get(f"/api/learn/orders/{ref}/submissions/{sub}/receipt").status_code == 404
+    assert TestClient(app).get(f"/api/hub/learn/receipts/{sub}").status_code == 401
+    assert a.get(f"/api/hub/learn/receipts/{sub}").status_code == 401
+    # Students can't approve.
+    assert a.post(f"/api/hub/learn/orders/{staff_id(admin, ref)}/approve").status_code == 401
+
+
+def test_bad_receipts_refused():
+    c = student()
+    ref = place(c)["reference"]
+    assert submit(c, ref, receipt=b"<script>alert(1)</script>").status_code == 415
+    assert submit(c, ref, receipt=b"\x89PNG\r\n\x1a\n" + b"0" * (3 * 1024 * 1024 + 10)).status_code == 413
+
+
+def test_mnt_disabled_until_configured(monkeypatch):
+    c = student()
+    opts = {o["currency"]: o for o in c.get(f"/api/learn/courses/{COURSE}/payment-options").json()["options"]}
+    assert opts["USD"]["available"] is True and opts["MNT"]["available"] is False
+    assert "iban" not in str(opts).lower()
+    assert c.post("/api/learn/orders", json={"courseSlug": COURSE, "currency": "MNT"}).status_code == 409
+    monkeypatch.setattr(get_settings(), "learn_bank_mnt_account", "5000000000")
+    order = place(c, "MNT")
+    assert order["currency"] == "MNT" and order["bank"]["accountNumber"] == "5000000000"
+
+
+def test_cancel_and_progress():
+    c = student()
+    ref = place(c)["reference"]
+    assert c.post(f"/api/learn/orders/{ref}/cancel").json()["status"] == "cancelled"
+    r = c.put("/api/learn/progress", json={"courseSlug": COURSE, "lessonSlug": "hello", "completed": True,
+                                           "quizScore": 2, "quizTotal": 3})
+    assert r.status_code == 200 and r.json()["completedAt"]
+    assert len(c.get("/api/learn/progress").json()) == 1
+    assert c.put("/api/learn/progress", json={"courseSlug": COURSE, "lessonSlug": "x", "quizScore": 5,
+                                              "quizTotal": 3}).status_code == 422
