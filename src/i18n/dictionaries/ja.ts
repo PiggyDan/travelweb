@@ -35,7 +35,7 @@ export const ja: Dictionary = {
     tours: "ツアー",
     experiences: "体験",
     stays: "宿泊",
-    transfers: "送迎",
+    transfers: "交通",
     partners: "パートナーの方へ",
     hunting: "狩猟・射撃",
     guestHouse: "ゲストハウス",
@@ -80,7 +80,7 @@ export const ja: Dictionary = {
   },
   search: {
     label: "旅を探す",
-    tabs: { tours: "ツアー", stays: "宿泊", experiences: "体験", transfers: "送迎" },
+    tabs: { tours: "ツアー", stays: "宿泊", experiences: "体験", transfers: "交通" },
     where: "行き先",
     anywhere: "モンゴル全域",
     when: "時期",
@@ -456,7 +456,7 @@ export const ja: Dictionary = {
     searchSummary: "{date}到着 · {nights}泊 · {guests}名",
   },
   transfers: {
-    eyebrow: "送迎",
+    eyebrow: "交通",
     title: "空港お出迎えと専用車送迎",
     body: "チンギスハーン国際空港に到着したら、到着ロビーで私たちのスタッフがお迎えします。送迎はスタッフが個別に確定し、料金は確認書でお知らせします。",
     routesTitle: "主なルート",

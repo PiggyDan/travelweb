@@ -34,7 +34,7 @@ export const zh: Dictionary = {
     tours: "行程",
     experiences: "体验",
     stays: "住宿",
-    transfers: "接送",
+    transfers: "交通",
     partners: "合作伙伴",
     hunting: "狩猎与射击",
     guestHouse: "旅舍",
@@ -79,7 +79,7 @@ export const zh: Dictionary = {
   },
   search: {
     label: "寻找旅程",
-    tabs: { tours: "行程", stays: "住宿", experiences: "体验", transfers: "接送" },
+    tabs: { tours: "行程", stays: "住宿", experiences: "体验", transfers: "交通" },
     where: "目的地",
     anywhere: "蒙古全境",
     when: "时间",
@@ -454,7 +454,7 @@ export const zh: Dictionary = {
     searchSummary: "{date} 抵达 · {nights} 晚 · {guests} 人",
   },
   transfers: {
-    eyebrow: "接送",
+    eyebrow: "交通",
     title: "机场接机与专车接送",
     body: "抵达成吉思汗国际机场后，我们的团队会在到达大厅迎接你。接送服务由专人确认，价格写在确认书中。",
     routesTitle: "常用路线",

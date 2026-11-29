@@ -41,7 +41,7 @@ export const en = {
     tours: "Tours",
     experiences: "Experiences",
     stays: "Stays",
-    transfers: "Transfers",
+    transfers: "Transportation",
     partners: "For partners",
     hunting: "Hunting & Shooting",
     guestHouse: "Guest House",
@@ -87,7 +87,7 @@ export const en = {
   },
   search: {
     label: "Find your journey",
-    tabs: { tours: "Tours", stays: "Stays", experiences: "Experiences", transfers: "Transfers" },
+    tabs: { tours: "Tours", stays: "Stays", experiences: "Experiences", transfers: "Transportation" },
     where: "Where",
     anywhere: "Anywhere in Mongolia",
     when: "When",
@@ -471,7 +471,7 @@ export const en = {
     searchSummary: "Arriving {date} · {nights} nights · {guests} guests",
   },
   transfers: {
-    eyebrow: "Transfers",
+    eyebrow: "Transportation",
     title: "Airport pickup & private transfers",
     body: "Land at Chinggis Khaan International Airport and be met at arrivals by our team. Transfers are confirmed personally, with the price in your confirmation.",
     routesTitle: "Popular routes",

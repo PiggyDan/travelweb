@@ -35,7 +35,7 @@ export const ru: Dictionary = {
     tours: "Туры",
     experiences: "Впечатления",
     stays: "Проживание",
-    transfers: "Трансферы",
+    transfers: "Транспорт",
     partners: "Партнёрам",
     hunting: "Охота и стрельба",
     guestHouse: "Гостевой дом",
@@ -80,7 +80,7 @@ export const ru: Dictionary = {
   },
   search: {
     label: "Найти путешествие",
-    tabs: { tours: "Туры", stays: "Проживание", experiences: "Впечатления", transfers: "Трансферы" },
+    tabs: { tours: "Туры", stays: "Проживание", experiences: "Впечатления", transfers: "Транспорт" },
     where: "Куда",
     anywhere: "Вся Монголия",
     when: "Когда",
@@ -456,7 +456,7 @@ export const ru: Dictionary = {
     searchSummary: "Заезд {date} · ночей: {nights} · гостей: {guests}",
   },
   transfers: {
-    eyebrow: "Трансферы",
+    eyebrow: "Транспорт",
     title: "Встреча в аэропорту и трансферы",
     body: "Прилетайте в Международный аэропорт Чингисхана — наша команда встретит вас в зоне прилёта. Трансферы подтверждаются лично, цена указывается в подтверждении.",
     routesTitle: "Популярные маршруты",

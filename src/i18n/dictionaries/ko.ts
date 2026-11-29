@@ -35,7 +35,7 @@ export const ko: Dictionary = {
     tours: "투어",
     experiences: "체험",
     stays: "숙박",
-    transfers: "픽업·이동",
+    transfers: "교통",
     partners: "파트너 안내",
     hunting: "사냥·사격",
     guestHouse: "게스트하우스",
@@ -80,7 +80,7 @@ export const ko: Dictionary = {
   },
   search: {
     label: "여행 찾기",
-    tabs: { tours: "투어", stays: "숙박", experiences: "체험", transfers: "픽업·이동" },
+    tabs: { tours: "투어", stays: "숙박", experiences: "체험", transfers: "교통" },
     where: "어디로",
     anywhere: "몽골 전 지역",
     when: "언제",
@@ -456,7 +456,7 @@ export const ko: Dictionary = {
     searchSummary: "{date} 도착 · {nights}박 · {guests}명",
   },
   transfers: {
-    eyebrow: "픽업·이동",
+    eyebrow: "교통",
     title: "공항 픽업과 전용 차량 이동",
     body: "칭기즈칸 국제공항에 도착하면 입국장에서 저희 팀이 맞이합니다. 이동 서비스는 직접 확정하며, 요금은 확인서에 안내됩니다.",
     routesTitle: "주요 경로",
