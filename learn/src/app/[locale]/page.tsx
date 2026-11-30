@@ -4,9 +4,11 @@ import Link from "next/link";
 import { CourseCard } from "@/components/course-card";
 import { GallopingRider } from "@/components/galloping-rider";
 import { CATEGORIES, COURSES, lessonCount } from "@/content/catalog";
+import { TOURS, toursUrl } from "@/content/tours";
 import { getDictionary } from "@/lib/dictionary";
 import { formatPrice, href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
+import { site } from "@/lib/site";
 
 const WHY_ICONS = [Compass, Languages, BookOpen, ScrollText];
 
@@ -137,6 +139,51 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <div className="rounded-[1.75rem] border border-dashed border-line-2 px-6 py-12 text-center">
           <h2 className="display text-2xl text-ink">{d.home.testimonialsTitle}</h2>
           <p className="mx-auto mt-3 max-w-lg text-sm text-ink-3">{d.home.testimonialsEmpty}</p>
+        </div>
+      </section>
+
+      {/* Tour Mongolia: real Steppeum tours, linking through to steppeum.com */}
+      <section className="mt-20 border-y border-line bg-paper-2/50">
+        <div className="container-page py-20">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="eyebrow">{d.home.toursEyebrow}</p>
+              <h2 className="display mt-3 text-3xl text-ink md:text-4xl">{d.home.toursTitle}</h2>
+              <p className="mt-3 text-lg text-ink-2">{d.home.toursBody}</p>
+            </div>
+            <a href={toursUrl(site.mainSite, locale)} className="btn btn-primary">
+              {d.home.toursCta} <ArrowRight className="size-4" aria-hidden />
+            </a>
+          </div>
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            {TOURS.map((tour) => (
+              <li key={tour.slug} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
+                <a href={toursUrl(site.mainSite, locale, tour.slug)} className="group flex flex-1 flex-col">
+                  <span className="relative block aspect-[4/3] overflow-hidden bg-paper-2">
+                    <Image src={tour.image} alt={tour.alt} fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                  </span>
+                  <span className="flex flex-1 flex-col p-5">
+                    <span className="text-xs font-semibold tracking-wide text-ink-3 uppercase">{t(tour.region, locale)}</span>
+                    <span className="mt-1.5 text-lg font-semibold text-ink">{t(tour.title, locale)}</span>
+                    <span className="mt-1.5 text-sm leading-relaxed text-ink-2">{t(tour.tagline, locale)}</span>
+                    <span className="mt-auto flex items-center justify-between pt-4 text-sm">
+                      <span className="text-ink-2">
+                        {d.home.toursDays.replace("{n}", String(tour.days))} · {d.home.toursFrom} <strong className="text-ink">{tour.priceFrom}</strong>
+                      </span>
+                      <ArrowRight className="size-4 text-ink-3 transition-transform group-hover:translate-x-1 group-hover:text-ink" aria-hidden />
+                    </span>
+                  </span>
+                </a>
+                <p className="px-5 pb-4 text-[0.7rem] text-ink-3">
+                  {d.home.toursPhoto}:{" "}
+                  <a href={tour.credit.url} target="_blank" rel="noopener" className="underline hover:text-ink-2">
+                    {tour.credit.author}
+                  </a>
+                  , {tour.credit.license}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
