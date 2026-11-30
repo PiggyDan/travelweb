@@ -50,8 +50,19 @@ export interface Letter {
   hint?: Bi;
 }
 
+/** A word in the traditional Mongolian script, with its modern Cyrillic spelling and a reading aid. */
+export interface ScriptWord {
+  script: string;
+  cyrillic: string;
+  latin: string;
+  meaning?: Bi;
+}
+
 export type LessonBlock =
   | { type: "text"; title?: Bi; body: Bi }
+  | { type: "script"; title: Bi; items: ScriptWord[]; note?: Bi }
+  /** Interactive: type a name, see it spelled letter by letter in the traditional script. */
+  | { type: "nameWriter" }
   | { type: "note"; body: Bi }
   | { type: "image"; src: string; alt: Bi; caption?: Bi }
   | { type: "letters"; title: Bi; items: Letter[] };

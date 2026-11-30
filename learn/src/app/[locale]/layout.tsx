@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getDictionary } from "@/lib/dictionary";
 import { LOCALES, isLocale } from "@/lib/i18n";
 import { site } from "@/lib/site";
-import { display, displayCyrillic, sans } from "../fonts";
+import { display, displayCyrillic, mongolScript, sans } from "../fonts";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -37,7 +37,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!isLocale(locale)) notFound();
   const d = getDictionary(locale);
   return (
-    <html lang={locale} className={`${display.variable} ${displayCyrillic.variable} ${sans.variable}`}>
+    <html lang={locale} className={`${display.variable} ${displayCyrillic.variable} ${sans.variable} ${mongolScript.variable}`}>
       <body className="flex min-h-svh flex-col antialiased">
         <a href="#main" className="sr-only z-50 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
           {d.nav.skip}

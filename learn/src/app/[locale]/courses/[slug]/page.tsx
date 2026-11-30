@@ -148,8 +148,13 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
                 <p className="text-sm text-ink-3">{price.secondary}</p>
                 <p className="mt-2 text-xs text-ink-3">{d.course.oneTime}</p>
               </>
-            ) : (
+            ) : soon ? (
               <p className="font-display text-2xl text-ink">{d.course.inDevelopment}</p>
+            ) : (
+              <>
+                <p className="font-display text-4xl text-ink">{d.course.free}</p>
+                <p className="mt-2 text-xs text-ink-3">{d.course.freeCourse}</p>
+              </>
             )}
             <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm">
               <Row icon={Layers} label={d.course.level} value={course.level} />
@@ -159,10 +164,18 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
             </dl>
             {!soon && (
               <div className="mt-6 space-y-2.5">
-                <Link href={href(locale, `/checkout/${course.slug}`)} className="btn btn-primary w-full">
-                  {d.course.enroll}
-                </Link>
-                {firstFree && (
+                {price ? (
+                  <Link href={href(locale, `/checkout/${course.slug}`)} className="btn btn-primary w-full">
+                    {d.course.enroll}
+                  </Link>
+                ) : (
+                  firstFree && (
+                    <Link href={href(locale, `/learn/${course.slug}/${firstFree.lesson.slug}`)} className="btn btn-primary w-full">
+                      {d.course.startCourse}
+                    </Link>
+                  )
+                )}
+                {price && firstFree && (
                   <Link href={href(locale, `/learn/${course.slug}/${firstFree.lesson.slug}`)} className="btn btn-secondary w-full">
                     {d.course.startFree}
                   </Link>

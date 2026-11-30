@@ -156,3 +156,10 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Traditional Mongolian script: written top to bottom, columns left to right. */
+.mongol-script {
+  font-family: var(--font-mongol), "Mongolian Baiti", "Noto Sans Mongolian", serif;
+  writing-mode: vertical-lr;
+  line-height: 1.6;
+}

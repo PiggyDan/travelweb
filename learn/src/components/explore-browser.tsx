@@ -102,7 +102,7 @@ export function ExploreBrowser({ courses, initialCategory = "all" }: { courses: 
                       <p className="mt-2 text-sm leading-relaxed text-ink-2">{t(course.subtitle, locale)}</p>
                       <div className="mt-auto flex items-center justify-between pt-4 text-sm">
                         <span className="text-ink-3">{soon ? d.course.planned : `${course.modules.length} ${d.course.modules} · ${outlineLessons(course).length} ${d.course.lessons} · EN / МН`}</span>
-                        {price && <span className="font-semibold text-ink">{price.primary}</span>}
+                        {price ? <span className="font-semibold text-ink">{price.primary}</span> : !soon && <span className="font-semibold text-accent">{d.course.free}</span>}
                       </div>
                     </div>
                   </Link>

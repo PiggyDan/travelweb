@@ -60,9 +60,11 @@ const en = {
     curriculum: "Curriculum",
     instructor: "Instructor",
     instructorTba: "Instructor to be announced",
-    instructorTbaBody: "Lessons are being prepared by the Steppeum Learn team and will be reviewed by a qualified Mongolian language teacher before the course is marked as reviewed.",
+    instructorTbaBody: "Lessons are being prepared by the Steppeum Learn team and will be reviewed by a qualified specialist in the subject before the course is marked as reviewed.",
     enroll: "Enroll",
     startFree: "Start the free lessons",
+    startCourse: "Start the course",
+    freeCourse: "Every lesson is free · no payment needed",
     price: "Price",
     oneTime: "One-time payment · lifetime access",
     hours: "h",
@@ -72,7 +74,7 @@ const en = {
   },
   draft: {
     label: "Draft",
-    body: "Draft content for review. These lessons have not yet been reviewed by a qualified Mongolian language teacher.",
+    body: "Draft content for review. These lessons have not yet been reviewed by a qualified specialist in the subject.",
   },
   explore: {
     title: "Explore courses",
@@ -372,9 +374,11 @@ const mn: Dictionary = {
     curriculum: "Хөтөлбөр",
     instructor: "Багш",
     instructorTba: "Багшийг удахгүй зарлана",
-    instructorTbaBody: "Хичээлүүдийг Steppeum Learn-ийн баг бэлтгэж байгаа бөгөөд сургалтыг хянагдсан гэж тэмдэглэхээс өмнө мэргэжлийн монгол хэлний багш хянана.",
+    instructorTbaBody: "Хичээлүүдийг Steppeum Learn-ийн баг бэлтгэж байгаа бөгөөд сургалтыг хянагдсан гэж тэмдэглэхээс өмнө тухайн чиглэлийн мэргэжилтэн хянана.",
     enroll: "Элсэх",
     startFree: "Үнэгүй хичээлээр эхлэх",
+    startCourse: "Сургалтаа эхлэх",
+    freeCourse: "Бүх хичээл үнэгүй · төлбөргүй",
     price: "Үнэ",
     oneTime: "Нэг удаагийн төлбөр · хугацаагүй эрх",
     hours: "ц",
@@ -384,7 +388,7 @@ const mn: Dictionary = {
   },
   draft: {
     label: "Ноорог",
-    body: "Хянагдаагүй ноорог агуулга. Эдгээр хичээлийг мэргэжлийн монгол хэлний багш хараахан хянаагүй байна.",
+    body: "Хянагдаагүй ноорог агуулга. Эдгээр хичээлийг тухайн чиглэлийн мэргэжилтэн хараахан хянаагүй байна.",
   },
   explore: {
     title: "Сургалтууд",

@@ -11,6 +11,7 @@ import { lessonKey, markComplete, markIncomplete, recordQuiz, useProgress } from
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { useLocale } from "./locale-provider";
+import { NameWriter } from "./name-writer";
 
 const other = (l: Locale): Locale => (l === "en" ? "mn" : "en");
 
@@ -63,6 +64,27 @@ function Block({ block, both }: { block: LessonBlock; both: boolean }) {
           {block.caption && <BiText as="figcaption" value={block.caption} both={both} className="mt-2.5 text-sm text-ink-3" />}
         </figure>
       );
+    case "script":
+      return (
+        <section>
+          <BiText as="h2" value={block.title} both={both} className="display mb-5 text-2xl text-ink md:text-[1.75rem]" />
+          <ul className="flex flex-wrap gap-3">
+            {block.items.map((item) => (
+              <li key={item.script + item.cyrillic} className="flex w-32 flex-col items-center rounded-xl border border-line bg-card px-3 py-4 text-center">
+                <span lang="mn-Mong" className="mongol-script h-28 text-4xl text-ink">
+                  {item.script}
+                </span>
+                <span lang="mn" className="mt-3 block text-base font-semibold text-ink">{item.cyrillic}</span>
+                <span className="block text-xs font-semibold text-accent">{item.latin}</span>
+                {item.meaning && <span className="mt-1 block text-xs leading-snug text-ink-3">{t(item.meaning, locale)}</span>}
+              </li>
+            ))}
+          </ul>
+          {block.note && <BiText value={block.note} both={both} className="mt-4 text-sm text-ink-3" />}
+        </section>
+      );
+    case "nameWriter":
+      return <NameWriter />;
     case "letters":
       return (
         <section>

@@ -173,3 +173,16 @@ def test_cancel_and_progress():
     assert len(c.get("/api/learn/progress").json()) == 1
     assert c.put("/api/learn/progress", json={"courseSlug": COURSE, "lessonSlug": "x", "quizScore": 5,
                                               "quizTotal": 3}).status_code == 422
+
+
+@pytest.mark.parametrize("slug,usd", [("traditional-script-first-steps", "20.00"), ("life-in-the-ger", "15.00"),
+                                      ("mongolian-music-and-arts", "30.00")])
+def test_new_course_prices_come_from_the_server(slug, usd):
+    c = student(f"{slug[:10]}@example.com")
+    r = c.post("/api/learn/orders", json={"courseSlug": slug, "currency": "USD"})
+    assert r.status_code == 201 and r.json()["amount"] in (usd, float(usd))
+
+
+def test_free_history_course_cannot_be_ordered():
+    c = student()
+    assert c.post("/api/learn/orders", json={"courseSlug": "mongolian-history-introduction", "currency": "USD"}).status_code in (404, 422)

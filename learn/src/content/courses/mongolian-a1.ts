@@ -1,4 +1,25 @@
 import type { Bi, Course, Lesson, Module } from "../types";
+import {
+  daysOfTheWeek,
+  describingPeople,
+  mongolianDishes,
+  myFamily,
+  orderingFood,
+  stressAndRhythm,
+  tellingTheTime,
+} from "./mongolian-a1-part2";
+import {
+  a1Assessment,
+  caseEndings,
+  coloursAndSizes,
+  courseReview,
+  gettingAround,
+  howMuchIsIt,
+  myDay,
+  theWeather,
+  visitingAGer,
+  wordOrder,
+} from "./mongolian-a1-part3";
 
 /*
  * Mongolian for Beginners — A1.
@@ -6,27 +27,10 @@ import type { Bi, Course, Lesson, Module } from "../types";
  * DRAFT CONTENT. Written as a starting structure and has NOT been reviewed by a qualified Mongolian
  * language teacher. Every page that shows it carries a draft notice. Transliterations are reading aids,
  * not an official romanization standard. No audio exists yet: `media` stays empty until real
- * recordings by a native speaker are uploaded.
+ * recordings by a native speaker are uploaded. Modules 3–12 continue in mongolian-a1-part2/part3.
  */
 
 const bi = (en: string, mn: string): Bi => ({ en, mn });
-
-/** A lesson that appears in the curriculum but has no content yet. */
-function planned(slug: string, en: string, mn: string, minutes = 15): Lesson {
-  return {
-    slug,
-    title: bi(en, mn),
-    summary: bi("This lesson is being written.", "Энэ хичээлийг бэлтгэж байна."),
-    minutes,
-    free: false,
-    status: "planned",
-    blocks: [],
-    vocabulary: [],
-    examples: [],
-    media: [],
-    resources: [],
-  };
-}
 
 const welcome: Lesson = {
   slug: "welcome-to-mongolia",
@@ -584,7 +588,7 @@ const modules: Module[] = [
     number: 3,
     title: bi("Pronunciation", "Дуудлага"),
     summary: bi("The sounds that need the most practice, and long vowels.", "Хамгийн их дасгал шаарддаг авиа ба урт эгшиг."),
-    lessons: [newSounds, planned("stress-and-rhythm", "Stress and rhythm", "Өргөлт ба хэмнэл")],
+    lessons: [newSounds, stressAndRhythm],
   },
   {
     slug: "greetings",
@@ -598,56 +602,56 @@ const modules: Module[] = [
     number: 5,
     title: bi("Numbers and Time", "Тоо ба цаг"),
     summary: bi("Count, tell the time and talk about days.", "Тоолох, цаг хэлэх, өдрүүдийн тухай ярих."),
-    lessons: [numbers, planned("telling-the-time", "Telling the time", "Цаг хэлэх"), planned("days-of-the-week", "Days of the week", "Гарагууд")],
+    lessons: [numbers, tellingTheTime, daysOfTheWeek],
   },
   {
     slug: "people-and-family",
     number: 6,
     title: bi("People and Family", "Хүмүүс ба гэр бүл"),
     summary: bi("Family members, ages and describing people.", "Гэр бүлийн гишүүд, нас, хүнийг тодорхойлох."),
-    lessons: [planned("my-family", "My family", "Миний гэр бүл"), planned("describing-people", "Describing people", "Хүнийг тодорхойлох")],
+    lessons: [myFamily, describingPeople],
   },
   {
     slug: "food-and-restaurants",
     number: 7,
     title: bi("Food and Restaurants", "Хоол ба зоогийн газар"),
     summary: bi("Mongolian dishes, ordering and paying.", "Монгол хоол, захиалах, төлбөр төлөх."),
-    lessons: [planned("mongolian-dishes", "Mongolian dishes", "Монгол хоол"), planned("ordering-food", "Ordering food", "Хоол захиалах")],
+    lessons: [mongolianDishes, orderingFood],
   },
   {
     slug: "shopping",
     number: 8,
     title: bi("Shopping", "Дэлгүүр хэсэх"),
     summary: bi("Prices, sizes and colours at the market.", "Зах дээрх үнэ, хэмжээ, өнгө."),
-    lessons: [planned("how-much-is-it", "How much is it?", "Энэ хэд вэ?"), planned("colours-and-sizes", "Colours and sizes", "Өнгө ба хэмжээ")],
+    lessons: [howMuchIsIt, coloursAndSizes],
   },
   {
     slug: "daily-conversations",
     number: 9,
     title: bi("Daily Conversations", "Өдөр тутмын яриа"),
     summary: bi("Routines, weather and making plans.", "Өдөр тутмын хэвшил, цаг агаар, төлөвлөгөө гаргах."),
-    lessons: [planned("my-day", "My day", "Миний өдөр"), planned("the-weather", "The weather", "Цаг агаар")],
+    lessons: [myDay, theWeather],
   },
   {
     slug: "travel-in-mongolia",
     number: 10,
     title: bi("Travel in Mongolia", "Монголоор аялах"),
     summary: bi("Directions, transport and staying with a herding family.", "Чиглэл, тээвэр, малчин айлд зочлох."),
-    lessons: [planned("getting-around", "Getting around", "Зорчих"), planned("visiting-a-ger", "Visiting a ger", "Гэрт зочлох")],
+    lessons: [gettingAround, visitingAGer],
   },
   {
     slug: "grammar-foundations",
     number: 11,
     title: bi("Grammar Foundations", "Дүрмийн үндэс"),
     summary: bi("Word order, case endings and the basic verb forms.", "Үгийн дараалал, тийн ялгал, үйл үгийн үндсэн хэлбэр."),
-    lessons: [planned("word-order", "Word order", "Үгийн дараалал"), planned("case-endings", "Case endings", "Тийн ялгалын нөхцөл")],
+    lessons: [wordOrder, caseEndings],
   },
   {
     slug: "final-assessment",
     number: 12,
     title: bi("Final Assessment", "Төгсөлтийн шалгалт"),
     summary: bi("Review everything and take the A1 assessment.", "Бүгдийг давтаж, A1 шалгалт өгөх."),
-    lessons: [planned("review", "Course review", "Сургалтын давталт", 20), planned("a1-assessment", "A1 assessment", "A1 шалгалт", 30)],
+    lessons: [courseReview, a1Assessment],
   },
 ];
 
@@ -678,7 +682,7 @@ export const mongolianA1: Course = {
     bi("Count, ask prices and handle simple shopping and food situations", "Тоолох, үнэ асуух, дэлгүүр болон хоолны энгийн нөхцөлд харилцах"),
     bi("Hold short everyday conversations while travelling in Mongolia", "Монголоор аялахдаа өдөр тутмын богино яриа өрнүүлэх"),
   ],
-  // Proposed launch price: confirm before going live.
+  // Launch price confirmed by the owner (2026-11-30).
   price: { usd: 39, mnt: 135000 },
   modules,
 };

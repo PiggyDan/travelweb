@@ -16,14 +16,18 @@ class CoursePrice:
     prices: dict[str, Decimal]
 
 
-# Proposed launch price: confirm with the owner before taking real payments.
+# Launch prices confirmed by the owner (2026-11-30). The history course is free, so it isn't listed:
+# free courses have no checkout, and their lessons are open to everyone.
 COURSES: dict[str, CoursePrice] = {
     c.slug: c
     for c in [
-        CoursePrice(
-            "mongolian-for-beginners-a1",
-            "Mongolian for Beginners — A1",
-            {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")},
-        ),
+        CoursePrice("mongolian-for-beginners-a1", "Mongolian for Beginners — A1",
+                    {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
+        CoursePrice("traditional-script-first-steps", "Traditional Mongolian Script: First Steps",
+                    {"USD": Decimal("20.00"), "MNT": Decimal("69000.00")}),
+        CoursePrice("life-in-the-ger", "Life in the Ger: Customs and Etiquette",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("mongolian-music-and-arts", "Mongolian Music: Traditional Instruments",
+                    {"USD": Decimal("30.00"), "MNT": Decimal("104000.00")}),
     ]
 }

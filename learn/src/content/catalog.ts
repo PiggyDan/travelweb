@@ -1,71 +1,16 @@
 import "server-only";
+import { historyIntroduction } from "./courses/history-introduction";
+import { lifeInTheGer } from "./courses/life-in-the-ger";
 import { mongolianA1 } from "./courses/mongolian-a1";
+import { mongolianMusic } from "./courses/mongolian-music";
+import { traditionalScript } from "./courses/traditional-script";
 import { CATEGORIES } from "./categories";
 import type { CourseOutline } from "./outline";
-import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types";
-
-const bi = (en: string, mn: string): Bi => ({ en, mn });
+import type { Category, CategorySlug, Course, Lesson, Module } from "./types";
 
 export { CATEGORIES };
 
-
-/** Courses being written. They appear in the catalogue as "in development" with no price or lessons. */
-function inDevelopment(slug: string, category: CategorySlug, title: Bi, subtitle: Bi, image: string, imageAlt: Bi): Course {
-  return {
-    slug,
-    category,
-    level: "Intro",
-    status: "in-development",
-    review: "draft",
-    featured: false,
-    title,
-    subtitle,
-    description: subtitle,
-    image,
-    imageAlt,
-    teachingLanguages: ["en", "mn"],
-    instructor: null,
-    outcomes: [],
-    price: null,
-    modules: [],
-  };
-}
-
-export const COURSES: Course[] = [
-  mongolianA1,
-  inDevelopment(
-    "traditional-script-first-steps",
-    "script",
-    bi("Traditional Mongolian Script: First Steps", "Монгол бичгийн анхны алхам"),
-    bi("The letters, their shapes in a word, and reading your first vertical lines.", "Үсэг, үгийн доторх хэлбэр, анхны босоо мөрөө унших."),
-    "/images/erdene-zuu-temple.jpg",
-    bi("Erdene Zuu monastery", "Эрдэнэ Зуу хийд"),
-  ),
-  inDevelopment(
-    "mongolian-history-introduction",
-    "history",
-    bi("Mongolian History: An Introduction", "Монголын түүхийн танилцуулга"),
-    bi("A clear overview of Mongolian history, from the early steppe peoples to the present.", "Эртний нүүдэлчдээс өнөөг хүртэлх Монголын түүхийн тойм."),
-    "/images/eagle-hunter.jpg",
-    bi("An eagle hunter in the Altai", "Алтайн бүргэдчин"),
-  ),
-  inDevelopment(
-    "life-in-the-ger",
-    "culture",
-    bi("Life in the Ger: Customs and Etiquette", "Гэрийн ёс заншил"),
-    bi("What to do, and what not to do, as a guest in a Mongolian home.", "Монгол айлд зочлохдоо баримтлах ёс жаяг."),
-    "/images/ger-terelj.jpg",
-    bi("A ger on the steppe", "Тал дахь гэр"),
-  ),
-  inDevelopment(
-    "mongolian-music-and-arts",
-    "arts",
-    bi("Mongolian Music and Arts: An Introduction", "Монголын хөгжим, урлагийн танилцуулга"),
-    bi("Long song, morin khuur and khöömei: how they sound and what they mean.", "Уртын дуу, морин хуур, хөөмий: тэдгээрийн уянга ба утга."),
-    "/images/naadam-musicians.jpg",
-    bi("Musicians at Naadam", "Наадмын хөгжимчид"),
-  ),
-];
+export const COURSES: Course[] = [mongolianA1, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic];
 
 export function getCategory(slug: string): Category | undefined {
   return CATEGORIES.find((c) => c.slug === slug);
