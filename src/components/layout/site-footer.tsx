@@ -77,14 +77,15 @@ export async function SiteFooter({ groups }: { groups: readonly NavGroup[] }) {
               </li>
             ))}
           </ul>
-          <div className="flex flex-col gap-4 text-xs text-sky-300 sm:flex-row sm:items-center sm:gap-6">
+          {/* Right padding keeps the last item clear of the floating chat button (bottom-right). */}
+          <div className="flex flex-col gap-4 pr-20 text-xs text-sky-300 sm:flex-row sm:items-center sm:gap-6">
             <PreferencesMenu tone="light" placement="top" className="-ml-3 sm:ml-0" />
             <LocaleLink href={`${routes.gallery}#credits`} className="hover:text-white">
               {t.nav.photoCredits}
             </LocaleLink>
             <p>
               Powered by{" "}
-              <a href="https://daniel70.netlify.app" target="_blank" rel="noopener" className="underline-offset-4 hover:text-white hover:underline">
+              <a href="https://daniel70.netlify.app" target="_blank" rel="noopener" className="font-medium text-sky-100 underline decoration-sky-100/40 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
                 Daniel Knight
               </a>
             </p>

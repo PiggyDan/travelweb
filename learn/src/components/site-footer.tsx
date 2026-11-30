@@ -63,7 +63,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           </p>
           <p>
             Powered by{" "}
-            <a href="https://daniel70.netlify.app" target="_blank" rel="noopener" className="underline-offset-4 hover:text-ink hover:underline">
+            <a href="https://daniel70.netlify.app" target="_blank" rel="noopener" className="font-medium text-ink-2 underline decoration-ink-3/50 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink">
               Daniel Knight
             </a>
           </p>
