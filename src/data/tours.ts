@@ -1,36 +1,17 @@
-import type { DepartureStatus, Tour, TourDate } from "@/types/tour";
+import type { Tour } from "@/types/tour";
 import { images } from "./images";
 
 /**
  * MOCK DATA — read only through `services/tour-service.ts`.
  * Shape matches the planned `GET /tours/{slug}` API response.
- * Prices and dates are indicative proposals, NOT live availability: every
- * departure is "open for requests" and staff confirm seats by email. Do not add
- * seat counts or "few places left" labels unless they come from a real system.
+ * Prices are indicative "from" prices, NOT live availability. There are no fixed
+ * departures: customers choose their own start date when they request a tour, and
+ * staff confirm by email (owner's decision, 2026-11-30). Do not add seat counts or
+ * "few places left" labels unless they come from a real system.
  */
 
 function usd(amount: number) {
   return { amount, currency: "USD" as const };
-}
-
-function departure(
-  id: string,
-  startDate: string,
-  durationDays: number,
-  price: number,
-  status: DepartureStatus = "available",
-  seatsLeft?: number,
-): TourDate {
-  const [y, m, d] = startDate.split("-").map(Number);
-  const end = new Date(Date.UTC(y, m - 1, d + durationDays - 1));
-  return {
-    id,
-    startDate,
-    endDate: end.toISOString().slice(0, 10),
-    price: usd(price),
-    status,
-    seatsLeft,
-  };
 }
 
 const STANDARD_INCLUDED = [
@@ -95,12 +76,7 @@ export const tours: Tour[] = [
     ],
     included: [...STANDARD_INCLUDED, "Camel ride with a herding family"],
     excluded: [...STANDARD_EXCLUDED, "Optional domestic flight (Dalanzadgad – Ulaanbaatar)"],
-    departures: [
-      departure("gde-2027-05", "2027-05-18", 8, 1890),
-      departure("gde-2027-06", "2027-06-15", 8, 1990),
-      departure("gde-2027-08", "2027-08-10", 8, 1990),
-      departure("gde-2027-09", "2027-09-14", 8, 1890),
-    ],
+    departures: [],
     faqs: [
       { id: "gde-1", question: "How hot does the Gobi get?", answer: "Summer days can reach the mid-30s °C, but nights are cool. We plan walking for mornings and evenings and rest in the middle of the day." },
       { id: "gde-2", question: "Are there showers in the ger camps?", answer: "Yes. All camps on this route have hot showers and flush toilets in a shared bathroom block." },
@@ -155,11 +131,7 @@ export const tours: Tour[] = [
     ],
     included: [...STANDARD_INCLUDED, "Contribution to the host family", "Khustai park ranger walk"],
     excluded: STANDARD_EXCLUDED,
-    departures: [
-      departure("nhm-flex-1", "2027-06-01", 10, 2650, "on-request"),
-      departure("nhm-flex-2", "2027-07-20", 10, 2850, "on-request"),
-      departure("nhm-flex-3", "2027-09-01", 10, 2650, "on-request"),
-    ],
+    departures: [],
     faqs: [
       { id: "nhm-1", question: "What are conditions like at the family stay?", answer: "You sleep in a separate guest ger with beds and a stove. Toilets are an outdoor long-drop and washing is with warm water bowls — simple, but clean and comfortable." },
       { id: "nhm-2", question: "Can we travel with children?", answer: "Yes — this is one of our best family journeys. Private departures mean we can shorten drives and add rest days." },
@@ -214,10 +186,7 @@ export const tours: Tour[] = [
     ],
     included: [...STANDARD_INCLUDED, "Return domestic flights Ulaanbaatar – Ulgii", "Festival tickets", "Camping equipment"],
     excluded: [...STANDARD_EXCLUDED, "Sleeping bag (rental available)"],
-    departures: [
-      departure("aeh-2027-10", "2027-09-29", 11, 3280),
-      departure("aeh-2028-10", "2028-09-27", 11, 3380),
-    ],
+    departures: [],
     faqs: [
       { id: "aeh-1", question: "How cold is it in October?", answer: "Days are often clear and around 5–10 °C, but nights fall well below freezing. We provide a detailed packing list and four-season tents." },
       { id: "aeh-2", question: "Are festival dates fixed?", answer: "The festival is held in early October; exact dates are confirmed by the organisers each spring and our departures are adjusted to match." },
@@ -268,10 +237,7 @@ export const tours: Tour[] = [
     ],
     included: [...STANDARD_INCLUDED, "Return domestic flights Ulaanbaatar – Murun", "Kayaks and safety equipment", "Horses and wranglers"],
     excluded: STANDARD_EXCLUDED,
-    departures: [
-      departure("kwe-flex-1", "2027-06-20", 9, 2420, "on-request"),
-      departure("kwe-flex-2", "2027-08-01", 9, 2520, "on-request"),
-    ],
+    departures: [],
     faqs: [
       { id: "kwe-1", question: "Do I need kayaking experience?", answer: "No. We use stable sit-on-top or touring kayaks and only paddle in calm conditions with a guide." },
       { id: "kwe-2", question: "Can we add the reindeer herders?", answer: "Yes — it adds four to five days, including a horseback approach into the taiga. Ask us and we will reshape the itinerary." },
@@ -330,12 +296,7 @@ export const tours: Tour[] = [
     ],
     included: [...STANDARD_INCLUDED, "Camel ride", "Horse riding day in the Orkhon Valley"],
     excluded: STANDARD_EXCLUDED,
-    departures: [
-      departure("mgc-2027-06", "2027-06-06", 15, 3950),
-      departure("mgc-2027-07", "2027-07-18", 15, 4150),
-      departure("mgc-2027-08", "2027-08-22", 15, 4150),
-      departure("mgc-2027-09", "2027-09-05", 15, 3950),
-    ],
+    departures: [],
     faqs: [
       { id: "mgc-1", question: "How much time is spent driving?", answer: "Some days include five to seven hours on the road, broken with stops. We place rest days after the longest drives." },
       { id: "mgc-2", question: "Is this suitable for older travellers?", answer: "Yes, for anyone comfortable with long days on rough roads and simple camp facilities. Talk to us about specific needs." },
@@ -385,10 +346,7 @@ export const tours: Tour[] = [
     ],
     included: [...STANDARD_INCLUDED, "Winter deel, felt boots and expedition sleeping bag"],
     excluded: STANDARD_EXCLUDED,
-    departures: [
-      departure("wne-flex-1", "2027-01-10", 7, 2150, "on-request"),
-      departure("wne-flex-2", "2027-02-04", 7, 2350, "on-request"),
-    ],
+    departures: [],
     faqs: [
       { id: "wne-1", question: "Just how cold is it?", answer: "Daytime temperatures are often between -15 and -25 °C, colder at night. Air is dry and skies sunny, and gers are kept very warm. We provide the outer layers you need." },
       { id: "wne-2", question: "When is Tsagaan Sar?", answer: "It follows the lunar calendar and falls in January or February. We confirm dates when you enquire." },
@@ -438,7 +396,7 @@ export const tours: Tour[] = [
     ],
     included: [...STANDARD_INCLUDED, "Naadam opening ceremony tickets"],
     excluded: STANDARD_EXCLUDED,
-    departures: [departure("nfj-2027-07", "2027-07-09", 8, 2290)],
+    departures: [],
     faqs: [
       { id: "nfj-1", question: "Is Naadam very crowded?", answer: "The stadium in Ulaanbaatar is busy, which is part of the fun. The countryside Naadam we attend is small and relaxed." },
     ],
@@ -483,7 +441,7 @@ export const tours: Tour[] = [
     ],
     included: STANDARD_INCLUDED,
     excluded: STANDARD_EXCLUDED,
-    departures: [departure("tse-flex", "2027-05-01", 4, 890, "on-request")],
+    departures: [],
     faqs: [
       { id: "tse-1", question: "Can this be done in winter?", answer: "Yes — see our Winter Nomad Experience, or ask us for a winter version of this short escape." },
     ],

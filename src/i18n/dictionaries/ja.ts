@@ -258,7 +258,7 @@ export const ja: Dictionary = {
       { title: "ご検討・ご決定", body: "内容にご納得いただけたら、デポジットで旅を確定します。それまでは何も予約されません。" },
     ],
     reassurance: ["リクエストにお支払いは不要", "モンゴル在住のプランナーに相談", "どの旅程も調整可能"],
-    availabilityNote: "表示している日程は出発予定日です。空き状況はリクエストごとにスタッフが確認します。書面での確認をお送りするまで、予約は確定していません。",
+    availabilityNote: "日程はお客様がお選びいただけます。空き状況はリクエストごとにスタッフが確認します。書面での確認をお送りするまで、予約は確定していません。",
     status: {
       available: "リクエスト受付中",
       limited: "リクエスト受付中",
@@ -351,7 +351,7 @@ export const ja: Dictionary = {
     whoRunsIt: "この旅を運営するのは",
     beforeYouBook: "ご予約の前に",
     flexibleDatesTitle: "ご都合のよい時期に",
-    flexibleDatesBody: "プライベートな旅なので、開始日はお選びいただけます。以下は季節料金の例です。その他の日程もリクエストいただけます。",
+    flexibleDatesBody: "決まった出発日はありません。ご都合のよい開始日をお選びください。ご希望の日程でリクエストいただければ、空き状況と最終料金をメールでご連絡します。",
     groupDatesTitle: "出発予定日",
     request: "リクエスト",
     requestDate: "{dates}をリクエスト",

@@ -192,15 +192,16 @@ export interface Product {
   bookings: number;
 }
 
-export interface Departure {
-  tourSlug: string;
-  tourTitle: string;
-  start: string;
+/** A tour request and the dates the customer chose (there are no fixed departures). */
+export interface RequestedDate {
+  reference: string;
+  tourSlug: string | null;
+  tourTitle: string | null;
+  start: string | null;
   end: string | null;
-  price: string | null;
-  status: string | null;
-  seatsLeft: number | null;
-  requests: number;
+  travellers: number;
+  status: string;
+  createdAt: string;
 }
 
 export interface Point {

@@ -256,7 +256,7 @@ export const zh: Dictionary = {
       { title: "由你决定", body: "若一切满意，支付定金即可锁定行程。在此之前，不会预留任何内容。" },
     ],
     reassurance: ["申请无需付款", "与蒙古本地规划师沟通", "所有行程均可调整"],
-    availabilityNote: "所示日期为计划出发日期。每份申请的可行性均由我们的团队核实——在收到书面确认前，不会进行任何预留。",
+    availabilityNote: "日期由你自选。每份申请的可行性均由我们的团队核实——在收到书面确认前，不会进行任何预留。",
     status: {
       available: "接受申请",
       limited: "接受申请",
@@ -349,7 +349,7 @@ export const zh: Dictionary = {
     whoRunsIt: "谁来运营这段旅程",
     beforeYouBook: "预订之前",
     flexibleDatesTitle: "随你方便出发",
-    flexibleDatesBody: "这是私人行程，开始日期由你决定。以下为含季节价格的示例日期——也可申请其他日期。",
+    flexibleDatesBody: "没有固定出发日期：可选择任何适合你的开始日期。提交含日期的申请后，我们会通过电子邮件确认可订情况和最终价格。",
     groupDatesTitle: "计划出发日期",
     request: "申请",
     requestDate: "申请 {dates}",

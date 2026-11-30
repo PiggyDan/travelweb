@@ -37,7 +37,7 @@ export default function ProductsPage() {
                 </div>
                 <p className="mt-1 text-xs text-[var(--hub-text-3)]">{[p.region, p.durationDays && `${p.durationDays} days`, p.type].filter(Boolean).join(" · ")}</p>
                 <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  {[["From", p.priceFrom ?? "—"], ["Departures", String(p.departures)], ["Requests", String(p.bookings)]].map(([k, v]) => (
+                  {[["From", p.priceFrom ?? "—"], ["Days", p.durationDays ? String(p.durationDays) : "—"], ["Requests", String(p.bookings)]].map(([k, v]) => (
                     <div key={k} className="rounded-lg border border-[var(--hub-border)] bg-white/[0.02] py-2">
                       <dd className="text-sm font-semibold text-white tabular-nums">{v}</dd>
                       <dt className="text-[0.65rem] text-[var(--hub-text-3)]">{k}</dt>

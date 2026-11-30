@@ -74,3 +74,16 @@ def test_partner_application_flow(customer: TestClient, admin: TestClient) -> No
 def test_staff_endpoints_require_a_session(customer: TestClient) -> None:
     assert customer.get("/api/admin/booking-requests").status_code == 401
     assert customer.get("/api/admin/partner-applications").status_code == 401
+
+
+def test_inventory_lists_customer_chosen_dates(customer: TestClient, admin: TestClient) -> None:
+    """No fixed departures: Inventory shows the dates customers asked for, soonest first, no contact details."""
+    late = {**BOOKING, "departureId": None, "startDate": "2027-09-01", "endDate": "2027-09-08", "email": "a@example.com"}
+    soon = {**BOOKING, "departureId": None, "startDate": "2027-05-03", "endDate": "2027-05-10", "adults": 3, "email": "b@example.com"}
+    for body in (late, soon):
+        assert customer.post("/api/booking-requests", json=body).status_code == 201
+    rows = admin.get("/api/admin/inventory").json()["requests"]
+    assert [r["start"] for r in rows] == ["2027-05-03", "2027-09-01"]
+    assert rows[0]["tourTitle"] == "Gobi Desert Expedition" and rows[0]["travellers"] == 3 and rows[0]["status"] == "requested"
+    assert "email" not in rows[0] and "fullName" not in rows[0]
+    assert TestClient(customer.app).get("/api/admin/inventory").status_code == 401

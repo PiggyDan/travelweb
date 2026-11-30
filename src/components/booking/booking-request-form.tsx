@@ -209,8 +209,8 @@ export function BookingRequestForm({ kind, item, departures = [], rooms = [], de
               )}
 
               {(kind !== "tour" || !departure) && (
-                <Field id={`${uid}-start`} label={kind === "stay" ? f.checkIn : kind === "transfer" ? f.startDate : kind === "tour" ? t.booking.yourDates : f.startDate} required={kind !== "tour"}>
-                  <TextInput id={`${uid}-start`} type="date" min={today} value={startDate} onChange={(e) => setStartDate(e.target.value)} required={kind !== "tour"} />
+                <Field id={`${uid}-start`} label={kind === "stay" ? f.checkIn : kind === "transfer" ? f.startDate : kind === "tour" ? t.booking.yourDates : f.startDate} required>
+                  <TextInput id={`${uid}-start`} type="date" min={today} value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
                 </Field>
               )}
 

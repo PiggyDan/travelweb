@@ -1,6 +1,6 @@
 import { Activity, CalendarDays, MapPin, Tag, Users } from "lucide-react";
 import { Price } from "@/components/shared/price";
-import { format, plural } from "@/i18n/format";
+import { plural } from "@/i18n/format";
 import { getDictionary } from "@/i18n/server";
 import type { Tour } from "@/types/tour";
 
@@ -32,8 +32,6 @@ export async function TourFacts({ tour }: { tour: Tour }) {
           </div>
         ))}
       </dl>
-      {/* Outside the list: a <dl> may only hold term/description groups. */}
-      <p className="sr-only">{format(t.tour.departuresCount, { count: tour.departures.length })}</p>
     </>
   );
 }

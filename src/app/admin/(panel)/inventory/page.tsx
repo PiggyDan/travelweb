@@ -1,44 +1,51 @@
 "use client";
 
-import { Boxes } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Badge, DataTable, EmptyState, ErrorNote, FilterBar, GlassCard, LoadingRows, PageHeader, Segmented, StatusBadge, shortDate } from "@/components/hub/ui";
+import { DataTable, EmptyState, ErrorNote, FilterBar, GlassCard, LoadingRows, PageHeader, Segmented, StatusBadge, shortDate } from "@/components/hub/ui";
 import { api } from "@/lib/api";
-import type { CatalogStatus, Departure } from "@/types/hub";
+import type { RequestedDate } from "@/types/hub";
 
+/**
+ * Tours have no fixed departures: customers choose their own dates (owner's decision, 2026-11-30).
+ * This page lists the dates customers have asked for on open tour requests, soonest first.
+ */
 export default function InventoryPage() {
-  const [data, setData] = useState<{ catalog: CatalogStatus; departures: Departure[] } | null>(null);
+  const [data, setData] = useState<RequestedDate[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [when, setWhen] = useState<"upcoming" | "all">("upcoming");
   const [today] = useState(() => new Date().toISOString().slice(0, 10));
   useEffect(() => {
-    api<{ catalog: CatalogStatus; departures: Departure[] }>("/admin/inventory").then(setData, (e) => setError(e.message));
+    api<{ requests: RequestedDate[] }>("/admin/inventory").then((r) => setData(r.requests), (e) => setError(e.message));
   }, []);
-  const rows = useMemo(() => (data?.departures ?? []).filter((d) => when === "all" || d.start >= today), [data, when, today]);
+  const rows = useMemo(() => (data ?? []).filter((r) => when === "all" || !r.start || r.start >= today), [data, when, today]);
 
   return (
     <div>
-      <PageHeader eyebrow="Shop" title="Inventory" description="Scheduled departures and the seats the website shows as left, next to the open requests for each date." />
+      <PageHeader
+        eyebrow="Shop"
+        title="Inventory"
+        description="Customers choose their own tour dates. These are the dates asked for on open requests (requested, contacted or confirmed), soonest first."
+      />
       {error && <ErrorNote message={error} />}
       <FilterBar>
-        <Segmented label="Departures" value={when} onChange={setWhen} options={[{ value: "upcoming", label: "Upcoming" }, { value: "all", label: "All" }]} />
+        <Segmented label="Dates" value={when} onChange={setWhen} options={[{ value: "upcoming", label: "Upcoming" }, { value: "all", label: "All" }]} />
       </FilterBar>
       <GlassCard>
         {data === null ? (
           <LoadingRows />
         ) : (
           <DataTable
-            caption="Departures"
+            caption="Requested tour dates"
             rows={rows}
-            rowKey={(r) => `${r.tourSlug}-${r.start}`}
-            empty={<EmptyState icon={Boxes} title="No departures" description="Departures are set on each tour in the website's content." />}
+            rowKey={(r) => r.reference}
+            empty={<EmptyState icon={CalendarDays} title="No requested dates" description="When a customer requests a tour with their dates, it appears here." />}
             columns={[
-              { key: "tour", header: "Tour", cell: (r) => <span className="font-medium text-white">{r.tourTitle}</span> },
-              { key: "dates", header: "Dates", cell: (r) => `${shortDate(r.start)}${r.end ? ` – ${shortDate(r.end)}` : ""}` },
-              { key: "price", header: "Price", cell: (r) => r.price ?? "—", hideOnMobile: true },
-              { key: "status", header: "Availability", cell: (r) => (r.status ? <StatusBadge status={r.status} /> : "—") },
-              { key: "seats", header: "Seats left", cell: (r) => (r.seatsLeft === null ? <span className="text-[var(--hub-text-3)]">—</span> : r.seatsLeft <= 2 ? <Badge tone="warn">{r.seatsLeft}</Badge> : <span className="tabular-nums">{r.seatsLeft}</span>) },
-              { key: "requests", header: "Open requests", cell: (r) => <span className="tabular-nums">{r.requests}</span> },
+              { key: "tour", header: "Tour", cell: (r) => <span className="font-medium text-white">{r.tourTitle ?? r.tourSlug ?? "—"}</span> },
+              { key: "dates", header: "Requested dates", cell: (r) => (r.start ? `${shortDate(r.start)}${r.end ? ` – ${shortDate(r.end)}` : ""}` : <span className="text-[var(--hub-text-3)]">Not given</span>) },
+              { key: "travellers", header: "Travellers", cell: (r) => <span className="tabular-nums">{r.travellers}</span> },
+              { key: "status", header: "Status", cell: (r) => <StatusBadge status={r.status} /> },
+              { key: "reference", header: "Reference", cell: (r) => <span className="font-mono text-xs">{r.reference}</span>, hideOnMobile: true },
             ]}
           />
         )}

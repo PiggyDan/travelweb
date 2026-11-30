@@ -5,7 +5,8 @@ STEPPEUM sells tours rather than shipping goods, so:
   `order_financials`. Sales figures come only from amounts staff recorded; nothing is estimated.
 - Products are the tours the website publishes (its /catalog.json), read-only here because their
   content lives in the website's code.
-- Inventory is each tour's scheduled departures and the seats the website shows as left.
+- Inventory is the dates customers have requested for each tour (there are no fixed departures:
+  customers choose their own dates, owner's decision 2026-11-30).
 """
 
 from collections import defaultdict
@@ -203,15 +204,15 @@ class ProductOut(ApiModel):
     bookings: int = 0
 
 
-class DepartureOut(ApiModel):
-    tour_slug: str
-    tour_title: str
-    start: str
-    end: str | None = None
-    price: str | None = None
-    status: str | None = None
-    seats_left: int | None = None
-    requests: int = 0
+class RequestedDateOut(ApiModel):
+    reference: str
+    tour_slug: str | None = None
+    tour_title: str | None = None
+    start: date | None = None
+    end: date | None = None
+    travellers: int
+    status: str
+    created_at: UtcDatetime
 
 
 class CatalogStatus(ApiModel):
@@ -225,8 +226,7 @@ class ProductsOut(ApiModel):
 
 
 class InventoryOut(ApiModel):
-    catalog: CatalogStatus
-    departures: list[DepartureOut]
+    requests: list[RequestedDateOut]
 
 
 def _catalog() -> tuple[list[dict], CatalogStatus]:
@@ -255,24 +255,20 @@ def products(_: Staff = Depends(require("products.view")), db: Session = Depends
 
 @router.get("/inventory", response_model=InventoryOut)
 def inventory(_: Staff = Depends(require("inventory.view")), db: Session = Depends(get_db)) -> InventoryOut:
-    tours, state = _catalog()
-    requests = defaultdict(int)
-    for slug, dep, count in db.execute(
-        select(BookingRequest.item_slug, BookingRequest.departure_id, func.count())
-        .where(BookingRequest.kind == BookingKind.tour, BookingRequest.status.in_([BookingStatus.requested, BookingStatus.contacted, BookingStatus.confirmed]))
-        .group_by(BookingRequest.item_slug, BookingRequest.departure_id)
-    ):
-        requests[(slug, dep)] += count
-    out = []
-    for t in tours:
-        for d in t.get("departures") or []:
-            out.append(DepartureOut(
-                tour_slug=t["slug"], tour_title=t["title"], start=d.get("start"), end=d.get("end"), price=d.get("price"),
-                status=d.get("status"), seats_left=d.get("seatsLeft"),
-                requests=requests.get((t["slug"], d.get("start")), 0) + requests.get((t["slug"], d.get("id")), 0),
-            ))
-    out.sort(key=lambda d: d.start or "")
-    return InventoryOut(catalog=state, departures=out)
+    """Tour requests with the dates the customer chose, soonest first (undated last). Open requests only:
+    requested, contacted or confirmed. No customer contact details here; those stay in Orders/CRM."""
+    rows = db.scalars(
+        select(BookingRequest)
+        .where(BookingRequest.kind == BookingKind.tour,
+               BookingRequest.status.in_([BookingStatus.requested, BookingStatus.contacted, BookingStatus.confirmed]))
+        .order_by(BookingRequest.start_date.is_(None), BookingRequest.start_date, BookingRequest.created_at)
+    )
+    return InventoryOut(requests=[
+        RequestedDateOut(reference=r.reference, tour_slug=r.item_slug, tour_title=r.item_title, start=r.start_date,
+                         end=r.end_date, travellers=(r.adults or 0) + (r.children or 0), status=r.status.value,
+                         created_at=r.created_at)
+        for r in rows
+    ])
 
 
 # --- Dashboard -----------------------------------------------------------------------------------

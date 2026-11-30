@@ -258,7 +258,7 @@ export const ko: Dictionary = {
       { title: "결정하기", body: "모든 것이 마음에 드시면 예약금으로 여행을 확정합니다. 그 전까지는 아무것도 예약되지 않습니다." },
     ],
     reassurance: ["요청 시 결제 불필요", "몽골 현지 플래너와 상담", "모든 일정 조정 가능"],
-    availabilityNote: "표시된 날짜는 출발 예정일입니다. 예약 가능 여부는 요청마다 저희 팀이 확인하며, 서면 확인을 받기 전까지는 예약이 확정되지 않습니다.",
+    availabilityNote: "날짜는 직접 선택하실 수 있습니다. 예약 가능 여부는 요청마다 저희 팀이 확인하며, 서면 확인을 받기 전까지는 예약이 확정되지 않습니다.",
     status: {
       available: "요청 가능",
       limited: "요청 가능",
@@ -351,7 +351,7 @@ export const ko: Dictionary = {
     whoRunsIt: "이 여행의 운영사",
     beforeYouBook: "예약 전 확인",
     flexibleDatesTitle: "원하는 때에 떠나세요",
-    flexibleDatesBody: "프라이빗 여행이라 시작일을 직접 고르실 수 있습니다. 아래 날짜는 계절별 요금 예시이며, 다른 날짜도 요청하실 수 있습니다.",
+    flexibleDatesBody: "정해진 출발일이 없습니다. 원하는 시작일을 자유롭게 고르세요. 희망 날짜로 요청을 보내 주시면 가능 여부와 최종 요금을 이메일로 확인해 드립니다.",
     groupDatesTitle: "출발 예정일",
     request: "요청",
     requestDate: "{dates} 요청",

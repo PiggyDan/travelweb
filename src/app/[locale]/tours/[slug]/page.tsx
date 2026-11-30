@@ -98,7 +98,7 @@ export default async function TourDetailPage({ params }: PageProps<"/[locale]/to
               <TourTransport tour={tour} />
               <TourInclusions included={tour.included} excluded={tour.excluded} />
               <TourGallery images={tour.gallery} />
-              <TourDepartures tourSlug={tour.slug} tourType={tour.type} departures={tour.departures} />
+              <TourDepartures tourSlug={tour.slug} />
               <TourOperator />
               <TourTerms />
               {tour.faqs.length > 0 && (

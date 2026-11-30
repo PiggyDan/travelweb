@@ -270,7 +270,7 @@ export const en = {
     ],
     reassurance: ["No payment needed to request", "Speak with a Mongolia-based planner", "Every itinerary can be adjusted"],
     availabilityNote:
-      "Dates shown are proposed departures. Availability is confirmed by our team for each request — nothing is reserved until you receive written confirmation.",
+      "You choose the dates. Availability is confirmed by our team for each request — nothing is reserved until you receive written confirmation.",
     status: {
       available: "Open for requests",
       limited: "Open for requests",
@@ -365,7 +365,7 @@ export const en = {
     whoRunsIt: "Who runs this journey",
     beforeYouBook: "Before you book",
     flexibleDatesTitle: "Travel when it suits you",
-    flexibleDatesBody: "This is a private journey, so you choose the start date. The dates below are examples with seasonal pricing — request any other date.",
+    flexibleDatesBody: "There are no fixed departures: choose any start date that suits you. Send a request with your dates and we'll confirm availability and the final price by email.",
     groupDatesTitle: "Proposed departures",
     request: "Request",
     requestDate: "Request {dates}",
