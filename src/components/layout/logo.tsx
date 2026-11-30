@@ -35,22 +35,35 @@ export const LOGO_ALT = "STEPPEUM — Discover Mongolia Beyond the Horizon";
  * The official STEPPEUM emblem (gold artwork, supplied as PNG — never redrawn), linking home.
  * Made for dark backgrounds: the header, mobile menu and footer all sit on deep navy.
  * `compact` (header, mobile menu) sizes it for the bar; otherwise (footer) it is larger.
+ * `withName` (header, mobile menu only, owner's choice 2026-11-30) sets the STEPPEUM text wordmark
+ * beside the emblem; the footer keeps the emblem alone.
  *
  * The horizontal logo (emblem + STEPPEUM wordmark) is not used yet: the file supplied was
  * cropped (the final "M" and the foot of the emblem were cut off). To use it, save the
  * uncropped PNG as /public/brand/steppeum-navbar-logo.png and show it from `sm` up here
  * (an art-directed <picture>, ~200–230 px wide), keeping the emblem on phones.
  */
-export function Logo({ className, onClick, compact = false }: { className?: string; onClick?: () => void; compact?: boolean }) {
+export function Logo({
+  className,
+  onClick,
+  compact = false,
+  withName = false,
+}: {
+  className?: string;
+  onClick?: () => void;
+  compact?: boolean;
+  withName?: boolean;
+}) {
   return (
-    <LocaleLink href={routes.home} onClick={onClick} className={cn("inline-flex shrink-0 items-center", className)}>
+    <LocaleLink href={routes.home} onClick={onClick} className={cn("inline-flex shrink-0 items-center gap-3", className)}>
       <Image
         src={emblemLogo}
-        alt={LOGO_ALT}
+        alt={withName ? "" : LOGO_ALT}
         sizes={compact ? "96px" : "160px"}
         loading="eager"
         className={cn("block w-auto object-contain", compact ? "h-10 sm:h-12" : "h-20")}
       />
+      {withName && <Wordmark size="sm" className="sm:[&>span:first-child]:text-[1.2rem]" />}
     </LocaleLink>
   );
 }

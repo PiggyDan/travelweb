@@ -82,7 +82,7 @@ export function MobileMenu({ open, onClose, primary, secondary, isActive }: Mobi
           className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-sky-950 text-felt-50 xl:hidden"
         >
           <div className="flex h-20 shrink-0 items-center justify-between px-5 sm:px-8">
-            <Logo onClick={onClose} compact />
+            <Logo onClick={onClose} compact withName />
             <button
               type="button"
               onClick={onClose}

@@ -86,7 +86,7 @@ export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
         )}
       >
         <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center justify-between gap-4 px-4 sm:h-20 sm:px-8 lg:px-12">
-          <Logo compact />
+          <Logo compact withName />
 
           <nav aria-label={t.nav.main} className="hidden xl:block">
             <ul className="flex items-center gap-1">
