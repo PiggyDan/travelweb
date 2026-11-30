@@ -1,7 +1,7 @@
 import { ArrowLeft, CheckCircle2, Info, Landmark, XCircle } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CancelOrderButton, CopyValue, PaymentForm } from "@/components/order-ui";
+import { CancelOrderButton, CardReturn, CopyValue, PaymentForm } from "@/components/order-ui";
 import { OrderStatusChip } from "@/components/order-status";
 import { backendGet, type OrderDetail } from "@/lib/backend";
 import { getDictionary } from "@/lib/dictionary";
@@ -9,15 +9,18 @@ import { href } from "@/lib/i18n";
 import { formatAmount, groupIban } from "@/lib/money";
 import { resolveLocale } from "@/lib/params";
 
-export default async function OrderPage({ params }: PageProps<"/[locale]/orders/[reference]">) {
+export default async function OrderPage({ params, searchParams }: PageProps<"/[locale]/orders/[reference]">) {
   const locale = await resolveLocale(params);
   const { reference } = await params;
+  // Back from the Polar card payment page.
+  const fromCard = (await searchParams).card === "1";
   const d = getDictionary(locale);
   const { data: order } = await backendGet<OrderDetail>(`/api/learn/orders/${encodeURIComponent(reference)}`);
   if (!order) notFound();
 
   const fmt = new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const open = ["pending_payment", "payment_submitted", "under_verification"].includes(order.status);
+  const cardPending = fromCard && order.status === "pending_payment";
   const bank = order.bank;
   const amount = formatAmount(order.amount, order.currency);
   const missingDetails = bank && (!bank.accountHolder || (bank.currency === "USD" && !bank.swift));
@@ -58,7 +61,9 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/orders/
         </div>
       </section>
 
-      {open && bank && (
+      {cardPending && <CardReturn reference={order.reference} />}
+
+      {open && bank && !cardPending && (
         <section className="mt-6 rounded-2xl border border-line bg-card p-6">
           <h2 className="flex items-center gap-2 font-semibold text-ink">
             <Landmark className="size-4 text-accent" aria-hidden /> {d.orders.instructions}
@@ -124,7 +129,7 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/orders/
         </section>
       )}
 
-      {order.canSubmit && (
+      {order.canSubmit && !cardPending && (
         <section className="mt-6 rounded-2xl border border-line bg-card p-6">
           <h2 className="font-semibold text-ink">{d.orders.submitTitle}</h2>
           <p className="mt-1 mb-5 text-sm text-ink-2">{d.orders.submitLead}</p>

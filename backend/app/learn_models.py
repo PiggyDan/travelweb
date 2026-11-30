@@ -4,8 +4,9 @@ Every table here is NEW and prefixed `learn_`. Nothing existing is altered, so
 `Base.metadata.create_all()` adds them to the live database without touching its data.
 
 Payment rule: a course is unlocked ONLY by an enrollment row, and an enrollment row is created ONLY
-when a staff member with `education.approve` approves the order (app/routers/hub_learn.py). Creating
-an order, submitting a reference or uploading a receipt never grants access.
+when a staff member with `education.approve` approves a bank-transfer order (app/routers/hub_learn.py),
+or when Polar itself confirms a card payment (app/routers/learn_card.py: its signed webhook, or our
+server-to-server lookup). Creating an order, submitting a reference or uploading a receipt never grants access.
 """
 
 import enum
@@ -169,6 +170,23 @@ class Enrollment(Base):
     order_id: Mapped[int | None] = mapped_column(ForeignKey("learn_orders.id", ondelete="SET NULL"))
     granted_by_id: Mapped[int | None] = mapped_column(ForeignKey("admin_users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class CardPayment(Base):
+    """A Polar card checkout opened for an order, and the Polar order it became once paid."""
+
+    __tablename__ = "learn_card_payments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("learn_orders.id", ondelete="CASCADE"), index=True)
+    checkout_id: Mapped[str] = mapped_column(String(64), unique=True)
+    # Set when Polar reports the paid order; unique, so one Polar payment can unlock only one order.
+    polar_order_id: Mapped[str | None] = mapped_column(String(64), unique=True)
+    status: Mapped[str] = mapped_column(String(24), default="open")  # open | paid | refunded | partially_refunded
+    amount_cents: Mapped[int | None] = mapped_column(Integer)
+    currency: Mapped[str | None] = mapped_column(String(3))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
 class LessonProgress(Base):

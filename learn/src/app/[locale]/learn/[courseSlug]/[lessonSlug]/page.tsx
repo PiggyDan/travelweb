@@ -111,8 +111,8 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/learn/
                 {price ? ` · ${price.primary}` : ""}
               </Link>
               {signedIn ? (
-                <Link href={href(locale, "/free-lessons")} className="btn btn-secondary">
-                  {d.nav.free}
+                <Link href={href(locale, "/explore")} className="btn btn-secondary">
+                  {d.nav.explore}
                 </Link>
               ) : (
                 <Link href={`${href(locale, "/login")}?next=${encodeURIComponent(href(locale, `/learn/${course.slug}/${lesson.slug}`))}`} className="btn btn-secondary">

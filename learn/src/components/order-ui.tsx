@@ -2,7 +2,7 @@
 
 import { AlertCircle, CheckCircle2, Copy } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiError, api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useLocale } from "./locale-provider";
@@ -199,5 +199,98 @@ export function CheckoutForm({
         {busy ? d.auth.working : d.checkout.placeOrder}
       </button>
     </form>
+  );
+}
+
+/**
+ * Pay by card through Polar. The server opens the hosted checkout (the secret token never reaches
+ * the browser) and the course unlocks only when Polar confirms the payment to the server.
+ * The customer must accept that all sales are final first.
+ */
+export function CardCheckout({ courseSlug, priceLabel }: { courseSlug: string; priceLabel: string }) {
+  const { locale, d } = useLocale();
+  const [accepted, setAccepted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!accepted) return;
+        setBusy(true);
+        setError(null);
+        try {
+          const res = await api<{ url: string }>("/api/learn/card-checkout", {
+            method: "POST",
+            json: { courseSlug, locale, acceptFinalSale: true },
+          });
+          window.location.assign(res.url);
+        } catch (err) {
+          setError(err instanceof ApiError ? err.message : String(err));
+          setBusy(false);
+        }
+      }}
+    >
+      <div role="note" className="rounded-xl border border-ochre/40 bg-ochre-soft/50 px-4 py-3 text-sm">
+        <p className="flex items-center gap-2 font-semibold text-ink">
+          <AlertCircle className="size-4 shrink-0 text-ochre" aria-hidden /> {d.checkout.finalSaleTitle}
+        </p>
+        <p className="mt-1 text-ink-2">{d.checkout.finalSaleBody}</p>
+      </div>
+      <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-ink">
+        <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-accent)]" />
+        <span>{d.checkout.finalSaleAccept}</span>
+      </label>
+      {error && (
+        <p role="alert" className="mt-4 flex gap-2.5 rounded-xl border border-bad/30 bg-bad-soft/60 px-4 py-3 text-sm text-bad">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
+        </p>
+      )}
+      <button type="submit" className="btn btn-primary mt-5" disabled={busy || !accepted}>
+        {busy ? d.checkout.cardOpening : d.checkout.cardPay.replace("{price}", priceLabel)}
+      </button>
+    </form>
+  );
+}
+
+/**
+ * Back from Polar's payment page: asks our server to check with Polar (server to server) until the
+ * order is paid, then reloads so the unlocked course shows. Stops after about two minutes.
+ */
+export function CardReturn({ reference }: { reference: string }) {
+  const { d } = useLocale();
+  const router = useRouter();
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    let tries = 0;
+    let stopped = false;
+    const tick = async () => {
+      if (stopped) return;
+      tries += 1;
+      try {
+        const order = await api<{ status: string }>(`/api/learn/orders/${encodeURIComponent(reference)}/card-sync`, { method: "POST" });
+        if (order.status === "paid") {
+          router.replace(window.location.pathname);
+          router.refresh();
+          return;
+        }
+      } catch {
+        /* try again */
+      }
+      if (tries === 10) setSlow(true);
+      if (tries < 40) setTimeout(tick, 3000);
+    };
+    void tick();
+    return () => {
+      stopped = true;
+    };
+  }, [reference, router]);
+
+  return (
+    <p role="status" className="mt-6 flex items-start gap-2.5 rounded-2xl border border-good/30 bg-good-soft/50 px-5 py-4 text-sm text-ink">
+      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-good" aria-hidden /> {slow ? d.checkout.cardWaitingSlow : d.checkout.cardWaiting}
+    </p>
   );
 }

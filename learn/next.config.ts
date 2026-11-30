@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // The free-lessons page was removed (owner's decision, 2026-11-30); old links go to Explore.
+  async redirects() {
+    return [{ source: "/:locale(en|mn)/free-lessons", destination: "/:locale/explore", permanent: true }];
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
   },

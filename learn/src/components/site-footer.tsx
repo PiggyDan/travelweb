@@ -28,11 +28,6 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 </Link>
               </li>
             ))}
-            <li>
-              <Link href={href(locale, "/free-lessons")} className="text-ink-2 hover:text-ink">
-                {d.nav.free}
-              </Link>
-            </li>
           </ul>
         </div>
         <div>

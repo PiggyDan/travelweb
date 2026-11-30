@@ -63,7 +63,10 @@ class Settings(BaseSettings):
     learn_bank_mnt_account: str | None = None
     learn_bank_mnt_iban: str | None = None
     learn_bank_mnt_holder: str | None = None
-
+    # Card payments through Polar (app/polar.py). Offered only when BOTH are set.
+    polar_access_token: str | None = None
+    polar_webhook_secret: str | None = None
+    polar_api_url: str = "https://api.polar.sh/v1"
 
     @property
     def mail_enabled(self) -> bool:

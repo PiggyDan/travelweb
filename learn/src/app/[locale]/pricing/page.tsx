@@ -24,8 +24,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
     <>
       <PageIntro title={d.pricing.title} lead={d.pricing.lead} />
       <div className="container-page">
-        <div className="grid gap-5 lg:grid-cols-3">
-          <Plan title={d.pricing.freeTitle} price={d.pricing.freePrice} body={d.pricing.freeBody} cta={{ label: d.nav.free, to: href(locale, "/free-lessons") }} />
+        <div className="grid gap-5 lg:grid-cols-2">
           <div className="flex flex-col rounded-2xl border-2 border-ink bg-card p-7">
             <h2 className="text-lg font-semibold text-ink">{d.pricing.courseTitle}</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">{d.pricing.courseBody}</p>
@@ -79,22 +78,5 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
         </section>
       </div>
     </>
-  );
-}
-
-function Plan({ title, price, body, cta, muted }: { title: string; price: string; body: string; cta?: { label: string; to: string }; muted?: boolean }) {
-  return (
-    <div className={`flex flex-col rounded-2xl border border-line bg-card p-7 ${muted ? "opacity-80" : ""}`}>
-      <h2 className="text-lg font-semibold text-ink">{title}</h2>
-      <p className="mt-4 font-display text-4xl text-ink">{price}</p>
-      <p className="mt-3 text-sm leading-relaxed text-ink-2">{body}</p>
-      {cta && (
-        <div className="mt-auto pt-6">
-          <Link href={cta.to} className="btn btn-secondary w-full">
-            {cta.label}
-          </Link>
-        </div>
-      )}
-    </div>
   );
 }

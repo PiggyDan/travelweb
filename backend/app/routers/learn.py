@@ -1,7 +1,8 @@
 """STEPPEUM Learn student API: accounts, orders, payment submissions, access, progress, notifications.
 
 Nothing in this router can grant course access. Access comes only from an Enrollment row, which only
-the staff approval endpoint in app/routers/hub_learn.py creates.
+the staff approval endpoint (app/routers/hub_learn.py) or a Polar-confirmed card payment
+(app/routers/learn_card.py) creates.
 """
 
 import secrets
@@ -42,6 +43,7 @@ from app.learn_common import (
     set_student_cookie,
 )
 from app.learn_catalog import granted_courses
+from app.polar import POLAR_PRODUCTS, card_enabled
 from app.learn_models import (
     OPEN_STATUSES,
     Enrollment,
@@ -319,6 +321,8 @@ class PaymentOption(ApiModel):
 class PaymentOptionsOut(ApiModel):
     course_slug: str
     options: list[PaymentOption]
+    # Pay by card through Polar (app/routers/learn_card.py).
+    card: bool = False
 
 
 @router.get("/courses/{course_slug}/payment-options", response_model=PaymentOptionsOut)
@@ -332,6 +336,7 @@ def payment_options(course_slug: str) -> PaymentOptionsOut:
             PaymentOption(currency=cur, amount=str(amount), available=bank_account(cur) is not None)
             for cur, amount in course.prices.items()
         ],
+        card=card_enabled() and "USD" in course.prices and course.slug in POLAR_PRODUCTS,
     )
 
 

@@ -106,10 +106,7 @@ function EmptyCourses() {
       <BookOpen className="mx-auto size-6 text-ink-3" aria-hidden />
       <p className="mt-3 text-ink-2">{d.student.noCourses}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
-        <Link href={href(locale, "/free-lessons")} className="btn btn-primary">
-          {d.nav.free}
-        </Link>
-        <Link href={href(locale, "/explore")} className="btn btn-secondary">
+        <Link href={href(locale, "/explore")} className="btn btn-primary">
           {d.student.browse}
         </Link>
       </div>

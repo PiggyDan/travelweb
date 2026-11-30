@@ -1,9 +1,9 @@
-import { CheckCircle2, Landmark, ShieldCheck } from "lucide-react";
+import { CheckCircle2, CreditCard, Info, Landmark, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckoutForm } from "@/components/order-ui";
+import { CardCheckout, CheckoutForm } from "@/components/order-ui";
 import { BUNDLE, bundleCourses, getCourse } from "@/content/catalog";
 import { backendGet, getMe } from "@/lib/backend";
 import { getDictionary } from "@/lib/dictionary";
@@ -16,11 +16,13 @@ export const metadata: Metadata = { robots: { index: false } };
 interface PaymentOptions {
   courseSlug: string;
   options: { currency: string; amount: string; available: boolean }[];
+  card: boolean;
 }
 
 /**
- * Enrollment for a paid course: a manual bank transfer confirmed by staff in the Business Hub.
- * Placing an order only creates a reference; nothing here charges money or unlocks the course.
+ * Enrollment for a paid course: by card through Polar (unlocked automatically once Polar confirms the
+ * payment to our server), or by manual bank transfer confirmed by staff in the Business Hub.
+ * Nothing on this page charges money or unlocks a course by itself. All sales are final.
  */
 export default async function CheckoutPage({ params }: PageProps<"/[locale]/checkout/[courseSlug]">) {
   const locale = await resolveLocale(params);
@@ -42,6 +44,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
   // MNT first for Mongolian visitors, USD first otherwise.
   const rank = locale === "mn" ? ["MNT", "USD"] : ["USD", "MNT"];
   const opts = [...(options.data?.options ?? [])].sort((a, b) => rank.indexOf(a.currency) - rank.indexOf(b.currency));
+  const card = Boolean(options.data?.card) && !enrolled;
 
   return (
     <div className="container-page grid max-w-5xl gap-10 py-14 md:grid-cols-[1fr_20rem] md:py-20">
@@ -49,7 +52,29 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
         <p className="eyebrow">{d.checkout.title}</p>
         <h1 className="display mt-3 text-4xl text-ink">{t(course.title, locale)}</h1>
 
-        <section className="mt-10 rounded-2xl border border-line bg-card p-6">
+        {card && (
+          <section className="mt-10 rounded-2xl border-2 border-ink bg-card p-6">
+            <h2 className="flex items-center gap-2 font-semibold text-ink">
+              <CreditCard className="size-4 text-accent" aria-hidden /> {d.checkout.cardTitle}
+            </h2>
+            <p className="mt-2 mb-5 text-sm text-ink-2">{d.checkout.cardBody}</p>
+            {me ? (
+              <CardCheckout courseSlug={course.slug} priceLabel={price.primary} />
+            ) : (
+              <div className="flex flex-wrap gap-3">
+                <Link href={`${href(locale, "/register")}?next=${encodeURIComponent(here)}`} className="btn btn-primary">
+                  {d.auth.submitRegister}
+                </Link>
+                <Link href={`${href(locale, "/login")}?next=${encodeURIComponent(here)}`} className="btn btn-secondary">
+                  {d.auth.submitSignIn}
+                </Link>
+              </div>
+            )}
+          </section>
+        )}
+
+        {card && <h2 className="mt-10 text-sm font-semibold tracking-wide text-ink-3 uppercase">{d.checkout.orBank}</h2>}
+        <section className={card ? "mt-4 rounded-2xl border border-line bg-card p-6" : "mt-10 rounded-2xl border border-line bg-card p-6"}>
           <h2 className="flex items-center gap-2 font-semibold text-ink">
             <Landmark className="size-4 text-accent" aria-hidden /> {d.checkout.manual}
           </h2>
@@ -101,6 +126,12 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
           )}
         </section>
         <p className="mt-6 text-sm text-ink-3">{d.checkout.feesNote}</p>
+        <p className="mt-3 flex gap-2 text-sm text-ink-2">
+          <Info className="mt-0.5 size-4 shrink-0 text-ochre" aria-hidden />
+          <span>
+            <strong className="text-ink">{d.checkout.finalSaleTitle}.</strong> {d.checkout.finalSaleBody}
+          </span>
+        </p>
       </div>
 
       <aside className="self-start rounded-2xl border border-line bg-card p-5">
@@ -124,9 +155,6 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
             <span className="block font-display text-2xl text-ink">{price.primary}</span>
           </span>
         </div>
-        <Link href={href(locale, "/free-lessons")} className="mt-5 block text-sm font-semibold text-accent hover:underline">
-          {d.auth.tryFree} →
-        </Link>
       </aside>
     </div>
   );

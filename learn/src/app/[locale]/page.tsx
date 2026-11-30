@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CourseCard } from "@/components/course-card";
 import { GallopingRider } from "@/components/galloping-rider";
-import { CATEGORIES, COURSES, freeLessons, lessonCount } from "@/content/catalog";
+import { CATEGORIES, COURSES, lessonCount } from "@/content/catalog";
 import { getDictionary } from "@/lib/dictionary";
 import { formatPrice, href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
@@ -15,7 +15,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const d = getDictionary(locale);
   const featured = COURSES.find((c) => c.featured)!;
   const price = featured.price ? formatPrice(featured.price) : null;
-  const free = freeLessons().slice(0, 4);
 
   return (
     <>
@@ -31,8 +30,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               <Link href={href(locale, "/explore")} className="btn btn-primary">
                 {d.home.ctaPrimary} <ArrowRight className="size-4" aria-hidden />
               </Link>
-              <Link href={href(locale, "/free-lessons")} className="btn btn-secondary">
-                {d.home.ctaSecondary}
+              <Link href={href(locale, "/pricing")} className="btn btn-secondary">
+                {d.nav.pricing}
               </Link>
             </div>
           </div>
@@ -114,31 +113,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </li>
           ))}
         </ul>
-      </section>
-
-      {/* Free lessons */}
-      <section className="border-y border-line bg-paper-2/50">
-        <div className="container-page py-20">
-          <div className="max-w-2xl">
-            <h2 className="display text-3xl text-ink md:text-4xl">{d.home.freeTitle}</h2>
-            <p className="mt-3 text-lg text-ink-2">{d.home.freeBody}</p>
-          </div>
-          <ul className="mt-10 grid gap-4 md:grid-cols-2">
-            {free.map(({ course, module, lesson }) => (
-              <li key={lesson.slug}>
-                <Link href={href(locale, `/learn/${course.slug}/${lesson.slug}`)} className="group flex h-full items-start gap-5 rounded-2xl border border-line bg-card p-6 transition-colors hover:border-line-2">
-                  <span className="font-display text-3xl leading-none text-ochre tabular-nums">{String(module.number).padStart(2, "0")}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold tracking-wide text-ink-3 uppercase">{t(module.title, locale)}</span>
-                    <span className="mt-1.5 block text-lg font-semibold text-ink">{t(lesson.title, locale)}</span>
-                    <span className="mt-1.5 block text-sm leading-relaxed text-ink-2">{t(lesson.summary, locale)}</span>
-                  </span>
-                  <ArrowRight className="mt-1 size-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-1 group-hover:text-ink" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
       </section>
 
       {/* Why learn Mongolian */}
