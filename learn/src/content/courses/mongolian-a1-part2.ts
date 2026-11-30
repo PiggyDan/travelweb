@@ -1,5 +1,5 @@
 import type { Lesson } from "../types";
-import { bi, lesson, note, q, quiz, text } from "./build";
+import { bi, commonsAudio, lesson, note, q, quiz, text } from "./build";
 
 /*
  * Mongolian for Beginners — A1, modules 3–7 (the lessons written after the first release).
@@ -264,6 +264,14 @@ export const orderingFood: Lesson = lesson(
       { mn: "Нэг сүүтэй цай, хоёр бууз авъя.", latin: "Neg süütei tsai, khoyor buuz avya.", en: "One milk tea and two buuz, please." },
       { mn: "Би мах иддэггүй.", latin: "Bi makh iddeggüi.", en: "I don't eat meat." },
       { mn: "Тооцоо өгөөрэй.", latin: "Tootsoo ögöörei.", en: "The bill, please." },
+    ],
+    media: [
+      commonsAudio(
+        "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b1/LL-Q9246_%28mon%29-Swoopless-%D1%80%D0%B5%D1%81%D1%82%D0%BE%D1%80%D0%B0%D0%BD.wav/LL-Q9246_%28mon%29-Swoopless-%D1%80%D0%B5%D1%81%D1%82%D0%BE%D1%80%D0%B0%D0%BD.wav.mp3",
+        bi("ресторан (restaurant), said by a native speaker", "ресторан — уугуул хэлтний дуудлага"),
+        "Swoopless · CC0 · Lingua Libre / Wikimedia Commons",
+        "https://commons.wikimedia.org/wiki/File:LL-Q9246_(mon)-Swoopless-%D1%80%D0%B5%D1%81%D1%82%D0%BE%D1%80%D0%B0%D0%BD.wav",
+      ),
     ],
     quiz: quiz([
       q("of1", bi("How do you ask for the bill?", "Тооцоогоо хэрхэн асуух вэ?"), [bi("Тооцоо өгөөрэй.", "Тооцоо өгөөрэй."), bi("Цэс өгөөч.", "Цэс өгөөч."), bi("Ус авъя.", "Ус авъя.")], 0),

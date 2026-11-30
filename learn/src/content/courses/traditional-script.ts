@@ -1,5 +1,5 @@
 import type { Course, Module } from "../types";
-import { bi, image, lesson, note, q, quiz, text } from "./build";
+import { bi, image, lesson, note, q, quiz, text, youtube } from "./build";
 
 /*
  * Traditional Mongolian Script: First Steps.
@@ -37,6 +37,9 @@ const origins = lesson(
           "1940-өөд онд Монгол Улс өдөр тутмын бичгээ кирилл үсэгт шилжүүлсэн: шийдвэрийг 1941 онд гаргаж, 1946 оноос кирилл үсгийг өргөн хэрэглэх болсон. Монгол бичиг хэзээ ч алга болоогүй — урлаг, уран бичлэг, эрдэм шинжилгээнд хадгалагдсаар, харин Өвөр Монголд (Хятад) монгол хэлийг бичих үндсэн бичиг хэвээр байна.\n\n1990 оноос хойш монгол бичгийг сургуульд дахин заах болсон. 2015 оны Монгол хэлний тухай хуулиар 2025 оноос төрийн албан баримт бичгийг кирилл болон монгол бичгээр зэрэг хөтлөхөөр тогтоосон.",
         ),
       ),
+    ],
+    media: [
+      youtube("A7GIvXRn4-A", bi("Mongolian calligraphy (UNESCO)", "Монгол бичгийн уран бичлэг (ЮНЕСКО)"), "UNESCO"),
     ],
     quiz: quiz([
       q("o1", bi("Which script was the Mongolian script adapted from?", "Монгол бичгийг ямар бичгээс авсан бэ?"),

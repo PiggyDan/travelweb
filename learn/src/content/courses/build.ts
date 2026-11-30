@@ -1,4 +1,4 @@
-import type { Bi, ExampleSentence, Lesson, LessonBlock, Quiz, QuizQuestion, VocabularyItem } from "../types";
+import type { Bi, ExampleSentence, Lesson, LessonBlock, Media, Quiz, QuizQuestion, VocabularyItem } from "../types";
 
 /** Shorthand builders for course files. */
 export const bi = (en: string, mn: string): Bi => ({ en, mn });
@@ -19,7 +19,7 @@ export function lesson(
   slug: string,
   title: Bi,
   summary: Bi,
-  opts: { minutes: number; free?: boolean; blocks: LessonBlock[]; vocabulary?: VocabularyItem[]; examples?: ExampleSentence[]; quiz?: Quiz },
+  opts: { minutes: number; free?: boolean; blocks: LessonBlock[]; vocabulary?: VocabularyItem[]; examples?: ExampleSentence[]; media?: Media[]; quiz?: Quiz },
 ): Lesson {
   return {
     slug,
@@ -31,8 +31,18 @@ export function lesson(
     blocks: opts.blocks,
     vocabulary: opts.vocabulary ?? [],
     examples: opts.examples ?? [],
-    media: [],
+    media: opts.media ?? [],
     resources: [],
     quiz: opts.quiz,
   };
+}
+
+/** A YouTube video, embedded with the privacy-enhanced player. Only verified, embeddable videos. */
+export function youtube(id: string, title: Bi, channel: string): Media {
+  return { kind: "youtube", url: id, title, credit: `Video: ${channel} · YouTube`, source: `https://www.youtube.com/watch?v=${id}` };
+}
+
+/** A freely licensed recording from Wikimedia Commons (`page` is its file page, which states the licence). */
+export function commonsAudio(mp3: string, title: Bi, credit: string, page: string): Media {
+  return { kind: "audio", url: mp3, title, credit, source: page };
 }

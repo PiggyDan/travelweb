@@ -69,11 +69,14 @@ export type LessonBlock =
 
 /** A real recording or video. Only ever set when an actual file or link exists. */
 export interface Media {
-  kind: "audio" | "video";
+  /** "youtube": `url` is the video id, embedded with YouTube's privacy-enhanced player. */
+  kind: "audio" | "video" | "youtube";
   url: string;
   title: Bi;
-  /** Who recorded it, for audio. */
+  /** Who made it and under what licence, shown under the player. */
   credit?: string;
+  /** Where the credit links to (the source page). */
+  source?: string;
 }
 
 export interface Resource {

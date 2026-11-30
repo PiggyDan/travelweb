@@ -1,5 +1,5 @@
 import type { Lesson } from "../types";
-import { bi, lesson, note, q, quiz, text } from "./build";
+import { bi, commonsAudio, lesson, note, q, quiz, text } from "./build";
 
 /*
  * Mongolian for Beginners — A1, modules 8–12. DRAFT CONTENT, same review status as the course.
@@ -32,6 +32,14 @@ export const howMuchIsIt: Lesson = lesson(
       { mn: "Энэ хэд вэ? — Арван таван мянган төгрөг.", latin: "Ene khed ve? — Arvan tavan myangan tögrög.", en: "How much is this? — 15,000 tögrög." },
       { mn: "Картаар төлж болох уу?", latin: "Kartaar tölj bolokh uu?", en: "Can I pay by card?" },
       { mn: "Арай үнэтэй байна.", latin: "Arai ünetei baina.", en: "It's a bit expensive." },
+    ],
+    media: [
+      commonsAudio(
+        "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/da/LL-Q9246_%28mon%29-Swoopless-%D0%B7%D0%B0%D1%85.wav/LL-Q9246_%28mon%29-Swoopless-%D0%B7%D0%B0%D1%85.wav.mp3",
+        bi("зах (market), said by a native speaker", "зах — уугуул хэлтний дуудлага"),
+        "Swoopless · CC0 · Lingua Libre / Wikimedia Commons",
+        "https://commons.wikimedia.org/wiki/File:LL-Q9246_(mon)-Swoopless-%D0%B7%D0%B0%D1%85.wav",
+      ),
     ],
     quiz: quiz([
       q("hm1", bi("How much is арван мянга?", "Арван мянга гэж хэд вэ?"), [bi("10,000", "10 000"), bi("1,000", "1 000"), bi("100", "100")], 0),

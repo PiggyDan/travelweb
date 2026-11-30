@@ -206,8 +206,33 @@ function MediaSection({ media }: { media: Media[] }) {
           {media.map((m) => (
             <li key={m.url} className="rounded-2xl border border-line bg-card p-4">
               <p className="mb-3 text-sm font-semibold text-ink">{t(m.title, locale)}</p>
-              {m.kind === "audio" ? <audio controls preload="none" src={m.url} className="w-full" /> : <video controls preload="metadata" src={m.url} className="w-full rounded-xl" />}
-              {m.credit && <p className="mt-2 text-xs text-ink-3">{m.credit}</p>}
+              {m.kind === "youtube" ? (
+                <div className="relative aspect-video overflow-hidden rounded-xl bg-paper-2">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(m.url)}?rel=0`}
+                    title={t(m.title, locale)}
+                    loading="lazy"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    className="absolute inset-0 size-full"
+                  />
+                </div>
+              ) : m.kind === "audio" ? (
+                <audio controls preload="none" src={m.url} className="w-full" />
+              ) : (
+                <video controls preload="metadata" src={m.url} className="w-full rounded-xl" />
+              )}
+              {m.credit && (
+                <p className="mt-2 text-xs text-ink-3">
+                  {m.source ? (
+                    <a href={m.source} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
+                      {m.credit}
+                    </a>
+                  ) : (
+                    m.credit
+                  )}
+                </p>
+              )}
             </li>
           ))}
         </ul>

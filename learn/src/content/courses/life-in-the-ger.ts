@@ -1,5 +1,5 @@
 import type { Course, Module } from "../types";
-import { bi, image, lesson, note, q, quiz, text } from "./build";
+import { bi, image, lesson, note, q, quiz, text, youtube } from "./build";
 
 /*
  * Life in the Ger: Customs and Etiquette.
@@ -36,6 +36,9 @@ const theGer = lesson(
       { mn: "тооно", latin: "toono", en: "crown ring at the top" },
       { mn: "багана", latin: "bagana", en: "the two central pillars" },
       { mn: "хоймор", latin: "khoimor", en: "the back of the ger, place of honour" },
+    ],
+    media: [
+      youtube("WJa3ebrzfdE", bi("Traditional craftsmanship of the Mongol Ger and its customs (UNESCO)", "Монгол гэрийн уламжлалт урлал, ёс заншил (ЮНЕСКО)"), "UNESCO"),
     ],
     quiz: quiz([
       q("g1", bi("Which way does a ger door usually face?", "Гэрийн хаалга ихэвчлэн аль зүг рүү хардаг вэ?"), [bi("North", "Хойд"), bi("South", "Өмнөд"), bi("West", "Баруун")], 1),

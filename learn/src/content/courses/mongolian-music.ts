@@ -1,10 +1,10 @@
 import type { Course, Module } from "../types";
-import { bi, image, lesson, note, q, quiz, text } from "./build";
+import { bi, commonsAudio, image, lesson, note, q, quiz, text, youtube } from "./build";
 
 /*
  * Mongolian Music: Traditional Instruments.
- * DRAFT CONTENT for review by a musician. Text only: no recordings exist yet, so `media` stays
- * empty (recordings are added only from real, permitted files). The playing exercises are first
+ * DRAFT CONTENT for review by a musician. Media are embedded YouTube videos (verified via oEmbed;
+ * mostly UNESCO's official channel) and freely licensed Wikimedia Commons recordings, each credited. The playing exercises are first
  * steps that need an instrument; the course says a teacher is the way to go further.
  */
 
@@ -26,10 +26,14 @@ const soundOfSteppe = lesson(
       ),
       note(
         bi(
-          "This course is text-based for now: recordings will be added when they are ready. While you read, look up performances by Mongolian ensembles and listen for the sounds described in each lesson.",
-          "Энэ сургалт одоогоор текст хэлбэртэй: бичлэгийг бэлэн болмогц нэмнэ. Уншихдаа монгол чуулгын тоглолтыг хайж олоод хичээл бүрт дурдсан эгшгийг сонсоорой.",
+          "Each lesson ends with videos and recordings — mostly UNESCO's own films of these traditions. Watch them after reading, and listen for the sounds the lesson describes.",
+          "Хичээл бүрийн төгсгөлд видео, бичлэг бий — ихэнх нь ЮНЕСКО-гийн эдгээр уламжлалын тухай кино. Уншсаныхаа дараа үзэж, хичээлд дурдсан эгшгийг сонсоорой.",
         ),
       ),
+    ],
+    media: [
+      youtube("yAfUZ81E42I", bi("Mongol Biyelgee: Mongolian traditional folk dance (UNESCO)", "Монгол бие биелгээ: ардын уламжлалт бүжиг (ЮНЕСКО)"), "UNESCO"),
+      youtube("ZPVyKJinpf4", bi("Mongol Tuuli: Mongolian epic (UNESCO)", "Монгол тууль (ЮНЕСКО)"), "UNESCO"),
     ],
     quiz: quiz([
       q("s1", bi("Which scale does much Mongolian music use?", "Монгол хөгжмийн ихэнх нь ямар хөг ашигладаг вэ?"), [bi("The five-note pentatonic scale", "Таван авиат пентатоник хөг"), bi("The twelve-tone scale", "Арван хоёр авиат хөг"), bi("No scale", "Хөггүй")], 0),
@@ -73,6 +77,9 @@ const morinKhuur = lesson(
       { mn: "утас", latin: "utas", en: "string" },
       { mn: "хуурч", latin: "khuurch", en: "morin khuur player" },
     ],
+    media: [
+      youtube("GoZEOF9kGHY", bi("The Traditional Music of the Morin Khuur (UNESCO)", "Морин хуурын уламжлалт хөгжим (ЮНЕСКО)"), "UNESCO"),
+    ],
     quiz: quiz([
       q("m1", bi("How many strings does a morin khuur have?", "Морин хуур хэдэн утастай вэ?"), [bi("Two", "Хоёр"), bi("Four", "Дөрөв"), bi("Twenty-one", "Хорин нэг")], 0),
       q("m2", bi("How does the left hand stop the strings?", "Зүүн гар утсыг хэрхэн хаадаг вэ?"), [bi("By touching them from the side", "Хажуугаас нь хүрч"), bi("By pressing them onto the neck", "Ишин дээр дарж"), bi("It doesn't touch them", "Огт хүрдэггүй")], 0),
@@ -107,6 +114,10 @@ const yatga = lesson(
       { mn: "ятга", latin: "yatga", en: "Mongolian zither" },
       { mn: "тулгуур", latin: "tulguur", en: "bridge" },
     ],
+    media: [
+      youtube("46KJFd6eBAo", bi("The yatga played by the Erdene Zuu ensemble", "Эрдэнэ зуу хамтлагийн ятгын тоглолт"), "Ludo Kuipers"),
+      youtube("zOyTzjP9hF8", bi("Yatga oblong table zither — a Smithsonian Folkways recording", "Ятга — Smithsonian Folkways-ийн бичлэг"), "Smithsonian Folkways (Release – Topic)"),
+    ],
     quiz: quiz([
       q("y1", bi("How many strings does a modern concert yatga usually have?", "Өнөөгийн тайзны ятга ихэвчлэн хэдэн утастай вэ?"), [bi("Two", "Хоёр"), bi("Twenty-one", "Хорин нэг"), bi("Six", "Зургаа")], 1),
       q("y2", bi("What does the left hand do on the yatga?", "Ятганд зүүн гар юу хийдэг вэ?"), [bi("Bends the pitch and adds ornaments", "Авиаг өндөрсгөж, чимэглэл нэмнэ"), bi("Holds the bow", "Нум барина"), bi("Nothing", "Юу ч хийхгүй")], 0),
@@ -128,6 +139,11 @@ const otherInstruments = lesson(
           "Товшуур: баруун Монголын хоёр утастай, чимхэж тоглодог хөгжим, уламжлал ёсоор тууль, бие биелгээг дагалддаг.\n\nЦуур: Алтайн үзүүрээрээ үлээдэг модон бишгүүр. Хөгжимчин үлээх зуураа хоолойгоороо бүдүүн суурь авиа гаргадаг тул хоёр авиа зэрэг гарна.\n\nЛимбэ: хажуугаас үлээдэг бишгүүр. Хөгжимчид уртын дууны төгсгөлгүй мэт хэллэгийг сунгахын тулд битүү амьсгаа — үлээх зуураа хамраараа амьсгал авах аргыг хэрэглэдэг.\n\nШудрага: урт иштэй гурван утастай хөгжим. Ёочин: хоёр хөнгөн саваагаар цохиж тоглодог хөвч хөгжим. Хуучир: нумаар хөгжимддөг жижиг хуур.",
         ),
       ),
+    ],
+    media: [
+      youtube("LHAe9LOY_Fs", bi("Traditional music of the Tsuur (UNESCO)", "Цуурын уламжлалт хөгжим (ЮНЕСКО)"), "UNESCO"),
+      youtube("Sh73S0piXyA", bi("Limbe performances: circular breathing (UNESCO)", "Лимбэний битүү амьсгаа (ЮНЕСКО)"), "UNESCO"),
+      youtube("WGl1DcC_kWQ", bi("Tovshuur demonstration by Nasaa", "Насаагийн товшуурын үзүүлэх тоглолт"), "Morin Huur"),
     ],
     quiz: quiz([
       q("o1", bi("Which flute is played while humming a drone in the throat?", "Аль бишгүүрийг хоолойгоор суурь авиа гаргангаа үлээдэг вэ?"), [bi("Tsuur", "Цуур"), bi("Limbe", "Лимбэ"), bi("Yoochin", "Ёочин")], 0),
@@ -164,6 +180,23 @@ const voice = lesson(
           "The long song (уртын дуу) is called “long” not because it has many verses but because each syllable is stretched out over long, richly ornamented phrases. Its songs are about horses, homeland, parents and love, and they are sung at weddings, festivals and Naadam. The limbe or morin khuur often accompanies the singer.",
           "Уртын дууг олон бадагтайдаа бус, үе бүрийг урт, баялаг чимэглэлтэй хэллэгээр сунгадагаараа «урт» гэдэг. Морь, нутаг ус, эцэг эх, хайр сэтгэлийн тухай эдгээр дууг хурим найр, баяр, наадамд дуулдаг. Дуучныг ихэвчлэн лимбэ эсвэл морин хуур дагалддаг.",
         ),
+      ),
+    ],
+    media: [
+      youtube("hV8EJOvvPvY", bi("The Mongolian traditional art of Khöömei (UNESCO)", "Монгол хөөмийн уламжлалт урлаг (ЮНЕСКО)"), "UNESCO"),
+      youtube("5QLfj4Ydaj4", bi("N. Sengedorj demonstrates khöömei (Smithsonian Folklife Festival, 2002)", "Н. Сэнгэдорж хөөмий үзүүлж байна (Смитсоны ардын наадам, 2002)"), "Smithsonian Folkways"),
+      youtube("CtVgE_iP694", bi("Urtiin Duu – traditional folk long song (UNESCO)", "Уртын дуу (ЮНЕСКО)"), "UNESCO"),
+      commonsAudio(
+        "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/df/Canto_arm%C3%B3nico.ogg/Canto_arm%C3%B3nico.ogg.mp3",
+        bi("A short example of Mongolian chest-voice khöömei (tseejiin khöömii)", "Монгол цээжний хөөмийн богино жишээ"),
+        "Lufke · CC BY-SA 4.0 · Wikimedia Commons",
+        "https://commons.wikimedia.org/wiki/File:Canto_arm%C3%B3nico.ogg",
+      ),
+      commonsAudio(
+        "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/38/Overtones.ogg/Overtones.ogg.mp3",
+        bi("Hearing overtones: a simple demonstration (for the exercise above)", "Дээд авиаг сонсох: энгийн үзүүлэн (дээрх дасгалд)"),
+        "Samuell · CC BY-SA 3.0 · Wikimedia Commons",
+        "https://commons.wikimedia.org/wiki/File:Overtones.ogg",
       ),
     ],
     quiz: quiz([
@@ -227,8 +260,8 @@ export const mongolianMusic: Course = {
   title: bi("Mongolian Music: Traditional Instruments", "Монгол хөгжим: Уламжлалт зэмсэг"),
   subtitle: bi("The morin khuur, yatga, flutes and khöömei: how they work and your first steps.", "Морин хуур, ятга, лимбэ, хөөмий: хэрхэн эгшиглэдэг, анхны алхам."),
   description: bi(
-    "Meet the instruments and voices of Mongolian music: the morin khuur and its legend, the yatga, the tovshuur, tsuur and limbe, and the arts of khöömei and the long song. Each lesson explains how the instrument works and gives a simple first exercise to try. Text-based for now; recordings will be added.",
-    "Монгол хөгжмийн зэмсэг, хоолойтой танилц: морин хуур ба түүний домог, ятга, товшуур, цуур, лимбэ, хөөмий ба уртын дууны урлаг. Хичээл бүр зэмсэг хэрхэн эгшиглэдгийг тайлбарлаж, туршиж үзэх энгийн анхны дасгал өгнө. Одоогоор текст хэлбэртэй; бичлэг нэмэгдэнэ.",
+    "Meet the instruments and voices of Mongolian music: the morin khuur and its legend, the yatga, the tovshuur, tsuur and limbe, and the arts of khöömei and the long song. Each lesson explains how the instrument works, gives a simple first exercise to try, and includes videos — many of them UNESCO's own films.",
+    "Монгол хөгжмийн зэмсэг, хоолойтой танилц: морин хуур ба түүний домог, ятга, товшуур, цуур, лимбэ, хөөмий ба уртын дууны урлаг. Хичээл бүр зэмсэг хэрхэн эгшиглэдгийг тайлбарлаж, туршиж үзэх энгийн анхны дасгал өгөх бөгөөд видео — ихэнх нь ЮНЕСКО-гийн кино — агуулна.",
   ),
   image: "/images/naadam-musicians.jpg",
   imageAlt: bi("Musicians at Naadam", "Наадмын хөгжимчид"),

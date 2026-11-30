@@ -20,6 +20,7 @@ import {
   visitingAGer,
   wordOrder,
 } from "./mongolian-a1-part3";
+import { commonsAudio } from "./build";
 
 /*
  * Mongolian for Beginners — A1.
@@ -83,7 +84,20 @@ const welcome: Lesson = {
     { mn: "Монголд тавтай морил!", latin: "Mongold tavtai moril!", en: "Welcome to Mongolia!" },
     { mn: "Би монгол хэл сурч байна.", latin: "Bi mongol khel surch baina.", en: "I am learning Mongolian." },
   ],
-  media: [],
+  media: [
+    commonsAudio(
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/94/LL-Q9246_%28mon%29-Swoopless-%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB.wav/LL-Q9246_%28mon%29-Swoopless-%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB.wav.mp3",
+      bi("Монгол (Mongol), said by a native speaker", "Монгол — уугуул хэлтний дуудлага"),
+      "Swoopless · CC0 · Lingua Libre / Wikimedia Commons",
+      "https://commons.wikimedia.org/wiki/File:LL-Q9246_%28mon%29-Swoopless-%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB.wav",
+    ),
+    commonsAudio(
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/45/LL-Q9246_%28mon%29-Swoopless-%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB_%D0%A3%D0%BB%D1%81.wav/LL-Q9246_%28mon%29-Swoopless-%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB_%D0%A3%D0%BB%D1%81.wav.mp3",
+      bi("Монгол Улс (Mongolia, the country)", "Монгол Улс — уугуул хэлтний дуудлага"),
+      "Swoopless · CC0 · Lingua Libre / Wikimedia Commons",
+      "https://commons.wikimedia.org/wiki/File:LL-Q9246_%28mon%29-Swoopless-%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB_%D0%A3%D0%BB%D1%81.wav",
+    ),
+  ],
   resources: [],
   quiz: {
     title: bi("Check your understanding", "Ойлголтоо шалгаарай"),
@@ -519,7 +533,14 @@ const thanks: Lesson = {
     { mn: "Баярлалаа! — Зүгээр, зүгээр.", latin: "Bayarlalaa! — Zügeer, zügeer.", en: "Thank you! — No problem." },
     { mn: "Баяртай, дараа уулзъя!", latin: "Bayartai, daraa uulzya!", en: "Goodbye, see you later!" },
   ],
-  media: [],
+  media: [
+    commonsAudio(
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/44/LL-Q9246_%28mon%29-Swoopless-%D0%B1%D0%B0%D1%8F%D1%80%D0%BB%D0%B0%D0%BB%D0%B0%D0%B0.wav/LL-Q9246_%28mon%29-Swoopless-%D0%B1%D0%B0%D1%8F%D1%80%D0%BB%D0%B0%D0%BB%D0%B0%D0%B0.wav.mp3",
+      bi("баярлалаа (thank you), said by a native speaker", "баярлалаа — уугуул хэлтний дуудлага"),
+      "Swoopless · CC0 · Lingua Libre / Wikimedia Commons",
+      "https://commons.wikimedia.org/wiki/File:LL-Q9246_%28mon%29-Swoopless-%D0%B1%D0%B0%D1%8F%D1%80%D0%BB%D0%B0%D0%BB%D0%B0%D0%B0.wav",
+    ),
+  ],
   resources: [],
 };
 
