@@ -41,6 +41,7 @@ from app.learn_common import (
     reference_key,
     set_student_cookie,
 )
+from app.learn_catalog import granted_courses
 from app.learn_models import (
     OPEN_STATUSES,
     Enrollment,
@@ -389,7 +390,8 @@ def create_order(payload: OrderIn, student: Student = Depends(current_student), 
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "This currency isn't offered for this course.")
     if bank_account(payload.currency) is None:
         raise HTTPException(status.HTTP_409_CONFLICT, f"Payment in {payload.currency} isn't available yet.")
-    if db.scalar(select(Enrollment.id).where(Enrollment.student_id == student.id, Enrollment.course_slug == course.slug)):
+    owned = set(db.scalars(select(Enrollment.course_slug).where(Enrollment.student_id == student.id)))
+    if set(granted_courses(course.slug)) <= owned:
         raise HTTPException(status.HTTP_409_CONFLICT, "You're already enrolled in this course.")
 
     # One open order per course: placing it again returns the same order instead of a duplicate.

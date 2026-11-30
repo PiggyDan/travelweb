@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckoutForm } from "@/components/order-ui";
-import { getCourse } from "@/content/catalog";
+import { BUNDLE, bundleCourses, getCourse } from "@/content/catalog";
 import { backendGet, getMe } from "@/lib/backend";
 import { getDictionary } from "@/lib/dictionary";
 import { formatPrice, href, t } from "@/lib/i18n";
@@ -24,12 +24,19 @@ interface PaymentOptions {
  */
 export default async function CheckoutPage({ params }: PageProps<"/[locale]/checkout/[courseSlug]">) {
   const locale = await resolveLocale(params);
-  const course = getCourse((await params).courseSlug);
-  if (!course || course.status !== "published" || !course.price) notFound();
+  const slug = (await params).courseSlug;
+  const single = getCourse(slug);
+  // What is being bought: one course, or the all-courses bundle (which unlocks each of its courses).
+  const course =
+    slug === BUNDLE.slug
+      ? { slug: BUNDLE.slug, title: BUNDLE.title, image: BUNDLE.image, price: BUNDLE.price, includes: BUNDLE.includes, page: "/my-learning" }
+      : single && single.status === "published" && single.price
+        ? { slug: single.slug, title: single.title, image: single.image, price: single.price, includes: [single.slug], page: `/courses/${single.slug}` }
+        : notFound();
   const d = getDictionary(locale);
   const price = formatPrice(course.price);
   const [me, options] = await Promise.all([getMe(), backendGet<PaymentOptions>(`/api/learn/courses/${course.slug}/payment-options`)]);
-  const enrolled = me?.enrollments.includes(course.slug) ?? false;
+  const enrolled = course.includes.every((s) => me?.enrollments.includes(s));
   const here = href(locale, `/checkout/${course.slug}`);
 
   // MNT first for Mongolian visitors, USD first otherwise.
@@ -63,7 +70,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
               <p className="flex items-center gap-2 font-semibold text-good">
                 <CheckCircle2 className="size-5" aria-hidden /> {d.checkout.alreadyEnrolled}
               </p>
-              <Link href={href(locale, `/courses/${course.slug}`)} className="btn btn-primary mt-5">
+              <Link href={href(locale, course.page)} className="btn btn-primary mt-5">
                 {d.checkout.goToCourse}
               </Link>
             </div>
@@ -102,6 +109,15 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
           <Image src={course.image} alt="" fill sizes="20rem" className="object-cover" />
         </div>
         <p className="mt-4 text-sm text-ink">{t(course.title, locale)}</p>
+        {course.slug === BUNDLE.slug && (
+          <ul className="mt-3 space-y-1.5 text-xs text-ink-2">
+            {bundleCourses().map((c) => (
+              <li key={c.slug} className="flex gap-1.5">
+                <CheckCircle2 className="mt-px size-3.5 shrink-0 text-good" aria-hidden /> {t(c.title, locale)}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
           <span className="text-sm text-ink-3">{d.course.price}</span>
           <span className="text-right">

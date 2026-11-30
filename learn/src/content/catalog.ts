@@ -6,11 +6,24 @@ import { mongolianMusic } from "./courses/mongolian-music";
 import { traditionalScript } from "./courses/traditional-script";
 import { CATEGORIES } from "./categories";
 import type { CourseOutline } from "./outline";
-import type { Category, CategorySlug, Course, Lesson, Module } from "./types";
+import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types";
 
 export { CATEGORIES };
 
 export const COURSES: Course[] = [mongolianA1, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic];
+
+/** Every paid course in one order. The backend (app/learn_catalog.py) holds the real price and unlocks each course. */
+export const BUNDLE = {
+  slug: "all-courses",
+  title: { en: "All courses", mn: "Бүх сургалт" } satisfies Bi,
+  price: { usd: 100 },
+  includes: ["mongolian-for-beginners-a1", "traditional-script-first-steps", "life-in-the-ger", "mongolian-music-and-arts"],
+  image: "/images/riders-steppe.jpg",
+};
+
+export function bundleCourses(): Course[] {
+  return BUNDLE.includes.map((slug) => COURSES.find((c) => c.slug === slug)!).filter(Boolean);
+}
 
 export function getCategory(slug: string): Category | undefined {
   return CATEGORIES.find((c) => c.slug === slug);

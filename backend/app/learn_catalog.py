@@ -14,6 +14,8 @@ class CoursePrice:
     slug: str
     title: str
     prices: dict[str, Decimal]
+    # A bundle: approving its order unlocks every course listed here (and not the bundle slug itself).
+    includes: tuple[str, ...] = ()
 
 
 # Launch prices confirmed by the owner (2026-11-30). The history course is free, so it isn't listed:
@@ -29,5 +31,16 @@ COURSES: dict[str, CoursePrice] = {
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
         CoursePrice("mongolian-music-and-arts", "Mongolian Music: Traditional Instruments",
                     {"USD": Decimal("30.00"), "MNT": Decimal("104000.00")}),
+        # Every paid course at once (owner's price, 2026-11-30): $100 instead of $104.
+        CoursePrice("all-courses", "All courses bundle",
+                    {"USD": Decimal("100.00")},
+                    includes=("mongolian-for-beginners-a1", "traditional-script-first-steps", "life-in-the-ger",
+                              "mongolian-music-and-arts")),
     ]
 }
+
+
+def granted_courses(slug: str) -> tuple[str, ...]:
+    """The courses an order for `slug` unlocks: the bundle's courses, or the course itself."""
+    course = COURSES.get(slug)
+    return course.includes if course and course.includes else (slug,)

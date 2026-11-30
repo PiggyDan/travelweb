@@ -186,3 +186,32 @@ def test_new_course_prices_come_from_the_server(slug, usd):
 def test_free_history_course_cannot_be_ordered():
     c = student()
     assert c.post("/api/learn/orders", json={"courseSlug": "mongolian-history-introduction", "currency": "USD"}).status_code in (404, 422)
+
+
+def test_bundle_unlocks_every_paid_course(admin):
+    c = student("bundle@example.com")
+    order = c.post("/api/learn/orders", json={"courseSlug": "all-courses", "currency": "USD"})
+    assert order.status_code == 201 and order.json()["amount"] in ("100.00", 100.0)
+    ref = order.json()["reference"]
+    assert submit(c, ref).status_code == 200
+    oid = staff_id(admin, ref)
+    assert admin.post(f"/api/hub/learn/orders/{oid}/approve").json()["enrolled"] is True
+    me = c.get("/api/learn/me").json()
+    assert sorted(me["enrollments"]) == sorted(["mongolian-for-beginners-a1", "traditional-script-first-steps",
+                                                "life-in-the-ger", "mongolian-music-and-arts"])
+    # Owning everything: neither the bundle nor a single course can be bought again.
+    assert c.post("/api/learn/orders", json={"courseSlug": "all-courses", "currency": "USD"}).status_code == 409
+    assert c.post("/api/learn/orders", json={"courseSlug": "life-in-the-ger", "currency": "USD"}).status_code == 409
+
+
+def test_bundle_keeps_existing_enrollments(admin):
+    c = student("partial@example.com")
+    ref = place(c)["reference"]  # the A1 course
+    submit(c, ref)
+    admin.post(f"/api/hub/learn/orders/{staff_id(admin, ref)}/approve")
+    bundle = c.post("/api/learn/orders", json={"courseSlug": "all-courses", "currency": "USD"})
+    assert bundle.status_code == 201
+    bref = bundle.json()["reference"]
+    submit(c, bref, "TX-BUNDLE", receipt=None)
+    admin.post(f"/api/hub/learn/orders/{staff_id(admin, bref)}/approve")
+    assert len(c.get("/api/learn/me").json()["enrollments"]) == 4

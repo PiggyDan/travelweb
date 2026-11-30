@@ -2,7 +2,7 @@ import { Check, Landmark } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
-import { COURSES } from "@/content/catalog";
+import { BUNDLE, COURSES, bundleCourses } from "@/content/catalog";
 import { getDictionary } from "@/lib/dictionary";
 import { formatPrice, href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
@@ -16,6 +16,9 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
   const locale = await resolveLocale(params);
   const d = getDictionary(locale);
   const paid = COURSES.filter((c) => c.status === "published" && c.price);
+  const bundlePrice = formatPrice(BUNDLE.price).primary;
+  const separately = bundleCourses().reduce((sum, c) => sum + (c.price?.usd ?? 0), 0);
+  const saving = formatPrice({ usd: separately - BUNDLE.price.usd }).primary;
 
   return (
     <>
@@ -47,7 +50,24 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
               </li>
             </ul>
           </div>
-          <Plan title={d.pricing.memberTitle} price={d.pricing.soon} body={d.pricing.memberBody} muted />
+          <div className="flex flex-col rounded-2xl border border-line bg-ink p-7 text-paper">
+            <h2 className="text-lg font-semibold">{d.pricing.bundleTitle}</h2>
+            <p className="mt-4 font-display text-5xl">{bundlePrice}</p>
+            <p className="mt-2 text-sm text-paper/75">{d.pricing.bundleSave.replace("{amount}", saving)}</p>
+            <p className="mt-4 text-sm leading-relaxed text-paper/85">{d.pricing.bundleBody}</p>
+            <ul className="mt-5 space-y-2 border-t border-paper/15 pt-5 text-sm">
+              {bundleCourses().map((course) => (
+                <li key={course.slug} className="flex gap-2">
+                  <Check className="mt-0.5 size-4 shrink-0" aria-hidden /> {t(course.title, locale)}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-auto pt-6">
+              <Link href={href(locale, `/checkout/${BUNDLE.slug}`)} className="btn w-full bg-paper text-ink hover:bg-paper-2">
+                {d.pricing.bundleCta}
+              </Link>
+            </div>
+          </div>
         </div>
 
         <section className="mt-12 flex gap-5 rounded-2xl border border-line bg-paper-2/60 p-6 md:p-8">

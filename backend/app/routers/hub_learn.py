@@ -24,6 +24,7 @@ from app.learn_common import (
     now,
     receipt_response,
 )
+from app.learn_catalog import granted_courses
 from app.learn_models import (
     OPEN_STATUSES,
     Enrollment,
@@ -130,9 +131,8 @@ def _detail(db: Session, order: Order) -> OrderDetailOut:
             Order.student_id == order.student_id, Order.course_slug == order.course_slug, Order.id != order.id
         )
     )
-    enrolled = db.scalar(
-        select(Enrollment.id).where(Enrollment.student_id == order.student_id, Enrollment.course_slug == order.course_slug)
-    )
+    owned = set(db.scalars(select(Enrollment.course_slug).where(Enrollment.student_id == order.student_id)))
+    enrolled = True if set(granted_courses(order.course_slug)) <= owned else None
     events = db.scalars(select(OrderEvent).where(OrderEvent.order_id == order.id).order_by(OrderEvent.created_at))
     return OrderDetailOut(
         **_row(db, order).model_dump(),
@@ -251,13 +251,14 @@ def approve(order_id: int, request: Request, payload: NoteIn | None = None,
     previous = _transition(db, order, APPROVABLE, OrderStatus.paid, staff,
                            decided_by_id=staff.id, decided_by_name=staff.user.name, decided_at=decided_at,
                            rejection_reason=None)
-    exists = db.scalar(
-        select(Enrollment.id).where(Enrollment.student_id == order.student_id, Enrollment.course_slug == order.course_slug)
-    )
-    if exists is None:
+    # A bundle unlocks each of its courses; a single course unlocks itself. Existing enrollments are kept.
+    owned = set(db.scalars(select(Enrollment.course_slug).where(Enrollment.student_id == order.student_id)))
+    for slug in granted_courses(order.course_slug):
+        if slug in owned:
+            continue
         try:
             with db.begin_nested():
-                db.add(Enrollment(student_id=order.student_id, course_slug=order.course_slug, order_id=order.id,
+                db.add(Enrollment(student_id=order.student_id, course_slug=slug, order_id=order.id,
                                   granted_by_id=staff.id))
         except IntegrityError:
             pass  # enrolled concurrently by another approval: keep the one enrollment
