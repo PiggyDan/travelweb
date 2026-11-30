@@ -84,7 +84,7 @@ export function ExploreBrowser({ courses, initialCategory = "all" }: { courses: 
         ) : (
           <ul className="mt-5 space-y-4">
             {results.map((course) => {
-              const price = course.price ? formatPrice(course.price, locale) : null;
+              const price = course.price ? formatPrice(course.price) : null;
               const soon = course.status === "in-development";
               return (
                 <li key={course.slug}>

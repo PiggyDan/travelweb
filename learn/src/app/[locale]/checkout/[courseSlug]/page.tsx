@@ -27,7 +27,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
   const course = getCourse((await params).courseSlug);
   if (!course || course.status !== "published" || !course.price) notFound();
   const d = getDictionary(locale);
-  const price = formatPrice(course.price, locale);
+  const price = formatPrice(course.price);
   const [me, options] = await Promise.all([getMe(), backendGet<PaymentOptions>(`/api/learn/courses/${course.slug}/payment-options`)]);
   const enrolled = me?.enrollments.includes(course.slug) ?? false;
   const here = href(locale, `/checkout/${course.slug}`);
@@ -71,7 +71,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
             <CheckoutForm
               courseSlug={course.slug}
               orderPath={href(locale, "/orders")}
-              options={opts.map((o) => ({
+              options={opts.filter((o) => o.available).map((o) => ({
                 ...o,
                 label: o.currency === "USD" ? d.checkout.usdOption : d.checkout.mntOption,
                 display: formatAmount(o.amount, o.currency),
@@ -106,7 +106,6 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
           <span className="text-sm text-ink-3">{d.course.price}</span>
           <span className="text-right">
             <span className="block font-display text-2xl text-ink">{price.primary}</span>
-            <span className="block text-xs text-ink-3">{price.secondary}</span>
           </span>
         </div>
         <Link href={href(locale, "/free-lessons")} className="mt-5 block text-sm font-semibold text-accent hover:underline">

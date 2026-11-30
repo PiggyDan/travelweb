@@ -8,7 +8,7 @@ import { formatPrice, href, t } from "@/lib/i18n";
 export function CourseCard({ course, locale, priority = false }: { course: Course; locale: Locale; priority?: boolean }) {
   const d = getDictionary(locale);
   const soon = course.status === "in-development";
-  const price = course.price ? formatPrice(course.price, locale) : null;
+  const price = course.price ? formatPrice(course.price) : null;
   return (
     <Link href={href(locale, `/courses/${course.slug}`)} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition-colors hover:border-line-2">
       <div className="relative aspect-[4/3] overflow-hidden bg-paper-2">

@@ -43,7 +43,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/learn/
   const signedIn = Boolean(access.data?.signedIn);
   const locked = !lesson.free && !enrolled;
   const planned = lesson.status === "planned";
-  const price = course.price ? formatPrice(course.price, locale) : null;
+  const price = course.price ? formatPrice(course.price) : null;
 
   const navLink = (target: typeof previous, dir: "prev" | "next") =>
     target && target.lesson.status !== "planned" ? (

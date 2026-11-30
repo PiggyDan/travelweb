@@ -28,7 +28,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
             <p className="mt-2 text-sm leading-relaxed text-ink-2">{d.pricing.courseBody}</p>
             <ul className="mt-6 space-y-3 border-t border-line pt-5">
               {paid.map((course) => {
-                const price = formatPrice(course.price!, locale);
+                const price = formatPrice(course.price!);
                 return (
                   <li key={course.slug} className="flex items-baseline justify-between gap-4">
                     <Link href={href(locale, `/courses/${course.slug}`)} className="text-sm text-ink hover:underline">
@@ -36,7 +36,6 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
                     </Link>
                     <span className="text-right">
                       <span className="block font-display text-2xl text-ink">{price.primary}</span>
-                      <span className="block text-xs text-ink-3">{price.secondary}</span>
                     </span>
                   </li>
                 );

@@ -28,8 +28,7 @@ export function href(locale: Locale, path = "/"): string {
   return `/${locale}${path === "/" ? "" : path}`;
 }
 
-export function formatPrice(price: { usd: number; mnt: number }, locale: Locale) {
-  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(price.usd);
-  const mnt = `₮${new Intl.NumberFormat("en-US").format(price.mnt)}`;
-  return locale === "mn" ? { primary: mnt, secondary: usd } : { primary: usd, secondary: mnt };
+/** Courses are sold in US dollars only (bank transfer to the USD account), in every language. */
+export function formatPrice(price: { usd: number }) {
+  return { primary: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(price.usd) };
 }

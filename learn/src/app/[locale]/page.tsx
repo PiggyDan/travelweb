@@ -14,11 +14,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const d = getDictionary(locale);
   const featured = COURSES.find((c) => c.featured)!;
-  const price = featured.price ? formatPrice(featured.price, locale) : null;
+  const price = featured.price ? formatPrice(featured.price) : null;
   const free = freeLessons().slice(0, 4);
 
   return (
     <>
+      <GallopingRider />
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="container-page grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
@@ -47,7 +48,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </div>
           </div>
         </div>
-        <GallopingRider />
       </section>
 
       {/* Introduction */}
