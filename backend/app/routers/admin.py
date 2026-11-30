@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -10,7 +10,16 @@ from app.audit import audit, client_ip
 from app.chat import add_message, last_messages, latest_message_id, messages_after, unread_counts
 from app.config import get_settings
 from app.db import get_db
+from app.auth_models import STAFF
 from app.hub_models import AuditLog, StaffProfile, StaffStatus, SupportStatus, SupportTicket
+from app.login_security import (
+    check_challenge,
+    email_codes_active,
+    queue_new_device_alert,
+    recent_challenges,
+    register_device,
+    start_challenge,
+)
 from app.models import (
     AdminUser,
     BookingRequest,
@@ -29,7 +38,9 @@ from app.schemas import (
     AdminOut,
     AdminSummary,
     ConversationUpdate,
+    LoginCodeRequest,
     LoginRequest,
+    LoginResult,
     MessageCreate,
     MessageOut,
     Ok,
@@ -67,8 +78,9 @@ def _recent_failures(db: Session, identifier: str, ip: str | None) -> int:
     return max(by_account, by_ip // 3)
 
 
-@auth_router.post("/login", response_model=AdminOut)
-def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)) -> AdminUser:
+@auth_router.post("/login", response_model=LoginResult, response_model_exclude_none=True)
+def login(payload: LoginRequest, request: Request, response: Response, background: BackgroundTasks,
+          db: Session = Depends(get_db)) -> LoginResult:
     identifier = str(payload.email).strip().lower()
     ip = client_ip(request)
     if _recent_failures(db, identifier, ip) >= _LOGIN_MAX_FAILURES:
@@ -83,16 +95,65 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
     profile = db.get(StaffProfile, admin.id) if admin else None
     inactive = profile is not None and profile.status is not StaffStatus.active
     if not password_ok or admin is None or inactive:
-        audit(db, None, "auth.login_failed", f"Failed sign-in for {identifier[:80]}", entity_type="login",
-              entity_id=identifier[:40], request=request)
-        db.commit()
+        _fail(db, identifier, request)
         if password_ok and inactive:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "This account is suspended or deactivated.")
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
 
+    if email_codes_active():
+        # Step two: the password was right, but nothing is signed in until the emailed code is entered.
+        if recent_challenges(db, admin.id) >= 5:
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many sign-in codes requested. Please wait 15 minutes.")
+        token = start_challenge(db, admin_id=admin.id, email=admin.email, name=admin.name, request=request)
+        if token is None:
+            db.rollback()
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                                "We couldn't email your sign-in code. Please try again in a minute.")
+        audit(db, admin, "auth.code_sent", f"Sign-in code emailed to {admin.name}", entity_type="staff",
+              entity_id=admin.id, request=request)
+        db.commit()
+        return LoginResult(two_factor_required=True, challenge=token, email_hint=_mask(admin.email))
+
+    return _finish_login(db, admin, profile, request, response, background)
+
+
+@auth_router.post("/login/verify", response_model=LoginResult, response_model_exclude_none=True)
+def verify_login_code(payload: LoginCodeRequest, request: Request, response: Response, background: BackgroundTasks,
+                      db: Session = Depends(get_db)) -> LoginResult:
+    admin_id, outcome = check_challenge(db, payload.challenge, payload.code)
+    if admin_id is None:
+        _fail(db, f"code:{payload.challenge[:16]}", request)
+        if outcome == "expired":
+            raise HTTPException(status.HTTP_410_GONE, "This code has expired. Sign in again to get a new one.")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "That code isn't right. Check the email and try again.")
+    admin = db.get(AdminUser, admin_id)
+    profile = db.get(StaffProfile, admin_id)
+    if admin is None or (profile is not None and profile.status is not StaffStatus.active):
+        db.commit()
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This account is suspended or deactivated.")
+    return _finish_login(db, admin, profile, request, response, background)
+
+
+def _fail(db: Session, identifier: str, request: Request) -> None:
+    audit(db, None, "auth.login_failed", f"Failed sign-in for {identifier[:80]}", entity_type="login",
+          entity_id=identifier[:40], request=request)
+    db.commit()
+
+
+def _mask(email: str) -> str:
+    name, _, domain = email.partition("@")
+    return f"{name[:2]}{'•' * max(1, len(name) - 2)}@{domain}" if domain else "your email"
+
+
+def _finish_login(db: Session, admin: AdminUser, profile: StaffProfile | None, request: Request, response: Response,
+                  background: BackgroundTasks) -> LoginResult:
     if profile is not None:
         profile.last_login_at = datetime.now(UTC)
         profile.last_active_at = profile.last_login_at
+    if register_device(db, STAFF, admin.id, request, response):
+        queue_new_device_alert(background, email=admin.email, name=admin.name, request=request, audience="staff")
+        audit(db, admin, "auth.new_device", f"{admin.name} signed in from a new browser", entity_type="staff",
+              entity_id=admin.id, request=request)
     audit(db, admin, "auth.login", f"{admin.name} signed in", entity_type="staff", entity_id=admin.id, request=request)
     db.commit()
     response.set_cookie(
@@ -104,7 +165,7 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
         samesite="lax",
         path="/",
     )
-    return admin
+    return LoginResult(id=admin.id, email=admin.email, name=admin.name)
 
 
 @auth_router.post("/logout", response_model=Ok)

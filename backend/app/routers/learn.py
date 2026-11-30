@@ -4,16 +4,21 @@ Nothing in this router can grant course access. Access comes only from an Enroll
 the staff approval endpoint in app/routers/hub_learn.py creates.
 """
 
+import secrets
 from datetime import date, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
 from pydantic import EmailStr
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.audit import client_ip, notify
+from app.auth_models import STUDENT, StudentResetToken
+from app.config import get_settings
+from app.login_security import queue_new_device_alert, queue_password_changed, register_device, sha256
+from app.mailer import send_email
 from app.db import get_db
 from app.learn_common import (
     BankAccount,
@@ -145,12 +150,15 @@ def register(payload: RegisterIn, request: Request, response: Response, db: Sess
     except IntegrityError:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, "An account with this email already exists. Please sign in.") from None
+    register_device(db, STUDENT, student.id, request, response)  # the browser they signed up on is their baseline
+    db.commit()
     set_student_cookie(response, student)
     return _me(db, student)
 
 
 @router.post("/login", response_model=MeOut)
-def login(payload: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)) -> MeOut:
+def login(payload: LoginIn, request: Request, response: Response, background: BackgroundTasks,
+          db: Session = Depends(get_db)) -> MeOut:
     email = str(payload.email).strip().lower()
     ip = client_ip(request)
     since = now() - _LOGIN_WINDOW
@@ -166,6 +174,9 @@ def login(payload: LoginIn, request: Request, response: Response, db: Session = 
         db.commit()
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password.")
     student.last_login_at = now()
+    if register_device(db, STUDENT, student.id, request, response):
+        queue_new_device_alert(background, email=student.email, name=student.name, request=request, audience="student",
+                               locale=student.locale)
     db.commit()
     set_student_cookie(response, student)
     return _me(db, student)
@@ -194,7 +205,8 @@ def update_me(payload: ProfileIn, student: Student = Depends(current_student), d
 
 @router.post("/me/password", response_model=Ok)
 def change_password(
-    payload: PasswordIn, response: Response, student: Student = Depends(current_student), db: Session = Depends(get_db)
+    payload: PasswordIn, response: Response, background: BackgroundTasks, student: Student = Depends(current_student),
+    db: Session = Depends(get_db),
 ) -> Ok:
     if not verify_password(student.password_hash, payload.current_password):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Your current password is wrong.")
@@ -202,6 +214,77 @@ def change_password(
     student.session_version += 1  # signs out every other device
     db.commit()
     set_student_cookie(response, student)
+    queue_password_changed(background, email=student.email, name=student.name, locale=student.locale)
+    return Ok()
+
+
+# --- Forgot password ------------------------------------------------------------------------------
+
+_RESET_MINUTES = 30
+
+
+class ForgotIn(ApiModel):
+    email: EmailStr
+    locale: Literal["en", "mn"] = "en"
+
+
+class ResetIn(ApiModel):
+    token: str
+    new_password: Password
+
+
+@router.post("/password/forgot", response_model=Ok)
+def forgot_password(payload: ForgotIn, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)) -> Ok:
+    """Always answers the same way, so it never reveals whether an address has an account."""
+    email = str(payload.email).strip().lower()
+    ip = client_ip(request)
+    hour_ago = now() - timedelta(hours=1)
+    student = db.scalar(select(Student).where(func.lower(Student.email) == email))
+    by_ip = (db.scalar(select(func.count()).select_from(StudentResetToken).where(
+        StudentResetToken.ip == ip, StudentResetToken.created_at >= hour_ago)) or 0) if ip else 0
+    if student is None or by_ip >= 10:
+        return Ok()
+    by_account = db.scalar(select(func.count()).select_from(StudentResetToken).where(
+        StudentResetToken.student_id == student.id, StudentResetToken.created_at >= hour_ago)) or 0
+    if by_account >= 3:
+        return Ok()
+    token = secrets.token_urlsafe(32)
+    db.add(StudentResetToken(token_hash=sha256(token), student_id=student.id, ip=ip,
+                             expires_at=now() + timedelta(minutes=_RESET_MINUTES)))
+    db.commit()
+    locale = student.locale if student.locale in ("en", "mn") else payload.locale
+    link = f"{get_settings().learn_site_url.rstrip('/')}/{locale}/reset-password?token={token}"
+    if locale == "mn":
+        background.add_task(send_email, student.email, student.name, "STEPPEUM Learn нууц үгээ шинэчлэх", [
+            f"Сайн байна уу, {student.name},",
+            f"Нууц үгээ шинэчлэх хүсэлт ирлээ. Доорх холбоос {_RESET_MINUTES} минутын турш нэг удаа ажиллана.",
+            "Хэрэв та хүсэлт гаргаагүй бол энэ имэйлийг үл тоомсорлож болно — таны нууц үг өөрчлөгдөхгүй.",
+        ], button=("Шинэ нууц үг тохируулах", link))
+    else:
+        background.add_task(send_email, student.email, student.name, "Reset your STEPPEUM Learn password", [
+            f"Hi {student.name},",
+            f"Someone asked to reset your password. The link below works once, for {_RESET_MINUTES} minutes.",
+            "If you didn't ask, you can ignore this email — your password won't change.",
+        ], button=("Set a new password", link))
+    return Ok()
+
+
+@router.post("/password/reset", response_model=Ok)
+def reset_password(payload: ResetIn, background: BackgroundTasks, db: Session = Depends(get_db)) -> Ok:
+    row = db.scalar(select(StudentResetToken).where(StudentResetToken.token_hash == sha256(payload.token)))
+    expires = row.expires_at if row is None or row.expires_at.tzinfo else row.expires_at.replace(tzinfo=now().tzinfo)
+    if row is None or row.used_at is not None or expires < now():
+        raise HTTPException(status.HTTP_410_GONE, "This reset link has expired or was already used. Ask for a new one.")
+    student = db.get(Student, row.student_id)
+    if student is None:
+        raise HTTPException(status.HTTP_410_GONE, "This reset link has expired or was already used. Ask for a new one.")
+    student.password_hash = hash_password(payload.new_password)
+    student.session_version += 1  # signs out every device
+    for other in db.scalars(select(StudentResetToken).where(StudentResetToken.student_id == student.id,
+                                                             StudentResetToken.used_at.is_(None))):
+        other.used_at = now()
+    db.commit()
+    queue_password_changed(background, email=student.email, name=student.name, locale=student.locale)
     return Ok()
 
 

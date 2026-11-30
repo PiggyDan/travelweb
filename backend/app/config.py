@@ -40,6 +40,16 @@ class Settings(BaseSettings):
     hub_ai_provider: str = "anthropic"
     hub_ai_model: str = "claude-opus-5-5"
 
+    # --- Email (app/mailer.py, Brevo transactional API) ---
+    # Without a key nothing is sent: login alerts and reset emails are skipped (and logged), and
+    # emailed sign-in codes stay off however `admin_email_2fa` is set, so nobody is locked out.
+    brevo_api_key: str | None = None
+    mail_from_email: str = "no-reply@steppeum.com"
+    mail_from_name: str = "STEPPEUM"
+    # Staff sign-in needs a 6-digit code emailed to the account's address. Switch on only once
+    # email delivery is confirmed working (every staff account needs a real, reachable address).
+    admin_email_2fa: bool = False
+
     # --- STEPPEUM Learn (app/routers/learn.py) ---
     learn_site_url: str = "http://127.0.0.1:3001"
     student_session_days: int = 30
@@ -53,6 +63,11 @@ class Settings(BaseSettings):
     learn_bank_mnt_account: str | None = None
     learn_bank_mnt_iban: str | None = None
     learn_bank_mnt_holder: str | None = None
+
+
+    @property
+    def mail_enabled(self) -> bool:
+        return bool(self.brevo_api_key)
 
 
 @lru_cache

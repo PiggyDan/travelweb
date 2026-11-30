@@ -178,6 +178,22 @@ class LoginRequest(ApiModel):
     password: Annotated[str, StringConstraints(min_length=1, max_length=200)]
 
 
+class LoginCodeRequest(ApiModel):
+    challenge: Annotated[str, StringConstraints(min_length=20, max_length=100)]
+    code: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\d{6}$")]
+
+
+class LoginResult(ApiModel):
+    """Either the signed-in account, or `two_factor_required` with a challenge to send back with the emailed code."""
+
+    id: int | None = None
+    email: str | None = None
+    name: str | None = None
+    two_factor_required: bool | None = None
+    challenge: str | None = None
+    email_hint: str | None = None
+
+
 class AdminOut(ApiModel):
     id: int
     email: str

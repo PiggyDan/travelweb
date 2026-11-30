@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApiError, api } from "@/lib/api";
@@ -58,6 +59,13 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next?: st
           </span>
         )}
       </label>
+      {!register && (
+        <p className="-mt-2 text-right text-sm">
+          <Link href={href(locale, "/forgot-password")} className="text-ink-3 hover:text-accent hover:underline">
+            {d.auth.forgot}
+          </Link>
+        </p>
+      )}
       {register && (
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-ink">{d.auth.language}</span>

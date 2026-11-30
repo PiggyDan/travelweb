@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from app.config import DEV_SECRET_KEY, get_settings
 from app.db import Base, engine
 from app import hub_models  # noqa: F401  (registers the hub tables for create_all)
+from app import auth_models  # noqa: F401  (registers the auth_* tables for create_all)
 from app import learn_models  # noqa: F401  (registers the learn_* tables for create_all)
 from app.routers import admin, hub_ai, hub_crm, hub_ops, hub_staff, hub_learn, hub_work, learn, marketplace, public
 

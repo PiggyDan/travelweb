@@ -1,0 +1,65 @@
+"""Transactional email through Brevo (https://developers.brevo.com/reference/sendtransacemail).
+
+Only short account emails are sent: sign-in codes, new-device alerts, password resets and
+"password changed" notices. With no BREVO_API_KEY configured `send_email` sends nothing and
+returns False, so the site works without email (features that need it simply stay off).
+"""
+
+import json
+import logging
+import urllib.error
+import urllib.request
+from html import escape
+
+from app.config import get_settings
+
+log = logging.getLogger("steppeum.mail")
+_API = "https://api.brevo.com/v3/smtp/email"
+
+
+def send_email(to_email: str, to_name: str, subject: str, paragraphs: list[str], *, button: tuple[str, str] | None = None) -> bool:
+    """Send a plain, branded email. `paragraphs` are plain text (escaped); `button` is (label, url)."""
+    settings = get_settings()
+    if not settings.mail_enabled:
+        log.info("Email not configured; skipped %r to %s", subject, to_email)
+        return False
+    html = _render(paragraphs, button)
+    text = "\n\n".join(paragraphs + ([f"{button[0]}: {button[1]}"] if button else []))
+    body = {
+        "sender": {"email": settings.mail_from_email, "name": settings.mail_from_name},
+        "to": [{"email": to_email, "name": to_name[:70] or to_email}],
+        "subject": subject,
+        "htmlContent": html,
+        "textContent": text,
+        "tags": ["account"],
+    }
+    request = urllib.request.Request(
+        _API,
+        data=json.dumps(body).encode(),
+        headers={"api-key": settings.brevo_api_key or "", "content-type": "application/json", "accept": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310 (fixed https URL)
+            return 200 <= response.status < 300
+    except (urllib.error.URLError, TimeoutError) as error:
+        # Never log the API key or the email body (it may hold a code or a reset link).
+        log.warning("Email %r to %s failed: %s", subject, to_email, getattr(error, "code", error.__class__.__name__))
+        return False
+
+
+def _render(paragraphs: list[str], button: tuple[str, str] | None) -> str:
+    blocks = "".join(f'<p style="margin:0 0 16px;line-height:1.55">{escape(p)}</p>' for p in paragraphs)
+    if button:
+        label, url = button
+        blocks += (
+            f'<p style="margin:24px 0"><a href="{escape(url, quote=True)}" style="background:#0b1522;color:#f6f1e7;'
+            f'padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">{escape(label)}</a></p>'
+        )
+    return (
+        '<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d2430;max-width:520px;margin:0 auto;padding:24px">'
+        '<p style="font-weight:700;letter-spacing:.12em;color:#9a6a3a;margin:0 0 24px">STEPPEUM</p>'
+        f"{blocks}"
+        '<p style="margin:32px 0 0;color:#6b7280;font-size:13px">This is an automatic security email. '
+        "If you didn't expect it, please contact us through steppeum.com.</p></div>"
+    )
