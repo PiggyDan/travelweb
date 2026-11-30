@@ -10,6 +10,7 @@ const en = {
     culture: "Culture",
     arts: "Arts",
     free: "Free lessons",
+    tours: "Tours",
     pricing: "Pricing",
     about: "About",
     signIn: "Sign in",
@@ -331,6 +332,7 @@ export type Dictionary = typeof en;
 
 const mn: Dictionary = {
   nav: {
+    tours: "Аялал",
     explore: "Сургалтууд",
     language: "Хэл",
     script: "Монгол бичиг",

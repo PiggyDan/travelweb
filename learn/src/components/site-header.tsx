@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { href } from "@/lib/i18n";
+import { site } from "@/lib/site";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "./language-switcher";
@@ -46,6 +47,10 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
+          {/* Back to the main Steppeum site (tours). */}
+          <a href={site.mainSite} className="rounded-full px-3 py-1.5 text-[0.85rem] font-medium text-ink-2 transition-colors hover:text-ink">
+            {d.nav.tours}
+          </a>
           {links.map((link) => (
             <Link
               key={link.path}
@@ -90,6 +95,11 @@ export function SiteHeader() {
       {open && (
         <nav id="mobile-nav" aria-label="Main" className="border-t border-line bg-paper lg:hidden">
           <ul className="container-page grid gap-1 py-4">
+            <li>
+              <a href={site.mainSite} className="block rounded-lg px-3 py-2.5 text-base font-medium text-ink hover:bg-paper-2">
+                {d.nav.tours}
+              </a>
+            </li>
             {links.map((link) => (
               <li key={link.path}>
                 <Link href={href(locale, link.path)} className="block rounded-lg px-3 py-2.5 text-base font-medium text-ink hover:bg-paper-2">
