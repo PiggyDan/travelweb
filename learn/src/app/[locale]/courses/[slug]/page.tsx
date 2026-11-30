@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Curriculum } from "@/components/curriculum";
-import { DraftNotice } from "@/components/draft-notice";
 import { COURSES, courseMinutes, flatLessons, getCategory, getCourse, lessonCount, writtenLessonCount } from "@/content/catalog";
 import { getDictionary } from "@/lib/dictionary";
 import { LOCALES, formatPrice, href, t } from "@/lib/i18n";
@@ -71,7 +70,6 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
               {t(course.title, locale === "en" ? "mn" : "en")}
             </p>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">{t(course.subtitle, locale)}</p>
-            {course.review === "draft" && !soon && <DraftNotice locale={locale} className="mt-7 max-w-xl" />}
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-paper-2">
             <Image src={course.image} alt={t(course.imageAlt, locale)} fill preload sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />

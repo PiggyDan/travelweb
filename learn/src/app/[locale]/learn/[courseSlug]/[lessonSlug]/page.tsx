@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowRight, Clock, Lock, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DraftNotice } from "@/components/draft-notice";
 import { CompleteButton, GuestProgressNote, LessonContent, LessonOutline, LessonQuiz } from "@/components/lesson-player";
 import { findLesson, getCourse, toOutline } from "@/content/catalog";
 import { backendGet } from "@/lib/backend";
@@ -124,7 +123,6 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/learn/
           </div>
         ) : (
           <>
-            <DraftNotice locale={locale} className="mt-8" />
             <div className="mt-10">
               <LessonContent lesson={lesson} />
             </div>
