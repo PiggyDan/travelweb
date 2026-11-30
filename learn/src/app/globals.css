@@ -163,3 +163,109 @@ body {
   writing-mode: vertical-lr;
   line-height: 1.6;
 }
+
+/* --- Galloping rider (homepage hero) ------------------------------------------------------------ */
+.steppe-strip {
+  position: relative;
+  height: 7.5rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+.steppe-hills {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 3.2rem;
+  fill: color-mix(in oklab, var(--color-ochre) 10%, transparent);
+}
+.steppe-horizon {
+  position: absolute;
+  inset: auto 0 1.1rem 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-line-2, #d9d0c1) 12%, var(--color-line-2, #d9d0c1) 88%, transparent);
+}
+/* The track spans the strip; moving it by 100% of its own width carries the rider edge to edge. */
+.rider-track {
+  position: absolute;
+  inset: 0;
+  animation: ride-across 16s linear infinite;
+}
+.rider {
+  position: absolute;
+  left: 0;
+  bottom: 0.32rem;
+  width: 8.4rem;
+  height: auto;
+  translate: -100% 0;
+  fill: var(--color-ink);
+  overflow: visible;
+}
+.rider-far { opacity: 0.55; }
+.rider-tail, .rider-mane { fill: color-mix(in oklab, var(--color-ink) 85%, var(--color-ochre)); }
+.rider-scarf { fill: var(--color-ochre); }
+.rider-body { animation: gallop-bob 0.5s ease-in-out infinite; }
+.rider-tail { transform-origin: 30px 44px; animation: tail-flow 0.5s ease-in-out infinite; }
+.leg-front { animation: leg-front 0.5s ease-in-out infinite; }
+.leg-front .rider-shin { animation: shin-front 0.5s ease-in-out infinite; }
+.leg-front-far { animation: leg-front 0.5s ease-in-out -0.06s infinite; }
+.leg-front-far .rider-shin { animation: shin-front 0.5s ease-in-out -0.06s infinite; }
+.leg-hind { animation: leg-hind 0.5s ease-in-out infinite; }
+.leg-hind .rider-shin { animation: shin-hind 0.5s ease-in-out infinite; }
+.leg-hind-far { animation: leg-hind 0.5s ease-in-out -0.07s infinite; }
+.leg-hind-far .rider-shin { animation: shin-hind 0.5s ease-in-out -0.07s infinite; }
+.rider-dust {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 0;
+  width: 2.2rem;
+  height: 0.7rem;
+  translate: -9.5rem 0;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-ochre) 28%, transparent), transparent);
+  animation: dust 0.5s ease-out infinite;
+}
+
+@keyframes ride-across {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(100% + 8rem)); }
+}
+@keyframes gallop-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-3px) rotate(-2deg); }
+  70% { transform: translateY(1px) rotate(1.5deg); }
+}
+@keyframes tail-flow {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-8deg); }
+}
+/* Front legs reach forward, then sweep back under the body; hind legs push off behind. */
+@keyframes leg-front {
+  0%, 100% { transform: rotate(-38deg); }
+  45% { transform: rotate(28deg); }
+  70% { transform: rotate(12deg); }
+}
+@keyframes shin-front {
+  0%, 100% { transform: rotate(10deg); }
+  30% { transform: rotate(70deg); }
+  60% { transform: rotate(0deg); }
+}
+@keyframes leg-hind {
+  0%, 100% { transform: rotate(30deg); }
+  40% { transform: rotate(-30deg); }
+  75% { transform: rotate(4deg); }
+}
+@keyframes shin-hind {
+  0%, 100% { transform: rotate(-10deg); }
+  45% { transform: rotate(-55deg); }
+  80% { transform: rotate(0deg); }
+}
+@keyframes dust {
+  0% { opacity: 0.9; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.6) translateX(-0.6rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steppe-strip *, .steppe-strip *::before { animation: none !important; }
+  .rider-track { transform: translateX(55%); }
+  .rider-dust { display: none; }
+}

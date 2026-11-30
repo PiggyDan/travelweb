@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, Compass, Languages, ScrollText } from "lucide-rea
 import Image from "next/image";
 import Link from "next/link";
 import { CourseCard } from "@/components/course-card";
+import { GallopingRider } from "@/components/galloping-rider";
 import { CATEGORIES, COURSES, freeLessons, lessonCount } from "@/content/catalog";
 import { getDictionary } from "@/lib/dictionary";
 import { formatPrice, href, t } from "@/lib/i18n";
@@ -46,6 +47,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </div>
           </div>
         </div>
+        <GallopingRider />
       </section>
 
       {/* Introduction */}
