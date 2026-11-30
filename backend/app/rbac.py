@@ -31,7 +31,7 @@ CATALOG: dict[str, tuple[str, ...]] = {
     "leads": ("view", "create", "edit", "delete", "export", "manage"),
     "crm": ("view", "manage"),
     "orders": ("view", "edit", "approve", "export", "manage"),
-    "products": ("view",),
+    "products": ("view", "edit"),  # edit = change tour and course prices
     "inventory": ("view",),
     "tasks": ("view", "create", "edit", "delete", "manage"),
     "chats": ("view", "create", "manage"),
@@ -85,7 +85,7 @@ ROLES: dict[str, Role] = {
             _p(
                 "employees.view", "customers.view", "customers.create", "customers.edit", "customers.export",
                 "leads.view", "leads.create", "leads.edit", "leads.manage", "leads.export", "crm.view",
-                "orders.view", "orders.edit", "products.view", "inventory.view",
+                "orders.view", "orders.edit", "products.view", "products.edit", "inventory.view",
                 "tasks.view", "tasks.create", "tasks.edit", "chats.*", "support.view", "support.edit",
                 "reports.view", "ai.use",
             ),

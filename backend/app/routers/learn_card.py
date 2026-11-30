@@ -22,6 +22,7 @@ from app.config import get_settings
 from app.db import get_db
 from app.learn_catalog import granted_courses
 from app.learn_common import add_event, course_or_404, current_student, now
+from app.prices import course_prices
 from app.learn_models import (
     OPEN_STATUSES,
     CardPayment,
@@ -70,7 +71,7 @@ def _open_card_order(db: Session, student: Student, slug: str) -> Order:
             raise HTTPException(status.HTTP_409_CONFLICT,
                                 "You've already sent a bank transfer for this course. We're checking it now.")
         if existing.currency != "USD":
-            existing.currency, existing.amount = "USD", course.prices["USD"]
+            existing.currency, existing.amount = "USD", course_prices(db, course)["USD"]
             add_event(db, existing, "currency", actor_type="student", actor_id=student.id, actor_name=student.name,
                       body="Currency changed to USD for card payment")
         return existing
@@ -81,7 +82,7 @@ def _open_card_order(db: Session, student: Student, slug: str) -> Order:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "You have too many open orders.")
     order = Order(
         reference=_new_order_reference(db), student_id=student.id, course_slug=slug, course_title=course.title,
-        amount=course.prices["USD"], currency="USD", status=OrderStatus.pending_payment,
+        amount=course_prices(db, course)["USD"], currency="USD", status=OrderStatus.pending_payment,
     )
     db.add(order)
     db.flush()

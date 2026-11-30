@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { ExploreBrowser } from "@/components/explore-browser";
 import { PageIntro } from "@/components/page-intro";
-import { COURSES, toOutline } from "@/content/catalog";
+import { toOutline } from "@/content/catalog";
+import { pricedCourses } from "@/lib/prices";
 import { getDictionary } from "@/lib/dictionary";
 import { resolveLocale } from "@/lib/params";
 
@@ -17,7 +18,7 @@ export default async function ExplorePage({ params }: PageProps<"/[locale]/explo
     <>
       <PageIntro title={d.explore.title} lead={d.explore.lead} />
       <div className="container-page">
-        <ExploreBrowser courses={COURSES.map(toOutline)} />
+        <ExploreBrowser courses={(await pricedCourses()).map(toOutline)} />
       </div>
     </>
   );

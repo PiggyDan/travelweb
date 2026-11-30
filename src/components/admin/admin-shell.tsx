@@ -23,6 +23,7 @@ import {
   Menu,
   MessagesSquare,
   Package,
+  Tag,
   Search,
   Settings,
   ShieldOff,
@@ -123,6 +124,7 @@ const NAV: NavGroup[] = [
     items: [
       { href: "/admin/orders", label: "Orders", icon: ShoppingBag, permission: "orders.view", badge: "orders" },
       { href: "/admin/products", label: "Products", icon: Package, permission: "products.view" },
+      { href: "/admin/prices", label: "Prices", icon: Tag, permission: "products.view" },
       { href: "/admin/inventory", label: "Inventory", icon: Boxes, permission: "inventory.view" },
     ],
   },

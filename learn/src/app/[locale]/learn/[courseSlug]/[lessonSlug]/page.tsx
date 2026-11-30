@@ -8,6 +8,7 @@ import { backendGet } from "@/lib/backend";
 import { getDictionary } from "@/lib/dictionary";
 import { formatPrice, href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
+import { pricedCourse } from "@/lib/prices";
 import { formatDuration } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/[courseSlug]/[lessonSlug]">): Promise<Metadata> {
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/learn/[c
 export default async function LessonPage({ params }: PageProps<"/[locale]/learn/[courseSlug]/[lessonSlug]">) {
   const locale = await resolveLocale(params);
   const { courseSlug, lessonSlug } = await params;
-  const course = getCourse(courseSlug);
+  const course = await pricedCourse(courseSlug);
   if (!course || course.status !== "published") notFound();
   const found = findLesson(course, lessonSlug);
   if (!found) notFound();

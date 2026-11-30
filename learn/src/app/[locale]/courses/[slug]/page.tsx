@@ -8,6 +8,7 @@ import { COURSES, courseMinutes, flatLessons, getCategory, getCourse, lessonCoun
 import { getDictionary } from "@/lib/dictionary";
 import { LOCALES, formatPrice, href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
+import { pricedCourse } from "@/lib/prices";
 import { site } from "@/lib/site";
 import { formatDuration } from "@/lib/utils";
 
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/courses/
 
 export default async function CoursePage({ params }: PageProps<"/[locale]/courses/[slug]">) {
   const locale = await resolveLocale(params);
-  const course = getCourse((await params).slug);
+  const course = await pricedCourse((await params).slug);
   if (!course) notFound();
   const d = getDictionary(locale);
   const category = getCategory(course.category)!;

@@ -16,6 +16,7 @@ import { testimonials } from "@/data/testimonials";
 import { tours } from "@/data/tours";
 import { travelInfoSections } from "@/data/travel-info";
 import { translateContent } from "@/data/translations";
+import { tourPriceOverrides } from "./price-overrides";
 import { DEFAULT_LOCALE, isEnabledLocale } from "@/lib/i18n";
 import type { Locale } from "@/types/common";
 
@@ -50,5 +51,13 @@ export async function siteData(locale?: Locale): Promise<SiteData> {
     data = translateContent(source, lang);
     byLocale.set(lang, data);
   }
-  return data;
+  // Tour prices set by staff in the Business Hub replace the built-in "from" prices.
+  const prices = await tourPriceOverrides();
+  if (Object.keys(prices).length === 0) return data;
+  return {
+    ...data,
+    tours: data.tours.map((tour) =>
+      prices[tour.slug] ? { ...tour, priceFrom: { ...tour.priceFrom, amount: prices[tour.slug] } } : tour,
+    ),
+  };
 }

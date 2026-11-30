@@ -44,6 +44,7 @@ from app.learn_common import (
 )
 from app.learn_catalog import granted_courses
 from app.polar import POLAR_PRODUCTS, card_enabled
+from app.prices import course_prices
 from app.learn_models import (
     OPEN_STATUSES,
     Enrollment,
@@ -326,7 +327,7 @@ class PaymentOptionsOut(ApiModel):
 
 
 @router.get("/courses/{course_slug}/payment-options", response_model=PaymentOptionsOut)
-def payment_options(course_slug: str) -> PaymentOptionsOut:
+def payment_options(course_slug: str, db: Session = Depends(get_db)) -> PaymentOptionsOut:
     """Which currencies can be used. Deliberately no bank details here: those go only to the owner
     of an order, with that order's reference."""
     course = course_or_404(course_slug)
@@ -334,7 +335,7 @@ def payment_options(course_slug: str) -> PaymentOptionsOut:
         course_slug=course.slug,
         options=[
             PaymentOption(currency=cur, amount=str(amount), available=bank_account(cur) is not None)
-            for cur, amount in course.prices.items()
+            for cur, amount in course_prices(db, course).items()
         ],
         card=card_enabled() and "USD" in course.prices and course.slug in POLAR_PRODUCTS,
     )
@@ -391,7 +392,8 @@ def _new_order_reference(db: Session) -> str:
 @router.post("/orders", response_model=OrderDetail, status_code=status.HTTP_201_CREATED)
 def create_order(payload: OrderIn, student: Student = Depends(current_student), db: Session = Depends(get_db)) -> OrderDetail:
     course = course_or_404(payload.course_slug)
-    if payload.currency not in course.prices:
+    prices = course_prices(db, course)
+    if payload.currency not in prices:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "This currency isn't offered for this course.")
     if bank_account(payload.currency) is None:
         raise HTTPException(status.HTTP_409_CONFLICT, f"Payment in {payload.currency} isn't available yet.")
@@ -408,7 +410,7 @@ def create_order(payload: OrderIn, student: Student = Depends(current_student), 
     if existing is not None:
         if existing.currency != payload.currency and existing.status is OrderStatus.pending_payment:
             # Nothing has been paid yet, so switching currency is safe; the reference stays the same.
-            existing.currency, existing.amount = payload.currency, course.prices[payload.currency]
+            existing.currency, existing.amount = payload.currency, prices[payload.currency]
             add_event(db, existing, "currency", actor_type="student", actor_id=student.id, actor_name=student.name,
                       body=f"Currency changed to {payload.currency}")
             db.commit()
@@ -422,7 +424,7 @@ def create_order(payload: OrderIn, student: Student = Depends(current_student), 
 
     order = Order(
         reference=_new_order_reference(db), student_id=student.id, course_slug=course.slug, course_title=course.title,
-        amount=course.prices[payload.currency], currency=payload.currency, status=OrderStatus.pending_payment,
+        amount=prices[payload.currency], currency=payload.currency, status=OrderStatus.pending_payment,
     )
     db.add(order)
     db.flush()

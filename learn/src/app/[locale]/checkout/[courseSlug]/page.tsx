@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardCheckout, CheckoutForm } from "@/components/order-ui";
-import { BUNDLE, bundleCourses, getCourse } from "@/content/catalog";
+import { BUNDLE } from "@/content/catalog";
 import { backendGet, getMe } from "@/lib/backend";
 import { getDictionary } from "@/lib/dictionary";
 import { formatPrice, href, t } from "@/lib/i18n";
 import { formatAmount } from "@/lib/money";
 import { resolveLocale } from "@/lib/params";
+import { pricedBundle, pricedCourse } from "@/lib/prices";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -27,11 +28,11 @@ interface PaymentOptions {
 export default async function CheckoutPage({ params }: PageProps<"/[locale]/checkout/[courseSlug]">) {
   const locale = await resolveLocale(params);
   const slug = (await params).courseSlug;
-  const single = getCourse(slug);
+  const [single, bundle] = await Promise.all([pricedCourse(slug), pricedBundle()]);
   // What is being bought: one course, or the all-courses bundle (which unlocks each of its courses).
   const course =
     slug === BUNDLE.slug
-      ? { slug: BUNDLE.slug, title: BUNDLE.title, image: BUNDLE.image, price: BUNDLE.price, includes: BUNDLE.includes, page: "/my-learning" }
+      ? { slug: bundle.slug, title: bundle.title, image: bundle.image, price: bundle.price, includes: bundle.includes, page: "/my-learning" }
       : single && single.status === "published" && single.price
         ? { slug: single.slug, title: single.title, image: single.image, price: single.price, includes: [single.slug], page: `/courses/${single.slug}` }
         : notFound();
@@ -142,7 +143,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
         <p className="mt-4 text-sm text-ink">{t(course.title, locale)}</p>
         {course.slug === BUNDLE.slug && (
           <ul className="mt-3 space-y-1.5 text-xs text-ink-2">
-            {bundleCourses().map((c) => (
+            {bundle.courses.map((c) => (
               <li key={c.slug} className="flex gap-1.5">
                 <CheckCircle2 className="mt-px size-3.5 shrink-0 text-good" aria-hidden /> {t(c.title, locale)}
               </li>

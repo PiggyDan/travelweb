@@ -3,11 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { CourseCard } from "@/components/course-card";
 import { GallopingRider } from "@/components/galloping-rider";
-import { CATEGORIES, COURSES, lessonCount } from "@/content/catalog";
-import { TOURS, toursUrl } from "@/content/tours";
+import { CATEGORIES, lessonCount } from "@/content/catalog";
+import { toursUrl } from "@/content/tours";
 import { getDictionary } from "@/lib/dictionary";
 import { formatPrice, href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
+import { pricedCourses, pricedTours } from "@/lib/prices";
 import { site } from "@/lib/site";
 
 const WHY_ICONS = [Compass, Languages, BookOpen, ScrollText];
@@ -15,7 +16,8 @@ const WHY_ICONS = [Compass, Languages, BookOpen, ScrollText];
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const d = getDictionary(locale);
-  const featured = COURSES.find((c) => c.featured)!;
+  const [courses, tours] = await Promise.all([pricedCourses(), pricedTours()]);
+  const featured = courses.find((c) => c.featured)!;
   const price = featured.price ? formatPrice(featured.price) : null;
 
   return (
@@ -156,7 +158,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </a>
           </div>
           <ul className="mt-10 grid gap-5 md:grid-cols-3">
-            {TOURS.map((tour) => (
+            {tours.map((tour) => (
               <li key={tour.slug} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
                 <a href={toursUrl(site.mainSite, locale, tour.slug)} className="group flex flex-1 flex-col">
                   <span className="relative block aspect-[4/3] overflow-hidden bg-paper-2">
@@ -191,7 +193,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <section className="container-page pt-20">
         <h2 className="display text-3xl text-ink md:text-4xl">{d.explore.title}</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {COURSES.slice(0, 3).map((course) => (
+          {courses.slice(0, 3).map((course) => (
             <CourseCard key={course.slug} course={course} locale={locale} />
           ))}
         </div>

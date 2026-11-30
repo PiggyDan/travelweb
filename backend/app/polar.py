@@ -88,6 +88,13 @@ def create_checkout(*, product_id: str, order_reference: str, student_id: int, e
     })
 
 
+def set_product_price(product_id: str, cents: int) -> None:
+    """Replaces the product's price with one fixed USD price (Polar archives the old one; checkouts
+    already open keep theirs)."""
+    _request("PATCH", f"/products/{urllib.parse.quote(product_id, safe='')}",
+             {"prices": [{"amount_type": "fixed", "price_amount": cents, "price_currency": "usd"}]})
+
+
 def get_order(polar_order_id: str) -> dict[str, Any]:
     return _request("GET", f"/orders/{urllib.parse.quote(polar_order_id, safe='')}")
 

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CourseCard } from "@/components/course-card";
-import { CATEGORIES, coursesIn, getCategory } from "@/content/catalog";
+import { CATEGORIES, getCategory } from "@/content/catalog";
+import { pricedCourses } from "@/lib/prices";
 import { getDictionary } from "@/lib/dictionary";
 import { LOCALES, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
@@ -26,7 +27,7 @@ export default async function CategoryPage({ params }: PageProps<"/[locale]/[cat
   const category = getCategory((await params).category);
   if (!category) notFound();
   const d = getDictionary(locale);
-  const courses = coursesIn(category.slug);
+  const courses = (await pricedCourses()).filter((c) => c.category === category.slug);
 
   return (
     <>
