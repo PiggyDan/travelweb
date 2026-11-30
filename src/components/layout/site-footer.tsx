@@ -83,7 +83,10 @@ export async function SiteFooter({ groups }: { groups: readonly NavGroup[] }) {
               {t.nav.photoCredits}
             </LocaleLink>
             <p>
-              Powered by Daniel Knight
+              Powered by{" "}
+              <a href="https://daniel70.netlify.app" target="_blank" rel="noopener" className="underline-offset-4 hover:text-white hover:underline">
+                Daniel Knight
+              </a>
             </p>
           </div>
         </div>

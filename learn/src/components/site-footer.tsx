@@ -57,9 +57,17 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="container-page py-5 text-xs text-ink-3">
-          © {new Date().getFullYear()} STEPPEUM. {d.footer.rights}
-        </p>
+        <div className="container-page flex flex-col gap-2 py-5 text-xs text-ink-3 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} STEPPEUM. {d.footer.rights}
+          </p>
+          <p>
+            Powered by{" "}
+            <a href="https://daniel70.netlify.app" target="_blank" rel="noopener" className="underline-offset-4 hover:text-ink hover:underline">
+              Daniel Knight
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );
