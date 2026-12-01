@@ -37,9 +37,15 @@ const STATUSES: OrderStatus[] = ["requested", "contacted", "confirmed", "decline
 export default function OrdersPage() {
   return (
     <Suspense>
-      <Orders />
+      <OrdersForKind />
     </Suspense>
   );
+}
+
+/** Re-mounts when the menu switches between "Orders" and "Art orders" (?kind=art). */
+function OrdersForKind() {
+  const kind = useSearchParams().get("kind") ?? "";
+  return <Orders key={kind} />;
 }
 
 function Orders() {
@@ -48,7 +54,7 @@ function Orders() {
   const onExpired = useSignOutOnExpiry();
   const [q, setQ] = useState(params.get("q") ?? "");
   const [status, setStatus] = useState<string>(params.get("status") ?? "all");
-  const [kind, setKind] = useState("");
+  const [kind, setKind] = useState(params.get("kind") ?? "");
   const [attention, setAttention] = useState(params.get("attention") === "1");
   const [rows, setRows] = useState<Order[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +92,7 @@ function Orders() {
         <Segmented label="Status" value={status} onChange={setStatus} options={[{ value: "all", label: "All" }, ...STATUSES.map((s) => ({ value: s, label: label(s) }))]} />
         <Select aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value)} className="w-auto">
           <option value="">All types</option>
-          {["tour", "stay", "transfer", "experience", "enquiry"].map((k) => <option key={k} value={k}>{label(k)}</option>)}
+          {["tour", "stay", "transfer", "experience", "enquiry", "art"].map((k) => <option key={k} value={k}>{label(k)}</option>)}
         </Select>
         <label className="inline-flex items-center gap-2 text-xs text-[var(--hub-text-2)]">
           <input type="checkbox" checked={attention} onChange={(e) => setAttention(e.target.checked)} className="accent-[#5b7cfa]" />

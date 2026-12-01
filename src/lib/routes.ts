@@ -12,6 +12,7 @@ export const routes = {
   toursByType: (type: TourType) => `/tours?type=${type}`,
   tour: (slug: string) => `/tours/${slug}`,
   experiences: "/experiences",
+  art: "/art",
   hunting: "/hunting-shooting",
   guestHouse: "/guest-house",
   festivals: "/festivals",

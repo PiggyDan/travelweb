@@ -67,6 +67,7 @@ export const mn: Dictionary = {
     operatorProfile: "Зохион байгуулагч",
     photoCredits: "Зургийн эх сурвалж",
     learn: "Сургалт",
+    art: "Урлаг",
   },
   prefs: {
     language: "Хэл",

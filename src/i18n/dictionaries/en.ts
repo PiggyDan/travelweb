@@ -73,6 +73,7 @@ export const en = {
     operatorProfile: "Operator profile",
     photoCredits: "Photo credits",
     learn: "Learn",
+    art: "Art",
   },
   prefs: {
     language: "Language",

@@ -127,6 +127,8 @@ class BookingKind(str, enum.Enum):
     transfer = "transfer"
     experience = "experience"
     enquiry = "enquiry"
+    # A painting made to order (art.steppeum.com): staff quote price + shipping, then bank transfer.
+    art = "art"
 
 
 class BookingStatus(str, enum.Enum):

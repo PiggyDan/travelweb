@@ -67,6 +67,7 @@ export const ko: Dictionary = {
     operatorProfile: "운영사 프로필",
     photoCredits: "사진 출처",
     learn: "배우기",
+    art: "아트",
   },
   prefs: {
     language: "언어",

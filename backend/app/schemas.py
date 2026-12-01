@@ -247,6 +247,8 @@ class BookingRequestCreate(ApiModel):
             raise ValueError("The end date must be after the start date")
         if self.kind == BookingKind.enquiry and not self.message:
             raise ValueError("Please tell us a little about your trip")
+        if self.kind == BookingKind.art and not (self.item_slug or self.message):
+            raise ValueError("Choose a scene, or describe what you'd like painted")
         return self
 
 

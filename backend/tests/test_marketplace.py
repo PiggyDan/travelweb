@@ -87,3 +87,17 @@ def test_inventory_lists_customer_chosen_dates(customer: TestClient, admin: Test
     assert rows[0]["tourTitle"] == "Gobi Desert Expedition" and rows[0]["travellers"] == 3 and rows[0]["status"] == "requested"
     assert "email" not in rows[0] and "fullName" not in rows[0]
     assert TestClient(customer.app).get("/api/admin/inventory").status_code == 401
+
+
+def test_art_order_request(customer: TestClient, admin: TestClient) -> None:
+    """A painting to order is a quote request: stored as kind "art", visible to staff, nothing charged."""
+    art = {"kind": "art", "itemSlug": "singing-dunes", "itemTitle": "Painting: The singing dunes of Khongoryn Els",
+           "details": {"size": "Medium (about 50 × 70 cm)"}, "fullName": "Ana Silva", "email": "ana@example.com",
+           "country": "Portugal", "consent": True}
+    r = customer.post("/api/booking-requests", json=art)
+    assert r.status_code == 201 and r.json()["status"] == "requested"
+    rows = admin.get("/api/admin/booking-requests", params={"kind": "art"}).json()
+    assert len(rows) == 1 and rows[0]["itemTitle"].startswith("Painting:") and rows[0]["details"]["size"].startswith("Medium")
+    # Own idea with no scene needs a description.
+    assert customer.post("/api/booking-requests", json={**art, "itemSlug": None, "message": None}).status_code == 422
+    assert customer.post("/api/booking-requests", json={**art, "itemSlug": None, "message": "Our ger in winter"}).status_code == 201

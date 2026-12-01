@@ -91,11 +91,13 @@ export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
           <nav aria-label={t.nav.main} className="hidden xl:block">
             <ul className="flex items-center gap-1">
               {primary.map((item) => (
-                <li key={item.href}>
+                // "For partners" is for businesses: shown in the bar only on wide screens (it stays in the
+                // mobile menu and the footer), so the traveller links fit on a 1280 px laptop.
+                <li key={item.href} className={item.href === routes.partners ? "hidden 2xl:block" : undefined}>
                   <LocaleLink
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className="relative inline-flex min-h-11 items-center px-3 text-[0.8125rem] font-medium tracking-wide after:absolute after:inset-x-3 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
+                    className="relative inline-flex min-h-11 items-center px-2 text-[0.8125rem] font-medium tracking-wide whitespace-nowrap after:absolute after:inset-x-2 2xl:px-3 2xl:after:inset-x-3 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
                   >
                     {item.label}
                   </LocaleLink>
