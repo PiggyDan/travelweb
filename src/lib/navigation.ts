@@ -29,7 +29,7 @@ export function buildNavigation(t: Dictionary, locale: Locale) {
     { label: n.stays, href: routes.stays },
     { label: n.transfers, href: routes.transfers },
     learn,
-    { label: n.art, href: routes.art },
+    { label: n.shop, href: routes.shop },
     { label: n.partners, href: routes.partners },
   ];
 

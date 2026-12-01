@@ -23,6 +23,9 @@ import {
   Menu,
   MessagesSquare,
   Package,
+  Truck,
+  Store,
+  ShoppingCart,
   Palette,
   Tag,
   Search,
@@ -124,10 +127,18 @@ const NAV: NavGroup[] = [
     label: "Shop",
     items: [
       { href: "/admin/orders", label: "Orders", icon: ShoppingBag, permission: "orders.view", badge: "orders" },
-      { href: "/admin/orders?kind=art", label: "Art orders", icon: Palette, permission: "orders.view" },
+      { href: "/admin/orders?kind=art", label: "Art requests", icon: Palette, permission: "orders.view" },
       { href: "/admin/products", label: "Products", icon: Package, permission: "products.view" },
       { href: "/admin/prices", label: "Prices", icon: Tag, permission: "products.view" },
       { href: "/admin/inventory", label: "Inventory", icon: Boxes, permission: "inventory.view" },
+    ],
+  },
+  {
+    label: "Store",
+    items: [
+      { href: "/admin/store/orders", label: "Store orders", icon: ShoppingCart, permission: "orders.view" },
+      { href: "/admin/store/products", label: "Store products", icon: Store, permission: "products.view" },
+      { href: "/admin/store/shipping", label: "Shipping", icon: Truck, permission: "products.view" },
     ],
   },
   {

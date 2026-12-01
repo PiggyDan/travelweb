@@ -251,6 +251,7 @@ const STATUS_TONES: Record<string, Tone> = {
   won: "good", confirmed: "good", booked: "good", completed: "good", resolved: "good", approved: "good", active: "good",
   lost: "critical", declined: "critical", cancelled: "neutral", closed: "neutral", suspended: "warn", deactivated: "neutral",
   reviewing: "cyan", pending: "accent", accepted: "good", revoked: "neutral", expired: "neutral",
+  pending_payment: "accent", paid: "good", in_production: "cyan", shipped: "violet", delivered: "good", draft: "neutral", archived: "neutral",
 };
 
 export function StatusBadge({ status }: { status: string }) {

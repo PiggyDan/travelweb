@@ -67,7 +67,7 @@ export const ja: Dictionary = {
     operatorProfile: "運営会社のプロフィール",
     photoCredits: "写真クレジット",
     learn: "学ぶ",
-    art: "アート",
+    shop: "ショップ",
   },
   prefs: {
     language: "言語",

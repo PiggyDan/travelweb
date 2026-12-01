@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArtOrderForm } from "@/components/forms/art-order-form";
 import { PageHero } from "@/components/shared/page-hero";
+import { ProductCard } from "@/components/shop/product-card";
+import { StoreBar } from "@/components/shop/store-bar";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { artScenes } from "@/data/art-scenes";
@@ -10,6 +12,7 @@ import { getTx } from "@/i18n/server";
 import { resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
+import { getProducts } from "@/lib/shop-server";
 import { firstParam } from "@/lib/utils";
 import { siteData } from "@/services/localized-data";
 import type { ImageAsset } from "@/types/common";
@@ -33,7 +36,8 @@ export default async function ArtPage({ params, searchParams }: PageProps<"/[loc
   const tx = await getTx();
   await resolveLocale(params);
   const query = await searchParams;
-  const { images } = await siteData();
+  const [{ images }, products] = await Promise.all([siteData(), getProducts("art")]);
+  const labels = { from: tx("From"), madeToOrder: tx("Made to order"), soldOut: tx("Sold out") };
   const scenes = artScenes.map((s) => ({ ...s, titleEn: s.title, title: tx(s.title), photo: images[s.image] as ImageAsset }));
 
   const steps = [
@@ -52,10 +56,26 @@ export default async function ArtPage({ params, searchParams }: PageProps<"/[loc
         image={images.gobiCamelCaravan}
         translated
       />
+      <StoreBar active="art" />
+
+      {products.length > 0 && (
+        <section aria-labelledby="art-shop" className="py-16 sm:py-20">
+          <Container>
+            <SectionHeading id="art-shop" eyebrow={tx("Shop")} title={tx("Paintings & prints")} />
+            <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+              {products.map((p) => (
+                <li key={p.id}>
+                  <ProductCard product={p} labels={labels} />
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
 
       <section aria-labelledby="art-how" className="py-20 sm:py-24">
         <Container>
-          <SectionHeading id="art-how" eyebrow={tx("How it works")} title={tx("From a scene to a painting on your wall")} />
+          <SectionHeading id="art-how" eyebrow={products.length > 0 ? tx("Or commission your own") : tx("How it works")} title={tx("From a scene to a painting on your wall")} />
           <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(({ Icon, title, body }, i) => (
               <li key={title} className="border-t border-sky-950/15 pt-6">

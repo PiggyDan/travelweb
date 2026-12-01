@@ -67,7 +67,7 @@ export const ru: Dictionary = {
     operatorProfile: "Профиль оператора",
     photoCredits: "Авторы фото",
     learn: "Обучение",
-    art: "Искусство",
+    shop: "Магазин",
   },
   prefs: {
     language: "Язык",

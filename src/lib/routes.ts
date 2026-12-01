@@ -13,6 +13,7 @@ export const routes = {
   tour: (slug: string) => `/tours/${slug}`,
   experiences: "/experiences",
   art: "/art",
+  shop: "/shop",
   hunting: "/hunting-shooting",
   guestHouse: "/guest-house",
   festivals: "/festivals",

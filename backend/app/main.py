@@ -8,6 +8,7 @@ from app import hub_models  # noqa: F401  (registers the hub tables for create_a
 from app import auth_models  # noqa: F401  (registers the auth_* tables for create_all)
 from app import learn_models  # noqa: F401  (registers the learn_* tables for create_all)
 from app import prices  # registers catalog_prices for create_all; price routers
+from app import shop  # registers the shop_* tables for create_all; store routers
 from app.routers import admin, hub_ai, hub_crm, hub_ops, hub_staff, hub_learn, hub_work, learn, learn_card, marketplace, public
 
 
@@ -39,6 +40,8 @@ app.include_router(learn.router)
 app.include_router(learn_card.router)
 app.include_router(prices.public_router)
 app.include_router(prices.router)
+app.include_router(shop.public_router)
+app.include_router(shop.router)
 app.include_router(hub_learn.router)
 
 

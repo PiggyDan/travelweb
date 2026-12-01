@@ -66,7 +66,7 @@ export const zh: Dictionary = {
     operatorProfile: "运营方简介",
     photoCredits: "图片来源",
     learn: "学习",
-    art: "艺术",
+    shop: "商店",
   },
   prefs: {
     language: "语言",

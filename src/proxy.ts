@@ -18,9 +18,12 @@ const ADMIN_COOKIE = "esk_admin";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // art.steppeum.com is a short address for the art page: send every path there, in the visitor's
-  // language (a locale in the path wins, then their saved choice, then Accept-Language).
-  if ((request.headers.get("host") ?? "").split(":")[0] === "art.steppeum.com") {
+  // art.steppeum.com and shop.steppeum.com are short addresses for the two stores: send every path
+  // there, in the visitor's language (a locale in the path wins, then their saved choice, then
+  // Accept-Language). A product path is kept, e.g. shop.steppeum.com/felt-slippers → /en/shop/felt-slippers.
+  const host = (request.headers.get("host") ?? "").split(":")[0];
+  const storeHost = host === "art.steppeum.com" ? "art" : host === "shop.steppeum.com" ? "shop" : null;
+  if (storeHost) {
     const segment = pathname.split("/")[1] ?? "";
     const saved = request.cookies.get(LOCALE_COOKIE)?.value;
     const lang = isEnabledLocale(segment)
@@ -28,7 +31,9 @@ export function proxy(request: NextRequest) {
       : saved && isEnabledLocale(saved)
         ? saved
         : negotiateLocale(request.headers.get("accept-language"));
-    return NextResponse.redirect(`https://steppeum.com/${lang}/art${request.nextUrl.search}`, 307);
+    const rest = pathname.split("/").filter(Boolean).filter((part, i) => !(i === 0 && isEnabledLocale(part)));
+    const product = rest.length === 1 && /^[a-z0-9-]+$/.test(rest[0]!) ? `/${rest[0]}` : "";
+    return NextResponse.redirect(`https://steppeum.com/${lang}/${storeHost}${product}${request.nextUrl.search}`, 307);
   }
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
