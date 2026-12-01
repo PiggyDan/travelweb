@@ -21,7 +21,7 @@ def send_email(to_email: str, to_name: str, subject: str, paragraphs: list[str],
     """Send a plain, branded email. `paragraphs` are plain text (escaped); `button` is (label, url)."""
     settings = get_settings()
     if not settings.mail_enabled:
-        log.info("Email not configured; skipped %r to %s", subject, to_email)
+        log.info("Email not configured; skipped an email to %s", _mask(to_email))
         return False
     html = _render(paragraphs, button)
     text = "\n\n".join(paragraphs + ([f"{button[0]}: {button[1]}"] if button else []))
@@ -43,9 +43,23 @@ def send_email(to_email: str, to_name: str, subject: str, paragraphs: list[str],
         with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310 (fixed https URL)
             return 200 <= response.status < 300
     except (urllib.error.URLError, TimeoutError) as error:
-        # Never log the API key or the email body (it may hold a code or a reset link).
-        log.warning("Email %r to %s failed: %s", subject, to_email, getattr(error, "code", error.__class__.__name__))
+        # Never log the API key, the subject or the body: sign-in codes and reset links live there.
+        # Brevo's short error code (e.g. "unauthorized", "invalid_parameter") is safe and says why.
+        reason = ""
+        if isinstance(error, urllib.error.HTTPError):
+            try:
+                reason = str(json.loads(error.read() or b"{}").get("code", ""))[:40]
+            except (ValueError, OSError):
+                pass
+        log.warning("Email (%s) to %s failed: %s %s", body["tags"][0], _mask(to_email),
+                    getattr(error, "code", error.__class__.__name__), reason)
         return False
+
+
+def _mask(address: str) -> str:
+    """j***@gmail.com — enough to tell accounts apart in logs without writing the address out."""
+    local, _, domain = address.partition("@")
+    return f"{local[:1]}***@{domain}" if domain else f"{local[:1]}*** (not an email address)"
 
 
 def _render(paragraphs: list[str], button: tuple[str, str] | None) -> str:
