@@ -18,6 +18,19 @@ const ADMIN_COOKIE = "esk_admin";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // art.steppeum.com is a short address for the art page: send every path there, in the visitor's
+  // language (a locale in the path wins, then their saved choice, then Accept-Language).
+  if ((request.headers.get("host") ?? "").split(":")[0] === "art.steppeum.com") {
+    const segment = pathname.split("/")[1] ?? "";
+    const saved = request.cookies.get(LOCALE_COOKIE)?.value;
+    const lang = isEnabledLocale(segment)
+      ? segment
+      : saved && isEnabledLocale(saved)
+        ? saved
+        : negotiateLocale(request.headers.get("accept-language"));
+    return NextResponse.redirect(`https://steppeum.com/${lang}/art${request.nextUrl.search}`, 307);
+  }
+
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     // Sign-in and the single-use invitation / password-reset links are opened without a session.
     const open = pathname === "/admin/login" || pathname.startsWith("/admin/invite/") || pathname.startsWith("/admin/reset/");
