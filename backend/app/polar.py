@@ -88,6 +88,65 @@ def create_checkout(*, product_id: str, order_reference: str, student_id: int, e
     })
 
 
+# Products made by this backend (newer courses) carry metadata {"slug": <course slug>}. Found once per
+# server instance, then cached. The token belongs to our Polar organization, so only our products show.
+_found: dict[str, str] = {}
+
+
+def _lookup(slug: str) -> str | None:
+    if slug in POLAR_PRODUCTS:
+        return POLAR_PRODUCTS[slug]
+    if slug in _found:
+        return _found[slug]
+    page = 1
+    while True:
+        data = _request("GET", "/products/", query={"is_archived": "false", "limit": "100", "page": str(page)}) or {}
+        for p in data.get("items") or []:
+            s = (p.get("metadata") or {}).get("slug")
+            if s and s not in _found and p.get("id"):
+                _found[s] = str(p["id"])
+        if page >= int((data.get("pagination") or {}).get("max_page") or 1):
+            break
+        page += 1
+    return _found.get(slug)
+
+
+def known_product_id(slug: str) -> str | None:
+    """Our Polar product for this course, or None. Never creates one."""
+    return _lookup(slug)
+
+
+def product_matches(product_id: str, slug: str) -> bool:
+    """Is this Polar product ours and for this course? Asked of Polar itself, not taken from the caller."""
+    if not product_id:
+        return False
+    if slug in POLAR_PRODUCTS:
+        return POLAR_PRODUCTS[slug] == product_id
+    if _found.get(slug) == product_id:
+        return True
+    p = _request("GET", f"/products/{urllib.parse.quote(product_id, safe='')}") or {}
+    return (p.get("metadata") or {}).get("slug") == slug
+
+
+def ensure_product(slug: str, title: str, cents: int) -> str:
+    """Our Polar product for this course: the existing one, or a new one-time USD product."""
+    found = _lookup(slug)
+    if found:
+        return found
+    p = _request("POST", "/products/", {
+        "name": title[:250],
+        "description": f"STEPPEUM Learn: {title}. Online course with lifetime access.",
+        "recurring_interval": None,
+        "prices": [{"amount_type": "fixed", "price_amount": cents, "price_currency": "usd"}],
+        "metadata": {"slug": slug},
+    }) or {}
+    if not p.get("id"):
+        raise PolarError("Polar didn't return a product")
+    _found[slug] = str(p["id"])
+    log.info("Created Polar product %s for %s", p["id"], slug)
+    return _found[slug]
+
+
 def set_product_price(product_id: str, cents: int) -> None:
     """Replaces the product's price with one fixed USD price (Polar archives the old one; checkouts
     already open keep theirs)."""

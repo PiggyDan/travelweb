@@ -43,7 +43,7 @@ from app.learn_common import (
     set_student_cookie,
 )
 from app.learn_catalog import granted_courses
-from app.polar import POLAR_PRODUCTS, card_enabled
+from app.polar import card_enabled
 from app.prices import course_prices
 from app.learn_models import (
     OPEN_STATUSES,
@@ -337,7 +337,7 @@ def payment_options(course_slug: str, db: Session = Depends(get_db)) -> PaymentO
             PaymentOption(currency=cur, amount=str(amount), available=bank_account(cur) is not None)
             for cur, amount in course_prices(db, course).items()
         ],
-        card=card_enabled() and "USD" in course.prices and course.slug in POLAR_PRODUCTS,
+        card=card_enabled() and "USD" in course.prices,
     )
 
 

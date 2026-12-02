@@ -154,9 +154,11 @@ def set_price(kind: str, slug: str, payload: PriceIn, request: Request,
         old = saved.amount_usd if saved else next((t.get("priceFromAmount") for t in load_catalog() if t["slug"] == slug), None)
 
     # Card payments charge Polar's price: change it there first, and stop if Polar says no.
-    if kind == COURSE and polar.card_enabled() and slug in polar.POLAR_PRODUCTS:
+    if kind == COURSE and polar.card_enabled():
         try:
-            polar.set_product_price(polar.POLAR_PRODUCTS[slug], payload.amount_usd * 100)
+            product_id = polar.known_product_id(slug)
+            if product_id:
+                polar.set_product_price(product_id, payload.amount_usd * 100)
         except polar.PolarError:
             raise HTTPException(status.HTTP_502_BAD_GATEWAY,
                                 "Polar didn't accept the new price, so nothing was changed. Try again in a minute.")

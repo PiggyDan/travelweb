@@ -22,12 +22,24 @@ class FakePolar:
     def __init__(self):
         self.checkouts: dict[str, dict] = {}
         self.orders: dict[str, dict] = {}
+        self.products: dict[str, dict] = {}
 
     def request(self, method, path, body=None, query=None):
         if method == "POST" and path == "/checkouts/":
             cid = f"chk_{len(self.checkouts) + 1}"
             self.checkouts[cid] = {"body": body}
             return {"id": cid, "url": f"https://polar.test/checkout/{cid}", "status": "open"}
+        if method == "GET" and path == "/products/":
+            return {"items": list(self.products.values()), "pagination": {"max_page": 1}}
+        if method == "POST" and path == "/products/":
+            pid = f"prod_{len(self.products) + 1}"
+            self.products[pid] = {"id": pid, **body}
+            return self.products[pid]
+        if method == "GET" and path.startswith("/products/"):
+            pid = path.rsplit("/", 1)[1]
+            if pid not in self.products:
+                raise polar.PolarError("404")
+            return self.products[pid]
         if method == "GET" and path == "/orders/":
             return {"items": [o for o in self.orders.values() if o["checkout_id"] == query["checkout_id"]]}
         if method == "GET" and path.startswith("/orders/"):
@@ -57,6 +69,7 @@ def fake(monkeypatch):
     monkeypatch.setattr(s, "learn_bank_usd_iban", "MN000000000000000000")
     f = FakePolar()
     monkeypatch.setattr(polar, "_request", f.request)
+    monkeypatch.setattr(polar, "_found", {})
     return f
 
 
@@ -215,3 +228,44 @@ def test_already_enrolled_cannot_buy_again(fake):
     checkout(c)
     webhook("order.paid", fake.pay("chk_1"))
     assert checkout(c).status_code == 409
+
+
+KO = "korean-for-beginners-a1"
+
+
+def test_new_language_course_gets_its_polar_product_once(fake):
+    assert TestClient(app).get(f"/api/learn/courses/{KO}/payment-options").json()["card"] is True
+    c = student()
+    assert checkout(c, KO).status_code == 200
+    assert len(fake.products) == 1
+    product = next(iter(fake.products.values()))
+    assert product["metadata"] == {"slug": KO}
+    assert product["prices"] == [{"amount_type": "fixed", "price_amount": 3900, "price_currency": "usd"}]
+    assert fake.checkouts["chk_1"]["body"]["products"] == [product["id"]]
+    polar._found.clear()  # a fresh server instance finds the product instead of making another
+    assert checkout(student("b@example.com"), KO).status_code == 200
+    assert len(fake.products) == 1
+
+
+def test_new_language_course_unlocks_after_payment(fake):
+    c = student()
+    checkout(c, "korean-starter")
+    oid = fake.pay("chk_1", total=4900)
+    polar._found.clear()
+    assert webhook("order.paid", oid).json()["changed"] is True
+    assert set(enrolled(c)) >= {KO, "korean-culture-and-customs"}
+
+
+def test_other_courses_product_cannot_unlock_new_course(fake):
+    c = student()
+    checkout(student("cheap@example.com"), "korean-culture-and-customs")
+    checkout(c, KO)
+    culture_product = fake.checkouts["chk_1"]["body"]["products"][0]
+    oid = fake.pay("chk_2", product=culture_product, total=1500)
+    assert webhook("order.paid", oid).json()["changed"] is False
+    assert enrolled(c) == []
+
+
+def test_free_course_has_no_card_checkout(fake):
+    assert checkout(student(), "korean-history-introduction").status_code in (404, 409)
+    assert fake.products == {}

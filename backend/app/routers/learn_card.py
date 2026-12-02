@@ -58,7 +58,7 @@ class CardCheckoutOut(ApiModel):
 def _open_card_order(db: Session, student: Student, slug: str) -> Order:
     """The customer's open order for this course in USD: reused if one is waiting, otherwise new."""
     course = course_or_404(slug)
-    if "USD" not in course.prices or slug not in polar.POLAR_PRODUCTS:
+    if "USD" not in course.prices:
         raise HTTPException(status.HTTP_409_CONFLICT, "Card payment isn't available for this course.")
     owned = set(db.scalars(select(Enrollment.course_slug).where(Enrollment.student_id == student.id)))
     if set(granted_courses(slug)) <= owned:
@@ -104,8 +104,9 @@ def card_checkout(payload: CardCheckoutIn, student: Student = Depends(current_st
     # {CHECKOUT_ID} is filled in by Polar.
     success_url = f"{site}/{payload.locale}/orders/{order.reference}?card=1&checkout_id={{CHECKOUT_ID}}"
     try:
+        product_id = polar.ensure_product(order.course_slug, order.course_title, int(order.amount * 100))
         checkout = polar.create_checkout(
-            product_id=polar.POLAR_PRODUCTS[order.course_slug], order_reference=order.reference,
+            product_id=product_id, order_reference=order.reference,
             student_id=student.id, email=student.email, name=student.name, success_url=success_url,
         )
     except polar.PolarError:
@@ -140,7 +141,11 @@ def apply_paid(db: Session, data: dict) -> bool:
     if card is None or order is None or card.order_id != order.id:
         log.warning("Polar order %s doesn't match a checkout we opened", polar_order_id)
         return False
-    if data.get("product_id") != polar.POLAR_PRODUCTS.get(order.course_slug) or str(data.get("currency", "")).lower() != "usd":
+    try:
+        right_product = polar.product_matches(str(data.get("product_id") or ""), order.course_slug)
+    except polar.PolarError:
+        right_product = False
+    if not right_product or str(data.get("currency", "")).lower() != "usd":
         log.warning("Polar order %s has the wrong product or currency for %s", polar_order_id, reference)
         return False
 
