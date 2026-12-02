@@ -14,10 +14,10 @@ export interface Bi {
   mn: string;
 }
 
-export type CategorySlug = "language" | "culture" | "history" | "script" | "arts" | "english" | "chinese" | "korean" | "russian";
+export type CategorySlug = "language" | "culture" | "history" | "script" | "arts" | "english" | "chinese" | "korean" | "russian" | "german" | "dutch" | "spanish";
 
 /** The language a course teaches or is about (BCP 47 code). Mongolian unless a course says otherwise. */
-export type Subject = "mn" | "en" | "zh" | "ko" | "ru";
+export type Subject = "mn" | "en" | "zh" | "ko" | "ru" | "de" | "nl" | "es";
 
 export type Level = "A1" | "A2" | "B1" | "Intro";
 

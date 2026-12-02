@@ -129,7 +129,7 @@ const en = {
     back: "Back to the course",
     word: "Mongolian",
     listen: "Listen",
-    subjects: { mn: "Mongolian", en: "English", zh: "Chinese", ko: "Korean", ru: "Russian" },
+    subjects: { mn: "Mongolian", en: "English", zh: "Chinese", ko: "Korean", ru: "Russian", de: "German", nl: "Dutch", es: "Spanish" },
     reading: "Reading",
     meaning: "Meaning",
   },
@@ -209,7 +209,7 @@ const en = {
   languages: {
     eyebrow: "For Mongolian speakers",
     title: "Learn a new language",
-    lead: "Beginner courses in English, Chinese, Korean and Russian, explained in Mongolian. Each language has a beginner course, a culture course and a free history course.",
+    lead: "Beginner courses in English, Chinese, Korean, Russian, German, Dutch and Spanish, explained in Mongolian. Each language has a beginner course, a culture course and a free history course.",
     homeTitle: "Learn a new language",
   },
   pricing: {
@@ -330,7 +330,7 @@ const en = {
     contact: "Contact",
   },
   footer: {
-    tagline: "Bilingual courses in Mongolian language and culture.",
+    tagline: "Bilingual courses in Mongolian language and culture, and beginner courses in seven world languages.",
     learn: "Learn",
     company: "Steppeum",
     travel: "Travel with Steppeum",
@@ -475,7 +475,7 @@ const mn: Dictionary = {
     back: "Сургалт руу буцах",
     word: "Монгол",
     listen: "Сонсох",
-    subjects: { mn: "Монгол", en: "Англи", zh: "Хятад", ko: "Солонгос", ru: "Орос" },
+    subjects: { mn: "Монгол", en: "Англи", zh: "Хятад", ko: "Солонгос", ru: "Орос", de: "Герман", nl: "Голланд", es: "Испани" },
     reading: "Дуудлага",
     meaning: "Утга",
   },
@@ -555,7 +555,7 @@ const mn: Dictionary = {
   languages: {
     eyebrow: "Монгол хэлтэй хүмүүст",
     title: "Шинэ хэл сураарай",
-    lead: "Англи, хятад, солонгос, орос хэлний анхан шатны сургалт, монгол тайлбартай. Хэл бүр анхан шатны сургалт, соёлын сургалт, үнэгүй түүхийн сургалттай.",
+    lead: "Англи, хятад, солонгос, орос, герман, голланд, испани хэлний анхан шатны сургалт, монгол тайлбартай. Хэл бүр анхан шатны сургалт, соёлын сургалт, үнэгүй түүхийн сургалттай.",
     homeTitle: "Шинэ хэл сураарай",
   },
   pricing: {
@@ -676,7 +676,7 @@ const mn: Dictionary = {
     contact: "Холбоо барих",
   },
   footer: {
-    tagline: "Монгол хэл, соёлын хоёр хэлт сургалт.",
+    tagline: "Монгол хэл, соёлын хоёр хэлт сургалт, мөн дэлхийн долоон хэлний анхан шатны сургалт.",
     learn: "Суралцах",
     company: "Steppeum",
     travel: "Steppeum-тэй аялах",

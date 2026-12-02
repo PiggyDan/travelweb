@@ -16,7 +16,7 @@ import { NameWriter } from "./name-writer";
 const other = (l: Locale): Locale => (l === "en" ? "mn" : "en");
 
 /** Voices for "Listen". Mongolian is left out: almost no device has a Mongolian voice. */
-const VOICE: Partial<Record<Subject, string>> = { en: "en-US", zh: "zh-CN", ko: "ko-KR", ru: "ru-RU" };
+const VOICE: Partial<Record<Subject, string>> = { en: "en-US", zh: "zh-CN", ko: "ko-KR", ru: "ru-RU", de: "de-DE", nl: "nl-NL", es: "es-ES" };
 const noop = () => () => {};
 
 /** Reads `text` aloud with the device's own text-to-speech voice. Hidden where there is none. */

@@ -102,8 +102,41 @@ export const CATEGORIES: Category[] = [
     image: "/images/russian/st-basil.jpg",
     imageAlt: bi("St Basil's Cathedral in Moscow", "Москвагийн Василий Блаженный сүм"),
   },
+  {
+    slug: "german",
+    title: bi("German", "Герман хэл"),
+    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    description: bi(
+      "Start German from zero: pronunciation, everyday phrases and the basics of grammar, plus German customs and history.",
+      "Герман хэлийг тэгээс эхлүүлээрэй: дуудлага, өдөр тутмын хэллэг, дүрмийн үндэс, мөн Германы ёс заншил, түүх.",
+    ),
+    image: "/images/german/neuschwanstein-2.jpg",
+    imageAlt: bi("Neuschwanstein Castle in Bavaria", "Баварийн Нойшванштайн шилтгээн"),
+  },
+  {
+    slug: "dutch",
+    title: bi("Dutch", "Голланд хэл"),
+    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    description: bi(
+      "Start Dutch from zero: pronunciation, everyday phrases and simple grammar, plus Dutch customs and history.",
+      "Голланд (нидерланд) хэлийг тэгээс эхлүүлээрэй: дуудлага, өдөр тутмын хэллэг, энгийн дүрэм, мөн Нидерландын ёс заншил, түүх.",
+    ),
+    image: "/images/dutch/amsterdam-canal.jpg",
+    imageAlt: bi("Canal houses in Amsterdam", "Амстердамын сувгийн байшингууд"),
+  },
+  {
+    slug: "spanish",
+    title: bi("Spanish", "Испани хэл"),
+    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    description: bi(
+      "Start Spanish from zero: easy pronunciation, everyday phrases and basic grammar, plus the cultures and history of Spain and Latin America.",
+      "Испани хэлийг тэгээс эхлүүлээрэй: хялбар дуудлага, өдөр тутмын хэллэг, үндсэн дүрэм, мөн Испани, Латин Америкийн соёл, түүх.",
+    ),
+    image: "/images/spanish/alhambra.jpg",
+    imageAlt: bi("The Alhambra in Granada", "Гранадагийн Альгамбра"),
+  },
 ];
 
 /** Courses in other languages (taught to Mongolian speakers); the rest are about Mongolia. */
-export const LANGUAGE_SLUGS: CategorySlug[] = ["english", "chinese", "korean", "russian"];
+export const LANGUAGE_SLUGS: CategorySlug[] = ["english", "chinese", "korean", "russian", "german", "dutch", "spanish"];
 export const isLanguageCategory = (slug: CategorySlug) => LANGUAGE_SLUGS.includes(slug);

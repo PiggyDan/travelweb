@@ -248,7 +248,7 @@ def test_english_pack_unlocks_both_english_courses(admin):
     assert sorted(c.get("/api/learn/me").json()["enrollments"]) == ["english-for-beginners-a1", "english-speaking-world-culture"]
 
 
-@pytest.mark.parametrize("lang", ["chinese", "korean", "russian"])
+@pytest.mark.parametrize("lang", ["chinese", "korean", "russian", "german", "dutch", "spanish"])
 def test_language_packs_unlock_their_two_courses(admin, lang):
     c = student(f"pack-{lang}@example.com")
     order = c.post("/api/learn/orders", json={"courseSlug": f"{lang}-starter", "currency": "USD"})

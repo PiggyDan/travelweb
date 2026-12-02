@@ -1,7 +1,13 @@
 import "server-only";
 import { chineseA1 } from "./courses/chinese-a1-part2";
 import { chineseCulture, chineseHistory } from "./courses/chinese-culture-history";
+import { dutchA1 } from "./courses/dutch-a1";
+import { dutchCulture, dutchHistory } from "./courses/dutch-culture-history";
 import { englishA1 } from "./courses/english-a1-part3";
+import { germanA1 } from "./courses/german-a1";
+import { germanCulture, germanHistory } from "./courses/german-culture-history";
+import { spanishA1 } from "./courses/spanish-a1";
+import { spanishCulture, spanishHistory } from "./courses/spanish-culture-history";
 import { koreanA1 } from "./courses/korean-a1";
 import { koreanCulture, koreanHistory } from "./courses/korean-culture-history";
 import { russianA1 } from "./courses/russian-a1";
@@ -20,7 +26,8 @@ import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types
 export { CATEGORIES };
 
 export const COURSES: Course[] = [mongolianA1, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishCulture, englishHistory,
-  chineseA1, chineseCulture, chineseHistory, koreanA1, koreanCulture, koreanHistory, russianA1, russianCulture, russianHistory];
+  chineseA1, chineseCulture, chineseHistory, koreanA1, koreanCulture, koreanHistory, russianA1, russianCulture, russianHistory,
+  germanA1, germanCulture, germanHistory, dutchA1, dutchCulture, dutchHistory, spanishA1, spanishCulture, spanishHistory];
 
 export interface Bundle {
   slug: string;
@@ -80,6 +87,33 @@ export const BUNDLES: Bundle[] = [
     price: { usd: 49, mnt: 169000 },
     includes: ["russian-for-beginners-a1", "russian-culture-and-customs"],
     image: "/images/russian/kremlin-river.jpg",
+  },
+  {
+    slug: "german-starter",
+    title: { en: "German starter pack", mn: "Герман хэлний багц" },
+    body: { en: "German for Beginners and the culture course together, with lifetime access. The history course is free.", mn: "Герман хэлний анхан шат болон соёлын сургалт хамтдаа, хугацаагүй эрхтэй. Түүхийн сургалт үнэгүй." },
+    cta: { en: "Get the German pack", mn: "Герман хэлний багц авах" },
+    price: { usd: 49, mnt: 169000 },
+    includes: ["german-for-beginners-a1", "german-culture-and-customs"],
+    image: "/images/german/neuschwanstein.jpg",
+  },
+  {
+    slug: "dutch-starter",
+    title: { en: "Dutch starter pack", mn: "Голланд хэлний багц" },
+    body: { en: "Dutch for Beginners and the culture course together, with lifetime access. The history course is free.", mn: "Голланд хэлний анхан шат болон соёлын сургалт хамтдаа, хугацаагүй эрхтэй. Түүхийн сургалт үнэгүй." },
+    cta: { en: "Get the Dutch pack", mn: "Голланд хэлний багц авах" },
+    price: { usd: 49, mnt: 169000 },
+    includes: ["dutch-for-beginners-a1", "dutch-culture-and-customs"],
+    image: "/images/dutch/tulips-monet.jpg",
+  },
+  {
+    slug: "spanish-starter",
+    title: { en: "Spanish starter pack", mn: "Испани хэлний багц" },
+    body: { en: "Spanish for Beginners and the culture course together, with lifetime access. The history course is free.", mn: "Испани хэлний анхан шат болон соёлын сургалт хамтдаа, хугацаагүй эрхтэй. Түүхийн сургалт үнэгүй." },
+    cta: { en: "Get the Spanish pack", mn: "Испани хэлний багц авах" },
+    price: { usd: 49, mnt: 169000 },
+    includes: ["spanish-for-beginners-a1", "spanish-culture-and-customs"],
+    image: "/images/spanish/plaza-de-espana.jpg",
   },
 ];
 
