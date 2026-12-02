@@ -1,4 +1,7 @@
 import "server-only";
+import { englishA1 } from "./courses/english-a1-part3";
+import { englishCulture } from "./courses/english-culture";
+import { englishHistory } from "./courses/english-history";
 import { historyIntroduction } from "./courses/history-introduction";
 import { lifeInTheGer } from "./courses/life-in-the-ger";
 import { mongolianA1 } from "./courses/mongolian-a1";
@@ -10,19 +13,51 @@ import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types
 
 export { CATEGORIES };
 
-export const COURSES: Course[] = [mongolianA1, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic];
+export const COURSES: Course[] = [mongolianA1, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishCulture, englishHistory];
 
-/** Every paid course in one order. The backend (app/learn_catalog.py) holds the real price and unlocks each course. */
-export const BUNDLE = {
-  slug: "all-courses",
-  title: { en: "All courses", mn: "Бүх сургалт" } satisfies Bi,
-  price: { usd: 100 },
-  includes: ["mongolian-for-beginners-a1", "traditional-script-first-steps", "life-in-the-ger", "mongolian-music-and-arts"],
-  image: "/images/riders-steppe.jpg",
-};
+export interface Bundle {
+  slug: string;
+  title: Bi;
+  body: Bi;
+  cta: Bi;
+  price: { usd: number; mnt?: number };
+  includes: string[];
+  image: string;
+}
 
-export function bundleCourses(): Course[] {
-  return BUNDLE.includes.map((slug) => COURSES.find((c) => c.slug === slug)!).filter(Boolean);
+/** Course bundles. The backend (app/learn_catalog.py) holds the real price and unlocks each course. */
+export const BUNDLES: Bundle[] = [
+  {
+    slug: "all-courses",
+    title: { en: "All courses", mn: "Бүх сургалт" },
+    body: { en: "Every paid Mongolian course in one payment, with lifetime access to each.", mn: "Монголын бүх төлбөртэй сургалт нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
+    cta: { en: "Get all courses", mn: "Бүх сургалтыг авах" },
+    // ₮345,000 ≈ $100 at the rate the single-course tögrög prices use (about ₮3,460 per $).
+    price: { usd: 100, mnt: 345000 },
+    includes: ["mongolian-for-beginners-a1", "traditional-script-first-steps", "life-in-the-ger", "mongolian-music-and-arts"],
+    image: "/images/riders-steppe.jpg",
+  },
+  {
+    slug: "english-starter",
+    title: { en: "English starter pack", mn: "Англи хэлний багц" },
+    body: { en: "English for Beginners and the culture course together, with lifetime access. The history course is free.", mn: "Англи хэлний анхан шат болон соёлын сургалт хамтдаа, хугацаагүй эрхтэй. Түүхийн сургалт үнэгүй." },
+    cta: { en: "Get the English pack", mn: "Англи хэлний багц авах" },
+    // Owner's choice (2026-12-02): $39 + $15 separately, $49 together.
+    price: { usd: 49, mnt: 169000 },
+    includes: ["english-for-beginners-a1", "english-speaking-world-culture"],
+    image: "/images/english/london-thames.jpg",
+  },
+];
+
+/** The original all-courses bundle. */
+export const BUNDLE = BUNDLES[0]!;
+
+export function getBundle(slug: string): Bundle | undefined {
+  return BUNDLES.find((b) => b.slug === slug);
+}
+
+export function bundleCourses(bundle: Bundle = BUNDLE): Course[] {
+  return bundle.includes.map((slug) => COURSES.find((c) => c.slug === slug)!).filter(Boolean);
 }
 
 export function getCategory(slug: string): Category | undefined {

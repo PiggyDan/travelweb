@@ -14,7 +14,10 @@ export interface Bi {
   mn: string;
 }
 
-export type CategorySlug = "language" | "culture" | "history" | "script" | "arts";
+export type CategorySlug = "language" | "culture" | "history" | "script" | "arts" | "english";
+
+/** The language a course teaches or is about (BCP 47 code). Mongolian unless a course says otherwise. */
+export type Subject = "mn" | "en" | "zh" | "ko" | "ru";
 
 export type Level = "A1" | "A2" | "B1" | "Intro";
 
@@ -31,17 +34,23 @@ export interface Category {
 }
 
 export interface VocabularyItem {
+  /** The word in the language being learned (Mongolian in the Mongolian courses, despite the name). */
   mn: string;
-  /** Latin transliteration as a reading aid; not an official romanization standard. */
+  /** Reading aid: Latin transliteration for Mongolian, a Cyrillic sound guide for English, and so on. */
   latin: string;
   en: string;
+  /** Meaning in both platform languages; when set, shown instead of `en`. */
+  meaning?: Bi;
   note?: Bi;
 }
 
 export interface ExampleSentence {
+  /** The sentence in the language being learned. */
   mn: string;
   latin: string;
   en: string;
+  /** Translation in both platform languages; when set, shown instead of `en`. */
+  meaning?: Bi;
 }
 
 export interface Letter {
@@ -133,6 +142,8 @@ export interface Price {
 export interface Course {
   slug: string;
   category: CategorySlug;
+  /** The language this course teaches or is about; defaults to Mongolian. */
+  subject?: Subject;
   level: Level;
   /** "in-development" courses are announced in the catalogue but can't be enrolled in yet. */
   status: "published" | "in-development";

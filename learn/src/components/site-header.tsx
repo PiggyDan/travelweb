@@ -33,13 +33,14 @@ export function SiteHeader() {
     { path: "/history", label: d.nav.history },
     { path: "/culture", label: d.nav.culture },
     { path: "/arts", label: d.nav.arts },
+    { path: "/english", label: d.nav.english },
     { path: "/pricing", label: d.nav.pricing },
   ];
   const active = (path: string) => pathname === href(locale, path) || pathname.startsWith(`${href(locale, path)}/`);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
-      <div className="container-page flex h-16 items-center gap-6">
+      <div className="container-page flex h-16 items-center gap-4 2xl:gap-6">
         <Link href={href(locale)} className="flex shrink-0 items-center gap-2.5" aria-label="Steppeum Learn">
           <Image src="/steppeum-icon.png" alt="" width={30} height={30} className="size-[30px]" />
           <span className="font-display text-[1.15rem] tracking-tight text-ink">
@@ -47,9 +48,9 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="hidden flex-1 items-center gap-0.5 xl:flex">
           {/* Steppeum tours on the main site. */}
-          <a href={toursUrl(site.mainSite, locale)} className="rounded-full px-3 py-1.5 text-[0.85rem] font-medium text-ink-2 transition-colors hover:text-ink">
+          <a href={toursUrl(site.mainSite, locale)} className="rounded-full px-2 py-1.5 text-[0.85rem] font-medium whitespace-nowrap text-ink-2 transition-colors hover:text-ink 2xl:px-3">
             {d.nav.tours}
           </a>
           {links.map((link) => (
@@ -58,7 +59,7 @@ export function SiteHeader() {
               href={href(locale, link.path)}
               aria-current={active(link.path) ? "page" : undefined}
               className={cn(
-                "rounded-full px-3 py-1.5 text-[0.85rem] font-medium text-ink-2 transition-colors hover:text-ink",
+                "rounded-full px-2 py-1.5 text-[0.85rem] font-medium whitespace-nowrap text-ink-2 transition-colors hover:text-ink 2xl:px-3",
                 active(link.path) && "bg-paper-2 text-ink",
               )}
             >
@@ -70,11 +71,11 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <LanguageSwitcher />
           {!signedIn && (
-            <Link href={href(locale, "/login")} className="hidden px-3 text-[0.85rem] font-medium text-ink-2 hover:text-ink sm:inline">
+            <Link href={href(locale, "/login")} className="hidden px-3 text-[0.85rem] font-medium whitespace-nowrap text-ink-2 hover:text-ink sm:inline">
               {d.nav.signIn}
             </Link>
           )}
-          <Link href={href(locale, signedIn ? "/dashboard" : "/register")} className="btn btn-primary hidden min-h-10 px-4 text-[0.82rem] sm:inline-flex">
+          <Link href={href(locale, signedIn ? "/dashboard" : "/register")} className="btn btn-primary hidden min-h-10 px-4 text-[0.82rem] whitespace-nowrap sm:inline-flex">
             {signedIn ? d.nav.myLearning : d.nav.register}
             {signedIn && session.me.unreadNotifications > 0 && (
               <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-ochre px-1.5 text-[0.7rem] text-paper">{session.me.unreadNotifications}</span>
@@ -82,7 +83,7 @@ export function SiteHeader() {
           </Link>
           <button
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-line-2 lg:hidden"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-line-2 xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? d.nav.close : d.nav.menu}
@@ -94,7 +95,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-line bg-paper lg:hidden">
+        <nav id="mobile-nav" aria-label="Main" className="border-t border-line bg-paper xl:hidden">
           <ul className="container-page grid gap-1 py-4">
             <li>
               <a href={toursUrl(site.mainSite, locale)} className="block rounded-lg px-3 py-2.5 text-base font-medium text-ink hover:bg-paper-2">

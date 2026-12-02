@@ -58,4 +58,15 @@ export const CATEGORIES: Category[] = [
     image: "/images/naadam-ceremony.jpg",
     imageAlt: bi("The Naadam opening ceremony", "Наадмын нээлтийн ёслол"),
   },
+  {
+    slug: "english",
+    title: bi("English", "Англи хэл"),
+    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    description: bi(
+      "Start English from zero: the alphabet, everyday phrases and basic grammar, plus the customs and history of the English-speaking world.",
+      "Англи хэлийг тэгээс эхлүүлээрэй: цагаан толгой, өдөр тутмын хэллэг, үндсэн дүрэм, мөн англи хэлтэй орнуудын ёс заншил, түүх.",
+    ),
+    image: "/images/english/trafalgar-square.jpg",
+    imageAlt: bi("Trafalgar Square in London", "Лондонгийн Трафальгарын талбай"),
+  },
 ];

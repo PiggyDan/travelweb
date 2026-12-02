@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardCheckout, CheckoutForm } from "@/components/order-ui";
-import { BUNDLE } from "@/content/catalog";
 import { backendGet, getMe } from "@/lib/backend";
 import { getDictionary } from "@/lib/dictionary";
 import { formatPrice, href, t } from "@/lib/i18n";
@@ -28,16 +27,16 @@ interface PaymentOptions {
 export default async function CheckoutPage({ params }: PageProps<"/[locale]/checkout/[courseSlug]">) {
   const locale = await resolveLocale(params);
   const slug = (await params).courseSlug;
-  const [single, bundle] = await Promise.all([pricedCourse(slug), pricedBundle()]);
-  // What is being bought: one course, or the all-courses bundle (which unlocks each of its courses).
+  const [single, bundle] = await Promise.all([pricedCourse(slug), pricedBundle(slug)]);
+  // What is being bought: one course, or a bundle (which unlocks each of its courses).
   const course =
-    slug === BUNDLE.slug
+    bundle
       ? { slug: bundle.slug, title: bundle.title, image: bundle.image, price: bundle.price, includes: bundle.includes, page: "/my-learning" }
       : single && single.status === "published" && single.price
         ? { slug: single.slug, title: single.title, image: single.image, price: single.price, includes: [single.slug], page: `/courses/${single.slug}` }
         : notFound();
   const d = getDictionary(locale);
-  const price = formatPrice(course.price);
+  const price = formatPrice(course.price, locale);
   const [me, options] = await Promise.all([getMe(), backendGet<PaymentOptions>(`/api/learn/courses/${course.slug}/payment-options`)]);
   const enrolled = course.includes.every((s) => me?.enrollments.includes(s));
   const here = href(locale, `/checkout/${course.slug}`);
@@ -60,7 +59,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
             </h2>
             <p className="mt-2 mb-5 text-sm text-ink-2">{d.checkout.cardBody}</p>
             {me ? (
-              <CardCheckout courseSlug={course.slug} priceLabel={price.primary} />
+              <CardCheckout courseSlug={course.slug} priceLabel={price.usd} />
             ) : (
               <div className="flex flex-wrap gap-3">
                 <Link href={`${href(locale, "/register")}?next=${encodeURIComponent(here)}`} className="btn btn-primary">
@@ -141,7 +140,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
           <Image src={course.image} alt="" fill sizes="20rem" className="object-cover" />
         </div>
         <p className="mt-4 text-sm text-ink">{t(course.title, locale)}</p>
-        {course.slug === BUNDLE.slug && (
+        {bundle && (
           <ul className="mt-3 space-y-1.5 text-xs text-ink-2">
             {bundle.courses.map((c) => (
               <li key={c.slug} className="flex gap-1.5">

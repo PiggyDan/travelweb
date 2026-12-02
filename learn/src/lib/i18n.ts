@@ -29,6 +29,12 @@ export function href(locale: Locale, path = "/"): string {
 }
 
 /** Courses are sold in US dollars only (bank transfer to the USD account), in every language. */
-export function formatPrice(price: { usd: number }) {
-  return { primary: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(price.usd) };
+/**
+ * A price for display. On the Mongolian site it's the course's fixed tögrög price (set by the owner,
+ * the same amount the backend charges in MNT, no exchange rate), with US dollars where none is set.
+ */
+export function formatPrice(price: { usd: number; mnt?: number }, locale?: Locale) {
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(price.usd);
+  const primary = locale === "mn" && price.mnt ? `${new Intl.NumberFormat("en-US").format(price.mnt)}₮` : usd;
+  return { primary, usd };
 }

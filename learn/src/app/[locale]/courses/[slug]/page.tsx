@@ -35,7 +35,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   const d = getDictionary(locale);
   const category = getCategory(course.category)!;
   const soon = course.status === "in-development";
-  const price = course.price ? formatPrice(course.price) : null;
+  const price = course.price ? formatPrice(course.price, locale) : null;
   const firstFree = flatLessons(course).find((x) => x.lesson.free && x.lesson.status === "draft");
 
   const jsonLd = {

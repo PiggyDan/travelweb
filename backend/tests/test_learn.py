@@ -215,3 +215,31 @@ def test_bundle_keeps_existing_enrollments(admin):
     submit(c, bref, "TX-BUNDLE", receipt=None)
     admin.post(f"/api/hub/learn/orders/{staff_id(admin, bref)}/approve")
     assert len(c.get("/api/learn/me").json()["enrollments"]) == 4
+
+
+@pytest.mark.parametrize("slug,usd,mnt", [("english-for-beginners-a1", "39.00", "135000.00"),
+                                          ("english-speaking-world-culture", "15.00", "52000.00"),
+                                          ("all-courses", "100.00", "345000.00")])
+def test_english_and_bundle_prices_come_from_the_server(slug, usd, mnt, monkeypatch):
+    c = student(f"p-{slug[:12]}@example.com")
+    r = c.post("/api/learn/orders", json={"courseSlug": slug, "currency": "USD"})
+    assert r.status_code == 201 and float(r.json()["amount"]) == float(usd)
+    monkeypatch.setattr(get_settings(), "learn_bank_mnt_account", "5000000000")
+    c2 = student(f"m-{slug[:12]}@example.com")
+    r = c2.post("/api/learn/orders", json={"courseSlug": slug, "currency": "MNT"})
+    assert r.status_code == 201 and float(r.json()["amount"]) == float(mnt)
+
+
+def test_free_english_history_course_cannot_be_ordered():
+    c = student("eh@example.com")
+    assert c.post("/api/learn/orders", json={"courseSlug": "story-of-english-introduction", "currency": "USD"}).status_code in (404, 422)
+
+
+def test_english_pack_unlocks_both_english_courses(admin):
+    c = student("englishpack@example.com")
+    order = c.post("/api/learn/orders", json={"courseSlug": "english-starter", "currency": "USD"})
+    assert order.status_code == 201 and float(order.json()["amount"]) == 49.0
+    ref = order.json()["reference"]
+    assert submit(c, ref).status_code == 200
+    assert admin.post(f"/api/hub/learn/orders/{staff_id(admin, ref)}/approve").json()["enrolled"] is True
+    assert sorted(c.get("/api/learn/me").json()["enrollments"]) == ["english-for-beginners-a1", "english-speaking-world-culture"]

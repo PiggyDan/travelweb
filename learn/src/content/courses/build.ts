@@ -46,3 +46,16 @@ export function youtube(id: string, title: Bi, channel: string): Media {
 export function commonsAudio(mp3: string, title: Bi, credit: string, page: string): Media {
   return { kind: "audio", url: mp3, title, credit, source: page };
 }
+
+/**
+ * Courses that teach another language to Mongolian speakers: a word with a sound guide (in Mongolian
+ * Cyrillic, a rough reading aid, not exact pronunciation), a short English gloss and its Mongolian meaning.
+ */
+export function w(word: string, reading: string, en: string, mn: string): VocabularyItem {
+  return { mn: word, latin: reading, en, meaning: bi(en, mn) };
+}
+
+/** An example sentence in the language being learned, with its sound guide and Mongolian translation. */
+export function ex(sentence: string, reading: string, mn: string): ExampleSentence {
+  return { mn: sentence, latin: reading, en: mn, meaning: bi(mn, mn) };
+}

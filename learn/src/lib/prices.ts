@@ -1,5 +1,5 @@
 import "server-only";
-import { BUNDLE, COURSES } from "@/content/catalog";
+import { BUNDLES, COURSES, type Bundle } from "@/content/catalog";
 import { TOURS } from "@/content/tours";
 import type { Course } from "@/content/types";
 
@@ -41,11 +41,20 @@ export async function pricedCourse(slug: string): Promise<Course | undefined> {
   return (await pricedCourses()).find((c) => c.slug === slug);
 }
 
-/** The all-courses bundle at its current price, with its courses at theirs. */
-export async function pricedBundle() {
+function pricedB(bundle: Bundle, map: PriceMap) {
+  const courses = bundle.includes.map((slug) => COURSES.find((c) => c.slug === slug)!).filter(Boolean).map((c) => priced(c, map));
+  const usd = map.courses[bundle.slug];
+  return { ...bundle, price: usd ? { ...bundle.price, usd } : bundle.price, courses };
+}
+
+/** Every bundle at its current price, with its courses at theirs. */
+export async function pricedBundles() {
   const map = await getPriceMap();
-  const courses = BUNDLE.includes.map((slug) => COURSES.find((c) => c.slug === slug)!).filter(Boolean).map((c) => priced(c, map));
-  return { ...BUNDLE, price: { usd: map.courses[BUNDLE.slug] ?? BUNDLE.price.usd }, courses };
+  return BUNDLES.map((b) => pricedB(b, map));
+}
+
+export async function pricedBundle(slug: string) {
+  return (await pricedBundles()).find((b) => b.slug === slug);
 }
 
 /** The homepage tour teasers with their current "from" prices on steppeum.com. */

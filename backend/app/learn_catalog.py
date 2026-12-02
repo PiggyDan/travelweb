@@ -33,9 +33,17 @@ COURSES: dict[str, CoursePrice] = {
                     {"USD": Decimal("30.00"), "MNT": Decimal("104000.00")}),
         # Every paid course at once (owner's price, 2026-11-30): $100 instead of $104.
         CoursePrice("all-courses", "All courses bundle",
-                    {"USD": Decimal("100.00")},
+                    {"USD": Decimal("100.00"), "MNT": Decimal("345000.00")},
                     includes=("mongolian-for-beginners-a1", "traditional-script-first-steps", "life-in-the-ger",
                               "mongolian-music-and-arts")),
+        # English courses for Mongolian speakers (owner's prices, 2026-12-02). The history course is free.
+        CoursePrice("english-for-beginners-a1", "English for Beginners — A1",
+                    {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
+        CoursePrice("english-speaking-world-culture", "The English-Speaking World: Culture and Customs",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("english-starter", "English starter pack",
+                    {"USD": Decimal("49.00"), "MNT": Decimal("169000.00")},
+                    includes=("english-for-beginners-a1", "english-speaking-world-culture")),
     ]
 }
 

@@ -18,7 +18,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const d = getDictionary(locale);
   const [courses, tours] = await Promise.all([pricedCourses(), pricedTours()]);
   const featured = courses.find((c) => c.featured)!;
-  const price = featured.price ? formatPrice(featured.price) : null;
+  const price = featured.price ? formatPrice(featured.price, locale) : null;
 
   return (
     <>

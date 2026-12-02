@@ -4,7 +4,8 @@ import type { Locale } from "@/content/types";
 const en = {
   nav: {
     explore: "Explore",
-    language: "Language",
+    language: "Mongolian",
+    english: "English",
     script: "Script",
     history: "History",
     culture: "Culture",
@@ -126,6 +127,8 @@ const en = {
     plannedBody: "It will appear here once it's ready. Meanwhile, continue with the lessons that are available.",
     back: "Back to the course",
     word: "Mongolian",
+    listen: "Listen",
+    subjects: { mn: "Mongolian", en: "English", zh: "Chinese", ko: "Korean", ru: "Russian" },
     reading: "Reading",
     meaning: "Meaning",
   },
@@ -341,7 +344,8 @@ const mn: Dictionary = {
   nav: {
     tours: "Аялал",
     explore: "Сургалтууд",
-    language: "Хэл",
+    language: "Монгол хэл",
+    english: "Англи хэл",
     script: "Монгол бичиг",
     history: "Түүх",
     culture: "Соёл",
@@ -462,6 +466,8 @@ const mn: Dictionary = {
     plannedBody: "Бэлэн болмогц энд гарна. Энэ хооронд бэлэн хичээлүүдээ үргэлжлүүлээрэй.",
     back: "Сургалт руу буцах",
     word: "Монгол",
+    listen: "Сонсох",
+    subjects: { mn: "Монгол", en: "Англи", zh: "Хятад", ko: "Солонгос", ru: "Орос" },
     reading: "Дуудлага",
     meaning: "Утга",
   },
