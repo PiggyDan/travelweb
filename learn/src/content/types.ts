@@ -14,7 +14,7 @@ export interface Bi {
   mn: string;
 }
 
-export type CategorySlug = "language" | "culture" | "history" | "script" | "arts" | "english";
+export type CategorySlug = "language" | "culture" | "history" | "script" | "arts" | "english" | "chinese" | "korean" | "russian";
 
 /** The language a course teaches or is about (BCP 47 code). Mongolian unless a course says otherwise. */
 export type Subject = "mn" | "en" | "zh" | "ko" | "ru";

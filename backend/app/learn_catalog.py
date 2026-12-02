@@ -44,6 +44,28 @@ COURSES: dict[str, CoursePrice] = {
         CoursePrice("english-starter", "English starter pack",
                     {"USD": Decimal("49.00"), "MNT": Decimal("169000.00")},
                     includes=("english-for-beginners-a1", "english-speaking-world-culture")),
+        # Chinese, Korean and Russian, same prices as English (owner, 2026-12-02).
+        CoursePrice("chinese-for-beginners-a1", "Chinese for Beginners — A1",
+                    {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
+        CoursePrice("chinese-culture-and-customs", "Chinese Culture and Customs",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("chinese-starter", "Chinese starter pack",
+                    {"USD": Decimal("49.00"), "MNT": Decimal("169000.00")},
+                    includes=("chinese-for-beginners-a1", "chinese-culture-and-customs")),
+        CoursePrice("korean-for-beginners-a1", "Korean for Beginners — A1",
+                    {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
+        CoursePrice("korean-culture-and-customs", "Korean Culture and Customs",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("korean-starter", "Korean starter pack",
+                    {"USD": Decimal("49.00"), "MNT": Decimal("169000.00")},
+                    includes=("korean-for-beginners-a1", "korean-culture-and-customs")),
+        CoursePrice("russian-for-beginners-a1", "Russian for Beginners — A1",
+                    {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
+        CoursePrice("russian-culture-and-customs", "Russian Culture and Customs",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("russian-starter", "Russian starter pack",
+                    {"USD": Decimal("49.00"), "MNT": Decimal("169000.00")},
+                    includes=("russian-for-beginners-a1", "russian-culture-and-customs")),
     ]
 }
 

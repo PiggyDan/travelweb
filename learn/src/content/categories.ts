@@ -1,4 +1,4 @@
-import type { Bi, Category } from "./types";
+import type { Bi, Category, CategorySlug } from "./types";
 
 const bi = (en: string, mn: string): Bi => ({ en, mn });
 
@@ -69,4 +69,41 @@ export const CATEGORIES: Category[] = [
     image: "/images/english/trafalgar-square.jpg",
     imageAlt: bi("Trafalgar Square in London", "Лондонгийн Трафальгарын талбай"),
   },
+  {
+    slug: "chinese",
+    title: bi("Chinese", "Хятад хэл"),
+    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    description: bi(
+      "Start Mandarin Chinese from zero: pinyin and the four tones, your first characters and everyday phrases, plus Chinese customs and history.",
+      "Хятад хэлийг тэгээс эхлүүлээрэй: пиньинь ба дөрвөн ая, анхны ханз, өдөр тутмын хэллэг, мөн Хятадын ёс заншил, түүх.",
+    ),
+    image: "/images/chinese/great-wall.jpg",
+    imageAlt: bi("The Great Wall of China", "Хятадын цагаан хэрэм"),
+  },
+  {
+    slug: "korean",
+    title: bi("Korean", "Солонгос хэл"),
+    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    description: bi(
+      "Start Korean from zero: read Hangul in a few days, say your first phrases and learn the polite forms, plus Korean customs and history.",
+      "Солонгос хэлийг тэгээс эхлүүлээрэй: хангылыг хэдхэн хоногт уншиж, анхны хэллэг, хүндэтгэлийн хэлбэрээ сурч, мөн Солонгосын ёс заншил, түүхтэй танилцаарай.",
+    ),
+    image: "/images/korean/bukchon.jpg",
+    imageAlt: bi("Bukchon Hanok Village in Seoul", "Сөүлийн Бүкчон ханок тосгон"),
+  },
+  {
+    slug: "russian",
+    title: bi("Russian", "Орос хэл"),
+    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    description: bi(
+      "Start Russian from zero, with a head start: you already read Cyrillic. Everyday phrases, the basics of grammar, plus Russian customs and history.",
+      "Орос хэлийг тэгээс эхлүүлээрэй, гэхдээ та кирилл үсэг аль хэдийн уншдаг тул давуу талтай. Өдөр тутмын хэллэг, дүрмийн үндэс, мөн Оросын ёс заншил, түүх.",
+    ),
+    image: "/images/russian/st-basil.jpg",
+    imageAlt: bi("St Basil's Cathedral in Moscow", "Москвагийн Василий Блаженный сүм"),
+  },
 ];
+
+/** Courses in other languages (taught to Mongolian speakers); the rest are about Mongolia. */
+export const LANGUAGE_SLUGS: CategorySlug[] = ["english", "chinese", "korean", "russian"];
+export const isLanguageCategory = (slug: CategorySlug) => LANGUAGE_SLUGS.includes(slug);

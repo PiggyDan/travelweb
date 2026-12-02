@@ -6,6 +6,7 @@ const en = {
     explore: "Explore",
     language: "Mongolian",
     english: "English",
+    languages: "Languages",
     script: "Script",
     history: "History",
     culture: "Culture",
@@ -205,6 +206,12 @@ const en = {
     resetMissing: "This page needs the link from your reset email. Ask for a new one if it has expired.",
     backToSignIn: "Back to sign in",
   },
+  languages: {
+    eyebrow: "For Mongolian speakers",
+    title: "Learn a new language",
+    lead: "Beginner courses in English, Chinese, Korean and Russian, explained in Mongolian. Each language has a beginner course, a culture course and a free history course.",
+    homeTitle: "Learn a new language",
+  },
   pricing: {
     title: "Simple, fair pricing",
     lead: "Pay once for a course and keep it. Pay by card and start straight away. All sales are final.",
@@ -346,6 +353,7 @@ const mn: Dictionary = {
     explore: "Сургалтууд",
     language: "Монгол хэл",
     english: "Англи хэл",
+    languages: "Гадаад хэл",
     script: "Монгол бичиг",
     history: "Түүх",
     culture: "Соёл",
@@ -543,6 +551,12 @@ const mn: Dictionary = {
     resetDone: "Нууц үг тань солигдлоо. Шинэ нууц үгээрээ нэвтэрнэ үү.",
     resetMissing: "Энэ хуудсанд шинэчлэх имэйл дэх холбоос хэрэгтэй. Хугацаа нь дууссан бол шинээр хүсээрэй.",
     backToSignIn: "Нэвтрэх рүү буцах",
+  },
+  languages: {
+    eyebrow: "Монгол хэлтэй хүмүүст",
+    title: "Шинэ хэл сураарай",
+    lead: "Англи, хятад, солонгос, орос хэлний анхан шатны сургалт, монгол тайлбартай. Хэл бүр анхан шатны сургалт, соёлын сургалт, үнэгүй түүхийн сургалттай.",
+    homeTitle: "Шинэ хэл сураарай",
   },
   pricing: {
     title: "Энгийн, шударга үнэ",

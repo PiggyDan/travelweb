@@ -1,5 +1,11 @@
 import "server-only";
+import { chineseA1 } from "./courses/chinese-a1-part2";
+import { chineseCulture, chineseHistory } from "./courses/chinese-culture-history";
 import { englishA1 } from "./courses/english-a1-part3";
+import { koreanA1 } from "./courses/korean-a1";
+import { koreanCulture, koreanHistory } from "./courses/korean-culture-history";
+import { russianA1 } from "./courses/russian-a1";
+import { russianCulture, russianHistory } from "./courses/russian-culture-history";
 import { englishCulture } from "./courses/english-culture";
 import { englishHistory } from "./courses/english-history";
 import { historyIntroduction } from "./courses/history-introduction";
@@ -13,7 +19,8 @@ import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types
 
 export { CATEGORIES };
 
-export const COURSES: Course[] = [mongolianA1, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishCulture, englishHistory];
+export const COURSES: Course[] = [mongolianA1, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishCulture, englishHistory,
+  chineseA1, chineseCulture, chineseHistory, koreanA1, koreanCulture, koreanHistory, russianA1, russianCulture, russianHistory];
 
 export interface Bundle {
   slug: string;
@@ -46,6 +53,33 @@ export const BUNDLES: Bundle[] = [
     price: { usd: 49, mnt: 169000 },
     includes: ["english-for-beginners-a1", "english-speaking-world-culture"],
     image: "/images/english/london-thames.jpg",
+  },
+  {
+    slug: "chinese-starter",
+    title: { en: "Chinese starter pack", mn: "Хятад хэлний багц" },
+    body: { en: "Chinese for Beginners and the culture course together, with lifetime access. The history course is free.", mn: "Хятад хэлний анхан шат болон соёлын сургалт хамтдаа, хугацаагүй эрхтэй. Түүхийн сургалт үнэгүй." },
+    cta: { en: "Get the Chinese pack", mn: "Хятад хэлний багц авах" },
+    price: { usd: 49, mnt: 169000 },
+    includes: ["chinese-for-beginners-a1", "chinese-culture-and-customs"],
+    image: "/images/chinese/hutong.jpg",
+  },
+  {
+    slug: "korean-starter",
+    title: { en: "Korean starter pack", mn: "Солонгос хэлний багц" },
+    body: { en: "Korean for Beginners and the culture course together, with lifetime access. The history course is free.", mn: "Солонгос хэлний анхан шат болон соёлын сургалт хамтдаа, хугацаагүй эрхтэй. Түүхийн сургалт үнэгүй." },
+    cta: { en: "Get the Korean pack", mn: "Солонгос хэлний багц авах" },
+    price: { usd: 49, mnt: 169000 },
+    includes: ["korean-for-beginners-a1", "korean-culture-and-customs"],
+    image: "/images/korean/seoul-han-river.jpg",
+  },
+  {
+    slug: "russian-starter",
+    title: { en: "Russian starter pack", mn: "Орос хэлний багц" },
+    body: { en: "Russian for Beginners and the culture course together, with lifetime access. The history course is free.", mn: "Орос хэлний анхан шат болон соёлын сургалт хамтдаа, хугацаагүй эрхтэй. Түүхийн сургалт үнэгүй." },
+    cta: { en: "Get the Russian pack", mn: "Орос хэлний багц авах" },
+    price: { usd: 49, mnt: 169000 },
+    includes: ["russian-for-beginners-a1", "russian-culture-and-customs"],
+    image: "/images/russian/kremlin-river.jpg",
   },
 ];
 
