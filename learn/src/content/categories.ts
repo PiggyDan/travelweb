@@ -165,6 +165,11 @@ const ALSO_IN: Record<string, CategorySlug> = {
   "german-art-and-music": "arts",
   "dutch-art": "arts",
   "spanish-art": "arts",
+  // The Mongolian Language page shows the full Mongolian set, like each world language's page.
+  "traditional-script-first-steps": "language",
+  "mongolian-history-introduction": "language",
+  "life-in-the-ger": "language",
+  "mongolian-music-and-arts": "language",
 };
 
 /** Is this course listed under that category (its own, or the one it also appears in)? */
