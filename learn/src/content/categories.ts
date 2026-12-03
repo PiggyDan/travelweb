@@ -140,3 +140,27 @@ export const CATEGORIES: Category[] = [
 /** Courses in other languages (taught to Mongolian speakers); the rest are about Mongolia. */
 export const LANGUAGE_SLUGS: CategorySlug[] = ["english", "chinese", "korean", "russian", "german", "dutch", "spanish"];
 export const isLanguageCategory = (slug: CategorySlug) => LANGUAGE_SLUGS.includes(slug);
+
+/** Courses that also appear in a second category: each language's culture course under Culture,
+ *  and its history course under History. */
+const ALSO_IN: Record<string, CategorySlug> = {
+  "english-speaking-world-culture": "culture",
+  "chinese-culture-and-customs": "culture",
+  "korean-culture-and-customs": "culture",
+  "russian-culture-and-customs": "culture",
+  "german-culture-and-customs": "culture",
+  "dutch-culture-and-customs": "culture",
+  "spanish-culture-and-customs": "culture",
+  "story-of-english-introduction": "history",
+  "chinese-history-introduction": "history",
+  "korean-history-introduction": "history",
+  "russian-history-introduction": "history",
+  "german-history-introduction": "history",
+  "dutch-history-introduction": "history",
+  "spanish-history-introduction": "history",
+};
+
+/** Is this course listed under that category (its own, or the one it also appears in)? */
+export function inCategory(course: { slug: string; category: CategorySlug }, category: string): boolean {
+  return course.category === category || ALSO_IN[course.slug] === category;
+}

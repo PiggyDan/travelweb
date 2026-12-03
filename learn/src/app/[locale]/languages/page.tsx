@@ -17,11 +17,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/language
   return { title: d.languages.title, description: d.languages.lead, alternates: { canonical: `/${locale}/languages` } };
 }
 
-/** English, Chinese, Korean and Russian for Mongolian speakers. */
+/** Every language we teach: Mongolian (for everyone) first, then the world languages for Mongolian speakers. */
 export default async function LanguagesPage({ params }: PageProps<"/[locale]/languages">) {
   const locale = await resolveLocale(params);
   const d = getDictionary(locale);
-  const languages = LANGUAGE_SLUGS.map((slug) => CATEGORIES.find((c) => c.slug === slug)!);
+  const languages = (["language", ...LANGUAGE_SLUGS] as const).map((slug) => CATEGORIES.find((c) => c.slug === slug)!);
   return (
     <>
       <PageIntro eyebrow={d.languages.eyebrow} title={d.languages.title} lead={d.languages.lead} />

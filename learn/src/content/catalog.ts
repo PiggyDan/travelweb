@@ -19,7 +19,7 @@ import { lifeInTheGer } from "./courses/life-in-the-ger";
 import { mongolianA1 } from "./courses/mongolian-a1";
 import { mongolianMusic } from "./courses/mongolian-music";
 import { traditionalScript } from "./courses/traditional-script";
-import { CATEGORIES } from "./categories";
+import { CATEGORIES, inCategory } from "./categories";
 import type { CourseOutline } from "./outline";
 import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types";
 
@@ -137,7 +137,7 @@ export function getCourse(slug: string): Course | undefined {
 }
 
 export function coursesIn(category: CategorySlug): Course[] {
-  return COURSES.filter((c) => c.category === category);
+  return COURSES.filter((c) => inCategory(c, category));
 }
 
 /** All lessons of a course in reading order, with their module. */

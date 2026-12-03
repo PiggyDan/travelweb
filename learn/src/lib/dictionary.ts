@@ -214,10 +214,11 @@ const en = {
     startHere: "Start here: free first lessons",
   },
   languages: {
-    eyebrow: "For Mongolian speakers",
+    eyebrow: "Eight languages",
     title: "Learn a new language",
-    lead: "Beginner courses in English, Chinese, Korean, Russian, German, Dutch and Spanish, explained in Mongolian. Each language has a beginner course, a culture course and a free history course.",
+    lead: "Mongolian for learners everywhere, explained in English. And beginner courses in English, Chinese, Korean, Russian, German, Dutch and Spanish, explained in Mongolian. Each language has a beginner course, a culture course and a free history course.",
     homeTitle: "Learn a new language",
+    homeLead: "Beginner courses in English, Chinese, Korean, Russian, German, Dutch and Spanish, explained in Mongolian. Each language has a beginner course, a culture course and a free history course.",
   },
   pricing: {
     title: "Simple, fair pricing",
@@ -567,10 +568,11 @@ const mn: Dictionary = {
     startHere: "Эндээс эхлээрэй: эхний хичээлүүд үнэгүй",
   },
   languages: {
-    eyebrow: "Монгол хэлтэй хүмүүст",
+    eyebrow: "Найман хэл",
     title: "Шинэ хэл сураарай",
-    lead: "Англи, хятад, солонгос, орос, герман, голланд, испани хэлний анхан шатны сургалт, монгол тайлбартай. Хэл бүр анхан шатны сургалт, соёлын сургалт, үнэгүй түүхийн сургалттай.",
+    lead: "Гадаадынханд зориулсан монгол хэл, англи тайлбартай. Мөн англи, хятад, солонгос, орос, герман, голланд, испани хэлний анхан шатны сургалт, монгол тайлбартай. Хэл бүр анхан шатны сургалт, соёлын сургалт, үнэгүй түүхийн сургалттай.",
     homeTitle: "Шинэ хэл сураарай",
+    homeLead: "Англи, хятад, солонгос, орос, герман, голланд, испани хэлний анхан шатны сургалт, монгол тайлбартай. Хэл бүр анхан шатны сургалт, соёлын сургалт, үнэгүй түүхийн сургалттай.",
   },
   pricing: {
     title: "Энгийн, шударга үнэ",

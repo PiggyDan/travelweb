@@ -116,7 +116,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             {d.home.viewAll}
           </Link>
         </div>
-        <p className="mt-3 max-w-2xl text-ink-2">{d.languages.lead}</p>
+        <p className="mt-3 max-w-2xl text-ink-2">{d.languages.homeLead}</p>
         <CategoryTiles categories={LANGUAGE_SLUGS.map((slug) => CATEGORIES.find((c) => c.slug === slug)!)} locale={locale} columns={4} />
       </section>
 

@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CATEGORIES } from "@/content/categories";
+import { CATEGORIES, inCategory } from "@/content/categories";
 import { outlineLessons, type CourseOutline } from "@/content/outline";
 import type { Bi, Subject } from "@/content/types";
 import { formatPrice, href, t } from "@/lib/i18n";
@@ -35,7 +35,7 @@ export function ExploreBrowser({ courses, initialCategory = "all" }: { courses: 
   const results = useMemo(() => {
     const q = filter.q.trim().toLowerCase();
     return courses.filter((c) => {
-      if (filter.category !== "all" && c.category !== filter.category) return false;
+      if (filter.category !== "all" && !inCategory(c, filter.category)) return false;
       if (filter.level !== "all" && c.level !== filter.level) return false;
       if (filter.language !== "all" && (c.subject ?? "mn") !== filter.language) return false;
       if (filter.status === "available" && c.status !== "published") return false;

@@ -28,7 +28,6 @@ export function SiteHeader() {
 
   const links = [
     { path: "/explore", label: d.nav.explore },
-    { path: "/language", label: d.nav.language },
     { path: "/script", label: d.nav.script },
     { path: "/history", label: d.nav.history },
     { path: "/culture", label: d.nav.culture },
