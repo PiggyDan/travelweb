@@ -36,8 +36,11 @@ function rentalDays(start: string, end: string): number {
   return Number.isFinite(ms) && ms >= 0 ? Math.max(1, Math.round(ms / 86_400_000)) : 0;
 }
 
+const VEHICLE_TYPES = ["4x4 SUV", "Car", "Van or minibus", "No preference"];
+
 /**
- * Ask for a self-drive vehicle. Saved as a `rental` booking request (staff see it under Orders, type
+ * Ask for a self-drive vehicle. With no vehicles yet (early requests), the customer picks a vehicle type
+ * instead, and staff contact them once booking opens. Saved as a `rental` booking request (staff see it under Orders, type
  * Rental); nothing is charged online. Staff confirm availability, the price and the deposit by email.
  */
 export function RentalRequestForm({
@@ -66,6 +69,7 @@ export function RentalRequestForm({
   const [place, setPlace] = useState(pickup[0]?.slug ?? "");
   const [chosen, setChosen] = useState<string[]>([]);
 
+  const early = vehicles.length === 0;
   const vehicle = vehicles.find((v) => v.slug === vehicleSlug);
   const days = rentalDays(start, end);
   const perDay = vehicle ? (vehicle.longRental && days >= vehicle.longRental.fromDays ? vehicle.longRental.pricePerDayUsd : vehicle.pricePerDayUsd) : 0;
@@ -89,12 +93,14 @@ export function RentalRequestForm({
     const age = text("age");
     if (age) details.driverAge = age;
     if (estimate !== undefined) details.estimateUsd = String(estimate);
+    const wanted = text("vehicleType");
+    if (early && wanted) details.vehicleType = wanted;
 
     setStatus({ kind: "pending" });
     const result = await submitBookingRequest({
       kind: "rental",
-      itemSlug: vehicle?.slug,
-      itemTitle: vehicle ? `Rental: ${vehicle.name}` : undefined,
+      itemSlug: early ? "self-drive" : vehicle?.slug,
+      itemTitle: early ? "Rental: early request" : vehicle ? `Rental: ${vehicle.name}` : undefined,
       partnerSlug: "jk-mechanic",
       startDate: start || undefined,
       endDate: end || undefined,
@@ -120,7 +126,9 @@ export function RentalRequestForm({
         <h3 className="mt-5 font-display text-3xl font-light">{tx("Thank you, your request is in.")}</h3>
         <p className="mt-4 text-sky-100">
           {tx("Your reference is")} <strong className="text-white">{status.reference}</strong>.{" "}
-          {tx("We'll check the vehicle is free and reply by email with the price and the deposit. Nothing is charged until you agree.")}
+          {early
+            ? tx("We'll contact you by email as soon as self-drive booking opens. Nothing is charged.")
+            : tx("We'll check the vehicle is free and reply by email with the price and the deposit. Nothing is charged until you agree.")}
         </p>
         <p className="mt-6 text-sky-100">
           {tx("Questions?")}{" "}
@@ -140,15 +148,27 @@ export function RentalRequestForm({
       <p id={`${uid}-required`} className="text-sm text-charcoal-500 sm:col-span-2">
         {tx("Fields marked")} <span className="text-copper-600">*</span> {tx("are required.")}
       </p>
-      <Field id={`${uid}-vehicle`} label={tx("Vehicle")} required className="sm:col-span-2">
-        <Select id={`${uid}-vehicle`} name="vehicle" value={vehicleSlug} onChange={(e) => setVehicleSlug(e.target.value)} required>
-          {vehicles.map((v) => (
-            <option key={v.slug} value={v.slug}>
-              {v.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      {early ? (
+        <Field id={`${uid}-vehicle`} label={tx("Vehicle you'd like")} required className="sm:col-span-2">
+          <Select id={`${uid}-vehicle`} name="vehicleType" defaultValue={VEHICLE_TYPES[0]} required>
+            {VEHICLE_TYPES.map((v) => (
+              <option key={v} value={v}>
+                {tx(v)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : (
+        <Field id={`${uid}-vehicle`} label={tx("Vehicle")} required className="sm:col-span-2">
+          <Select id={`${uid}-vehicle`} name="vehicle" value={vehicleSlug} onChange={(e) => setVehicleSlug(e.target.value)} required>
+            {vehicles.map((v) => (
+              <option key={v.slug} value={v.slug}>
+                {v.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
       <Field id={`${uid}-start`} label={tx("Pick-up date")} required>
         <TextInput id={`${uid}-start`} type="date" min={today} value={start} onChange={(e) => setStart(e.target.value)} required />
       </Field>
@@ -244,7 +264,7 @@ export function RentalRequestForm({
       )}
       <div className="sm:col-span-2">
         <Button type="submit" variant="dark" disabled={status.kind === "pending"} className="w-full sm:w-auto">
-          {status.kind === "pending" ? tx("Sending…") : tx("Request this vehicle")}
+          {status.kind === "pending" ? tx("Sending…") : early ? tx("Send my dates") : tx("Request this vehicle")}
         </Button>
       </div>
     </form>

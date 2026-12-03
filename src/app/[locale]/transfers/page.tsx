@@ -1,6 +1,7 @@
 import { CarFront, Info, PlaneLanding, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import { BookingRequestForm } from "@/components/booking/booking-request-form";
+import { RentalRequestForm } from "@/components/forms/rental-request-form";
 import { VehicleCard } from "@/components/rental/vehicle-card";
 import { PageHero } from "@/components/shared/page-hero";
 import { buttonClasses } from "@/components/ui/button";
@@ -17,15 +18,19 @@ import { getPageImages } from "@/services/content-service";
 const ROUTES = ["airport-city", "city-airport", "city-terelj"] as const;
 const RENTAL_INTRO =
   "Be met at the airport and driven by our team, or take the wheel yourself in a vehicle serviced by our own garage.";
+const RENTAL_SOON_INTRO =
+  "Be met at the airport and driven by our team. Self-drive rental, with vehicles serviced in our own garage, is coming soon.";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/transfers">): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const t = await getDictionary(locale);
-  if (getRental()) {
-    const tx = await getTx();
-    return buildPageMetadata({ locale, path: routes.transfers, title: tx("Getting around Mongolia"), description: tx(RENTAL_INTRO) });
-  }
-  return buildPageMetadata({ locale, path: routes.transfers, title: t.transfers.title, description: t.transfers.body });
+  const tx = await getTx();
+  return buildPageMetadata({
+    locale,
+    path: routes.transfers,
+    title: `${tx("Getting around Mongolia")}: ${t.transfers.title}`,
+    description: tx(getRental() ? RENTAL_INTRO : RENTAL_SOON_INTRO),
+  });
 }
 
 export default async function TransfersPage({ params, searchParams }: PageProps<"/[locale]/transfers">) {
@@ -43,20 +48,16 @@ export default async function TransfersPage({ params, searchParams }: PageProps<
 
   return (
     <>
-      {rental ? (
-        <PageHero translated eyebrow={tr.eyebrow} title={tx("Getting around Mongolia")} description={tx(RENTAL_INTRO)} image={images.journeySky}>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#routes-title" className={buttonClasses("light", "md")}>
-              <PlaneLanding aria-hidden className="size-4" /> {tx("With a driver")}
-            </a>
-            <a href="#self-drive" className={buttonClasses("outline-light", "md")}>
-              <CarFront aria-hidden className="size-4" /> {tx("Drive yourself")}
-            </a>
-          </div>
-        </PageHero>
-      ) : (
-        <PageHero translated eyebrow={tr.eyebrow} title={tr.title} description={tr.body} image={images.journeySky} />
-      )}
+      <PageHero translated eyebrow={tr.eyebrow} title={tx("Getting around Mongolia")} description={tx(rental ? RENTAL_INTRO : RENTAL_SOON_INTRO)} image={images.journeySky}>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href="#routes-title" className={buttonClasses("light", "md")}>
+            <PlaneLanding aria-hidden className="size-4" /> {tx("With a driver")}
+          </a>
+          <a href="#self-drive" className={buttonClasses("outline-light", "md")}>
+            <CarFront aria-hidden className="size-4" /> {tx("Drive yourself")}
+          </a>
+        </div>
+      </PageHero>
 
       <section aria-labelledby="routes-title" className="py-20 sm:py-24">
         <Container>
@@ -103,39 +104,60 @@ export default async function TransfersPage({ params, searchParams }: PageProps<
           </aside>
         </Container>
       </section>
-      {rental && (
-        <section id="self-drive" aria-labelledby="self-drive-title" className="scroll-mt-24 bg-sand-100 py-20 sm:py-24">
-          <Container>
-            <p className="eyebrow text-copper-600">{tx("Drive yourself")}</p>
-            <h2 id="self-drive-title" className="mt-4 max-w-3xl font-display text-4xl font-light text-sky-950 sm:text-5xl">
-              {tx("Self-drive vehicles, serviced in our own garage")}
-            </h2>
-            <p className="mt-5 max-w-2xl leading-relaxed text-charcoal-600">
-              {tx("Every vehicle is maintained by JK Mechanic, our family garage in Ulaanbaatar, and comes with breakdown help wherever you are.")}
-            </p>
-            <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {rental.vehicles.map((v) => (
-                <li key={v.slug}>
-                  <VehicleCard vehicle={v} tx={tx} />
+      <section id="self-drive" aria-labelledby="self-drive-title" className="scroll-mt-24 bg-sand-100 py-20 sm:py-24">
+        <Container>
+          <p className="eyebrow text-copper-600">{tx("Drive yourself")}</p>
+          <h2 id="self-drive-title" className="mt-4 max-w-3xl font-display text-4xl font-light text-sky-950 sm:text-5xl">
+            {rental ? tx("Self-drive vehicles, serviced in our own garage") : tx("Self-drive rental, coming soon")}
+          </h2>
+          <p className="mt-5 max-w-2xl leading-relaxed text-charcoal-600">
+            {tx("Every vehicle is maintained by JK Mechanic, our family garage in Ulaanbaatar, and comes with breakdown help wherever you are.")}
+            {rental ? null : <> {tx("Send us your dates now and we'll contact you as soon as booking opens.")}</>}
+          </p>
+          {rental ? (
+            <>
+              <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {rental.vehicles.map((v) => (
+                  <li key={v.slug}>
+                    <VehicleCard vehicle={v} tx={tx} />
+                  </li>
+                ))}
+              </ul>
+              <ul className="mt-10 grid gap-4 text-sm text-charcoal-600 sm:grid-cols-3">
+                <li className="flex gap-3">
+                  <Wrench aria-hidden className="mt-0.5 size-4 shrink-0 text-copper-600" /> {tx(rental.terms.breakdown)}
                 </li>
-              ))}
-            </ul>
-            <ul className="mt-10 grid gap-4 text-sm text-charcoal-600 sm:grid-cols-3">
-              <li className="flex gap-3">
-                <Wrench aria-hidden className="mt-0.5 size-4 shrink-0 text-copper-600" /> {tx(rental.terms.breakdown)}
-              </li>
-              <li className="flex gap-3">
-                <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-copper-600" />
-                {tx("Drivers from")} {rental.terms.minAge}. {tx(rental.terms.licence)}
-              </li>
-              <li className="flex gap-3">
-                <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-copper-600" /> {tx("Nothing is charged online: we confirm the vehicle, the price and the deposit by email.")}
-              </li>
-            </ul>
-          </Container>
-        </section>
-      )}
-
+                <li className="flex gap-3">
+                  <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-copper-600" />
+                  {tx("Drivers from")} {rental.terms.minAge}. {tx(rental.terms.licence)}
+                </li>
+                <li className="flex gap-3">
+                  <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-copper-600" /> {tx("Nothing is charged online: we confirm the vehicle, the price and the deposit by email.")}
+                </li>
+              </ul>
+            </>
+          ) : (
+            <div className="mt-12 grid gap-14 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <RentalRequestForm vehicles={[]} pickup={[]} extras={[]} minAge={18} />
+              </div>
+              <aside className="lg:col-span-4 lg:col-start-9">
+                <ul className="space-y-5 rounded-[1.75rem] bg-felt-50 p-7 text-sm text-charcoal-600 ring-1 ring-sand-200">
+                  <li className="flex gap-3">
+                    <Wrench aria-hidden className="mt-0.5 size-4 shrink-0 text-copper-600" /> {tx("Serviced in our own garage, with breakdown help.")}
+                  </li>
+                  <li className="flex gap-3">
+                    <CarFront aria-hidden className="mt-0.5 size-4 shrink-0 text-copper-600" /> {tx("Vehicles, prices and rules will be listed here when booking opens.")}
+                  </li>
+                  <li className="flex gap-3">
+                    <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-copper-600" /> {tx("Sending your dates is free and commits you to nothing.")}
+                  </li>
+                </ul>
+              </aside>
+            </div>
+          )}
+        </Container>
+      </section>
     </>
   );
 }

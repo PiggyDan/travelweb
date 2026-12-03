@@ -519,5 +519,18 @@
 "Hybrid": "Хайбрид",
 "Electric": "Цахилгаан",
 "Manual": "Механик",
-"Automatic": "Автомат"
+"Automatic": "Автомат",
+"We'll contact you by email as soon as self-drive booking opens. Nothing is charged.": "Өөрөө жолоодох захиалга нээгдмэгц бид тантай имэйлээр холбогдоно. Төлбөр авахгүй.",
+"Vehicle you'd like": "Хүссэн машин",
+"Send my dates": "Огноогоо илгээх",
+"Self-drive rental, coming soon": "Өөрөө жолоодох түрээс удахгүй",
+"Send us your dates now and we'll contact you as soon as booking opens.": "Огноогоо одоо илгээвэл захиалга нээгдмэгц бид тантай холбогдоно.",
+"Serviced in our own garage, with breakdown help.": "Манай гаражид засвар үйлчилгээ хийгдсэн, эвдрэлийн үед тусламжтай.",
+"Vehicles, prices and rules will be listed here when booking opens.": "Захиалга нээгдэхэд машин, үнэ, нөхцөл энд гарна.",
+"Sending your dates is free and commits you to nothing.": "Огноогоо илгээх нь үнэгүй бөгөөд танд ямар ч үүрэг үүсгэхгүй.",
+"Be met at the airport and driven by our team. Self-drive rental, with vehicles serviced in our own garage, is coming soon.": "Нисэх буудал дээр манай баг угтан авч хүргэж өгнө. Манай гаражид засвар үйлчилгээ хийгдсэн машинаар өөрөө жолоодох түрээс удахгүй нээгдэнэ.",
+"4x4 SUV": "4x4 жийп",
+"Car": "Суудлын машин",
+"Van or minibus": "Микроавтобус",
+"No preference": "Хамаагүй"
 }
