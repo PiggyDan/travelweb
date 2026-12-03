@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { CategoryTiles } from "@/components/category-tiles";
+import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
 import { CATEGORIES, LANGUAGE_SLUGS } from "@/content/categories";
 import { getDictionary } from "@/lib/dictionary";
-import { LOCALES } from "@/lib/i18n";
+import { href, LOCALES } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
 
 export function generateStaticParams() {
@@ -26,6 +27,12 @@ export default async function LanguagesPage({ params }: PageProps<"/[locale]/lan
       <PageIntro eyebrow={d.languages.eyebrow} title={d.languages.title} lead={d.languages.lead} />
       <div className="container-page pb-20">
         <CategoryTiles categories={languages} locale={locale} columns={4} />
+        <p className="mt-10 text-ink-2">
+          {d.guides.lead}{" "}
+          <Link href={href(locale, "/guides")} className="font-semibold text-accent hover:underline">
+            {d.guides.title} →
+          </Link>
+        </p>
       </div>
     </>
   );

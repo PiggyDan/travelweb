@@ -39,6 +39,11 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               </Link>
             </li>
             <li>
+              <Link href={href(locale, "/guides")} className="text-ink-2 hover:text-ink">
+                {d.nav.guides}
+              </Link>
+            </li>
+            <li>
               <Link href={href(locale, "/pricing")} className="text-ink-2 hover:text-ink">
                 {d.nav.pricing}
               </Link>

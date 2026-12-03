@@ -15,6 +15,7 @@ const en = {
     tours: "Tours",
     pricing: "Pricing",
     about: "About",
+    guides: "Guides",
     signIn: "Sign in",
     register: "Start learning",
     myLearning: "My learning",
@@ -206,6 +207,12 @@ const en = {
     resetMissing: "This page needs the link from your reset email. Ask for a new one if it has expired.",
     backToSignIn: "Back to sign in",
   },
+  guides: {
+    eyebrow: "Free guides",
+    title: "Guides",
+    lead: "Free, practical articles on how to start learning a language, with a plan for your first month.",
+    startHere: "Start here: free first lessons",
+  },
   languages: {
     eyebrow: "For Mongolian speakers",
     title: "Learn a new language",
@@ -361,6 +368,7 @@ const mn: Dictionary = {
     free: "Үнэгүй хичээл",
     pricing: "Үнэ",
     about: "Бидний тухай",
+    guides: "Зөвлөгөө",
     signIn: "Нэвтрэх",
     register: "Суралцаж эхлэх",
     myLearning: "Миний сургалт",
@@ -551,6 +559,12 @@ const mn: Dictionary = {
     resetDone: "Нууц үг тань солигдлоо. Шинэ нууц үгээрээ нэвтэрнэ үү.",
     resetMissing: "Энэ хуудсанд шинэчлэх имэйл дэх холбоос хэрэгтэй. Хугацаа нь дууссан бол шинээр хүсээрэй.",
     backToSignIn: "Нэвтрэх рүү буцах",
+  },
+  guides: {
+    eyebrow: "Үнэгүй зөвлөгөө",
+    title: "Зөвлөгөө",
+    lead: "Хэл сурч эхлэх тухай үнэгүй, практик нийтлэлүүд: эхний сарын төлөвлөгөөтэй нь.",
+    startHere: "Эндээс эхлээрэй: эхний хичээлүүд үнэгүй",
   },
   languages: {
     eyebrow: "Монгол хэлтэй хүмүүст",
