@@ -88,6 +88,21 @@ COURSES: dict[str, CoursePrice] = {
         CoursePrice("spanish-starter", "Spanish starter pack",
                     {"USD": Decimal("49.00"), "MNT": Decimal("169000.00")},
                     includes=("spanish-for-beginners-a1", "spanish-culture-and-customs")),
+        # One art course per world language (owner's price, 2026-12-03): $20, same tögrög price as the script course.
+        CoursePrice("british-art-and-music", "British Art, Theatre and Music",
+                    {"USD": Decimal("20.00"), "MNT": Decimal("69000.00")}),
+        CoursePrice("chinese-art", "Chinese Art: Calligraphy, Painting and Porcelain",
+                    {"USD": Decimal("20.00"), "MNT": Decimal("69000.00")}),
+        CoursePrice("korean-art", "Korean Art: from Celadon to K-pop",
+                    {"USD": Decimal("20.00"), "MNT": Decimal("69000.00")}),
+        CoursePrice("russian-art", "Russian Art: Icons, Painting and Ballet",
+                    {"USD": Decimal("20.00"), "MNT": Decimal("69000.00")}),
+        CoursePrice("german-art-and-music", "German Art and Music",
+                    {"USD": Decimal("20.00"), "MNT": Decimal("69000.00")}),
+        CoursePrice("dutch-art", "Dutch Art: from Rembrandt to Mondrian",
+                    {"USD": Decimal("20.00"), "MNT": Decimal("69000.00")}),
+        CoursePrice("spanish-art", "Spanish Art: from Velázquez to Flamenco",
+                    {"USD": Decimal("20.00"), "MNT": Decimal("69000.00")}),
     ]
 }
 

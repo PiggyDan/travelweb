@@ -52,8 +52,8 @@ export const CATEGORIES: Category[] = [
     title: bi("Arts & Traditions", "Урлаг ба уламжлал"),
     tagline: bi("Music, craft and performance", "Хөгжим, гар урлал, тайз"),
     description: bi(
-      "Long song, the morin khuur, throat singing and the crafts of the ger.",
-      "Уртын дуу, морин хуур, хөөмий болон гэрийн гар урлал.",
+      "Long song, the morin khuur, throat singing and the crafts of the ger, and the art of Britain, China, Korea, Russia, Germany, the Netherlands and Spain.",
+      "Уртын дуу, морин хуур, хөөмий, гэрийн гар урлал, мөн Их Британи, Хятад, Солонгос, Орос, Герман, Нидерланд, Испанийн урлаг.",
     ),
     image: "/images/naadam-ceremony.jpg",
     imageAlt: bi("The Naadam opening ceremony", "Наадмын нээлтийн ёслол"),
@@ -61,7 +61,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "english",
     title: bi("English", "Англи хэл"),
-    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    tagline: bi("Language, culture, art and history for beginners", "Анхан шатны хэл, соёл, урлаг, түүх"),
     description: bi(
       "Start English from zero: the alphabet, everyday phrases and basic grammar, plus the customs and history of the English-speaking world.",
       "Англи хэлийг тэгээс эхлүүлээрэй: цагаан толгой, өдөр тутмын хэллэг, үндсэн дүрэм, мөн англи хэлтэй орнуудын ёс заншил, түүх.",
@@ -72,7 +72,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "chinese",
     title: bi("Chinese", "Хятад хэл"),
-    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    tagline: bi("Language, culture, art and history for beginners", "Анхан шатны хэл, соёл, урлаг, түүх"),
     description: bi(
       "Start Mandarin Chinese from zero: pinyin and the four tones, your first characters and everyday phrases, plus Chinese customs and history.",
       "Хятад хэлийг тэгээс эхлүүлээрэй: пиньинь ба дөрвөн ая, анхны ханз, өдөр тутмын хэллэг, мөн Хятадын ёс заншил, түүх.",
@@ -83,7 +83,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "korean",
     title: bi("Korean", "Солонгос хэл"),
-    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    tagline: bi("Language, culture, art and history for beginners", "Анхан шатны хэл, соёл, урлаг, түүх"),
     description: bi(
       "Start Korean from zero: read Hangul in a few days, say your first phrases and learn the polite forms, plus Korean customs and history.",
       "Солонгос хэлийг тэгээс эхлүүлээрэй: хангылыг хэдхэн хоногт уншиж, анхны хэллэг, хүндэтгэлийн хэлбэрээ сурч, мөн Солонгосын ёс заншил, түүхтэй танилцаарай.",
@@ -94,7 +94,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "russian",
     title: bi("Russian", "Орос хэл"),
-    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    tagline: bi("Language, culture, art and history for beginners", "Анхан шатны хэл, соёл, урлаг, түүх"),
     description: bi(
       "Start Russian from zero, with a head start: you already read Cyrillic. Everyday phrases, the basics of grammar, plus Russian customs and history.",
       "Орос хэлийг тэгээс эхлүүлээрэй, гэхдээ та кирилл үсэг аль хэдийн уншдаг тул давуу талтай. Өдөр тутмын хэллэг, дүрмийн үндэс, мөн Оросын ёс заншил, түүх.",
@@ -105,7 +105,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "german",
     title: bi("German", "Герман хэл"),
-    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    tagline: bi("Language, culture, art and history for beginners", "Анхан шатны хэл, соёл, урлаг, түүх"),
     description: bi(
       "Start German from zero: pronunciation, everyday phrases and the basics of grammar, plus German customs and history.",
       "Герман хэлийг тэгээс эхлүүлээрэй: дуудлага, өдөр тутмын хэллэг, дүрмийн үндэс, мөн Германы ёс заншил, түүх.",
@@ -116,7 +116,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "dutch",
     title: bi("Dutch", "Голланд хэл"),
-    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    tagline: bi("Language, culture, art and history for beginners", "Анхан шатны хэл, соёл, урлаг, түүх"),
     description: bi(
       "Start Dutch from zero: pronunciation, everyday phrases and simple grammar, plus Dutch customs and history.",
       "Голланд (нидерланд) хэлийг тэгээс эхлүүлээрэй: дуудлага, өдөр тутмын хэллэг, энгийн дүрэм, мөн Нидерландын ёс заншил, түүх.",
@@ -127,7 +127,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "spanish",
     title: bi("Spanish", "Испани хэл"),
-    tagline: bi("Language, culture and history for beginners", "Анхан шатны хэл, соёл, түүх"),
+    tagline: bi("Language, culture, art and history for beginners", "Анхан шатны хэл, соёл, урлаг, түүх"),
     description: bi(
       "Start Spanish from zero: easy pronunciation, everyday phrases and basic grammar, plus the cultures and history of Spain and Latin America.",
       "Испани хэлийг тэгээс эхлүүлээрэй: хялбар дуудлага, өдөр тутмын хэллэг, үндсэн дүрэм, мөн Испани, Латин Америкийн соёл, түүх.",
@@ -142,7 +142,7 @@ export const LANGUAGE_SLUGS: CategorySlug[] = ["english", "chinese", "korean", "
 export const isLanguageCategory = (slug: CategorySlug) => LANGUAGE_SLUGS.includes(slug);
 
 /** Courses that also appear in a second category: each language's culture course under Culture,
- *  and its history course under History. */
+ *  its history course under History, and its art course under Arts. */
 const ALSO_IN: Record<string, CategorySlug> = {
   "english-speaking-world-culture": "culture",
   "chinese-culture-and-customs": "culture",
@@ -158,6 +158,13 @@ const ALSO_IN: Record<string, CategorySlug> = {
   "german-history-introduction": "history",
   "dutch-history-introduction": "history",
   "spanish-history-introduction": "history",
+  "british-art-and-music": "arts",
+  "chinese-art": "arts",
+  "korean-art": "arts",
+  "russian-art": "arts",
+  "german-art-and-music": "arts",
+  "dutch-art": "arts",
+  "spanish-art": "arts",
 };
 
 /** Is this course listed under that category (its own, or the one it also appears in)? */

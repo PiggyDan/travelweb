@@ -222,7 +222,10 @@ def test_bundle_keeps_existing_enrollments(admin):
                                           ("all-courses", "100.00", "345000.00"),
                                           ("chinese-for-beginners-a1", "39.00", "135000.00"),
                                           ("korean-culture-and-customs", "15.00", "52000.00"),
-                                          ("russian-starter", "49.00", "169000.00")])
+                                          ("russian-starter", "49.00", "169000.00"),
+                                          ("british-art-and-music", "20.00", "69000.00"),
+                                          ("chinese-art", "20.00", "69000.00"),
+                                          ("spanish-art", "20.00", "69000.00")])
 def test_english_and_bundle_prices_come_from_the_server(slug, usd, mnt, monkeypatch):
     c = student(f"p-{slug[:12]}@example.com")
     r = c.post("/api/learn/orders", json={"courseSlug": slug, "currency": "USD"})

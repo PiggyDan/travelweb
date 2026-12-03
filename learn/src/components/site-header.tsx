@@ -26,13 +26,14 @@ export function SiteHeader() {
     setOpen(false);
   }
 
+  // Shown first, before the Tours link.
+  const lead = [{ path: "/languages", label: d.nav.languages }];
   const links = [
     { path: "/explore", label: d.nav.explore },
     { path: "/script", label: d.nav.script },
     { path: "/history", label: d.nav.history },
     { path: "/culture", label: d.nav.culture },
     { path: "/arts", label: d.nav.arts },
-    { path: "/languages", label: d.nav.languages },
     { path: "/pricing", label: d.nav.pricing },
   ];
   const active = (path: string) => pathname === href(locale, path) || pathname.startsWith(`${href(locale, path)}/`);
@@ -48,6 +49,19 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main" className="hidden flex-1 items-center gap-0.5 xl:flex">
+          {lead.map((link) => (
+            <Link
+              key={link.path}
+              href={href(locale, link.path)}
+              aria-current={active(link.path) ? "page" : undefined}
+              className={cn(
+                "rounded-full px-2 py-1.5 text-[0.85rem] font-medium whitespace-nowrap text-ink-2 transition-colors hover:text-ink 2xl:px-3",
+                active(link.path) && "bg-paper-2 text-ink",
+              )}
+            >
+              {link.label}
+            </Link>
+          ))}
           {/* Steppeum tours on the main site. */}
           <a href={toursUrl(site.mainSite, locale)} className="rounded-full px-2 py-1.5 text-[0.85rem] font-medium whitespace-nowrap text-ink-2 transition-colors hover:text-ink 2xl:px-3">
             {d.nav.tours}
@@ -96,6 +110,13 @@ export function SiteHeader() {
       {open && (
         <nav id="mobile-nav" aria-label="Main" className="border-t border-line bg-paper xl:hidden">
           <ul className="container-page grid gap-1 py-4">
+            {lead.map((link) => (
+              <li key={link.path}>
+                <Link href={href(locale, link.path)} className="block rounded-lg px-3 py-2.5 text-base font-medium text-ink hover:bg-paper-2">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
             <li>
               <a href={toursUrl(site.mainSite, locale)} className="block rounded-lg px-3 py-2.5 text-base font-medium text-ink hover:bg-paper-2">
                 {d.nav.tours}
