@@ -221,6 +221,7 @@ const en = {
     homeLead: "Beginner courses in English, Chinese, Korean, Russian, German, Dutch and Spanish, explained in Mongolian. Each language has a beginner course, a culture course, an art course and a history course.",
   },
   pricing: {
+    rateNote: "Tögrög prices follow the Bank of Mongolia's official dollar rate and are updated every day.",
     title: "Simple, fair pricing",
     lead: "Pay once for a course and keep it. Pay by card and start straight away. All sales are final.",
     freeTitle: "Free lessons",
@@ -241,6 +242,7 @@ const en = {
     from: "from",
   },
   checkout: {
+    rateNote: "Tögrög prices follow the Bank of Mongolia's official dollar rate and are updated every day. Card payments are charged in US dollars.",
     title: "Enroll",
     summary: "Order summary",
     cardTitle: "Pay by card",
@@ -575,6 +577,7 @@ const mn: Dictionary = {
     homeLead: "Англи, хятад, солонгос, орос, герман, голланд, испани хэлний анхан шатны сургалт, монгол тайлбартай. Хэл бүр анхан шатны сургалт, соёлын сургалт, урлагийн сургалт, түүхийн сургалттай.",
   },
   pricing: {
+    rateNote: "Төгрөгийн үнэ Монголбанкны албан ёсны долларын ханшаар өдөр бүр шинэчлэгдэнэ.",
     title: "Энгийн, шударга үнэ",
     lead: "Сургалтын төлбөрөө нэг удаа төлөөд хугацаагүй үзээрэй. Картаар төлөөд шууд эхлээрэй. Худалдан авалт буцаагдахгүй.",
     freeTitle: "Үнэгүй хичээл",
@@ -595,6 +598,7 @@ const mn: Dictionary = {
     from: "",
   },
   checkout: {
+    rateNote: "Төгрөгийн үнэ Монголбанкны албан ёсны долларын ханшаар өдөр бүр шинэчлэгдэнэ. Картаар төлөхөд ам.доллараар тооцогдоно.",
     title: "Элсэх",
     summary: "Захиалгын мэдээлэл",
     cardTitle: "Картаар төлөх",

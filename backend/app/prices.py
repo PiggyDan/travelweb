@@ -17,7 +17,7 @@ from pydantic import Field
 from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from app import polar
+from app import fx, polar
 from app.assistant import load_catalog
 from app.audit import audit
 from app.db import Base, get_db
@@ -49,9 +49,15 @@ def overrides(db: Session, kind: str) -> dict[str, CatalogPrice]:
 
 
 def course_prices(db: Session, course: CoursePrice) -> dict[str, Decimal]:
-    """What a course costs now, by currency. A staff-set price is in USD; the old MNT price would no
-    longer match it, so a course with a staff-set price is offered in USD only."""
+    """What a course costs now, by currency. The USD price is the staff-set one, or the built-in one.
+    The MNT price is that USD price at today's Bank of Mongolia rate (app/fx.py). Without a rate: the
+    built-in fixed MNT price, or, for a staff-set USD price (which the old MNT price no longer
+    matches), USD only."""
     saved = db.scalar(select(CatalogPrice).where(CatalogPrice.kind == COURSE, CatalogPrice.slug == course.slug))
+    usd = Decimal(saved.amount_usd) if saved is not None else course.prices.get("USD")
+    live = fx.usd_rate()
+    if usd is not None and live is not None:
+        return {"USD": usd, "MNT": fx.mnt_for(usd, live[0]).quantize(Decimal("0.01"))}
     if saved is None:
         return dict(course.prices)
     return {"USD": Decimal(saved.amount_usd)}
@@ -65,14 +71,21 @@ public_router = APIRouter(prefix="/api", tags=["prices"])
 class PublicPricesOut(ApiModel):
     tours: dict[str, int]
     courses: dict[str, int]
+    # Today's Bank of Mongolia rate (₮ per $1) and its date; None means the fixed ₮ prices apply.
+    usd_to_mnt: float | None = None
+    rate_date: str | None = None
 
 
 @public_router.get("/prices", response_model=PublicPricesOut)
 def public_prices(db: Session = Depends(get_db)) -> PublicPricesOut:
-    """Staff-set prices only (whole USD); anything not listed uses the website's built-in price."""
+    """Staff-set prices only (whole USD); anything not listed uses the website's built-in price. Plus
+    today's USD rate, so the websites show the same ₮ prices that orders are charged."""
+    live = fx.usd_rate()
     return PublicPricesOut(
         tours={slug: p.amount_usd for slug, p in overrides(db, TOUR).items()},
         courses={slug: p.amount_usd for slug, p in overrides(db, COURSE).items()},
+        usd_to_mnt=float(live[0]) if live else None,
+        rate_date=live[1] if live else None,
     )
 
 

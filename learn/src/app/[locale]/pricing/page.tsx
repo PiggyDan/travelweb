@@ -82,6 +82,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
           <div>
             <h2 className="text-lg font-semibold text-ink">{d.pricing.payment}</h2>
             <p className="mt-2 max-w-3xl leading-relaxed text-ink-2">{d.pricing.paymentBody}</p>
+            <p className="mt-2 max-w-3xl text-sm text-ink-3">{d.pricing.rateNote}</p>
           </div>
         </section>
       </div>

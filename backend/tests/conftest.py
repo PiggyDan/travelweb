@@ -10,6 +10,8 @@ os.environ["DATABASE_URL"] = f"sqlite:///{_db_dir}/test.db"
 os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-for-hs256"
 # Tests never call Claude; assistant tests switch it on with a fake client.
 os.environ["ASSISTANT_ENABLED"] = "false"
+# Tests never call the Bank of Mongolia; the exchange-rate tests switch it on with a fake rate.
+os.environ["FX_LIVE"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
 

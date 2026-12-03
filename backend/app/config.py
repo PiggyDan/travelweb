@@ -67,6 +67,9 @@ class Settings(BaseSettings):
     polar_access_token: str | None = None
     polar_webhook_secret: str | None = None
     polar_api_url: str = "https://api.polar.sh/v1"
+    # Tögrög prices follow the Bank of Mongolia's official USD rate (app/fx.py). Off = the fixed ₮ prices.
+    fx_live: bool = True
+    fx_url: str = "https://www.mongolbank.mn/mn/currency-rate-movement/data"
 
     @property
     def mail_enabled(self) -> bool:

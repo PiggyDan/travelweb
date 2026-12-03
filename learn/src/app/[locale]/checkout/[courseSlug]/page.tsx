@@ -153,8 +153,10 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
           <span className="text-sm text-ink-3">{d.course.price}</span>
           <span className="text-right">
             <span className="block font-display text-2xl text-ink">{price.primary}</span>
+            {locale === "mn" && price.primary !== price.usd && <span className="block text-sm text-ink-3">{price.usd}</span>}
           </span>
         </div>
+        <p className="mt-3 text-xs text-ink-3">{d.checkout.rateNote}</p>
       </aside>
     </div>
   );

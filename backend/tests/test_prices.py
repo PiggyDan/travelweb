@@ -45,7 +45,8 @@ def test_who_can_change_prices():
 def test_tour_price_is_public_and_audited(admin):
     m = staff("manager")
     assert m.put("/api/admin/prices/tour/gobi-desert-expedition", json={"amountUsd": 2100}).json()["amountUsd"] == 2100
-    assert TestClient(app).get("/api/prices").json() == {"tours": {"gobi-desert-expedition": 2100}, "courses": {}}
+    assert TestClient(app).get("/api/prices").json() == {"tours": {"gobi-desert-expedition": 2100}, "courses": {},
+                                                  "usdToMnt": None, "rateDate": None}
     row = next(t for t in m.get("/api/admin/prices").json()["tours"] if t["slug"] == "gobi-desert-expedition")
     assert row["custom"] is True and row["updatedBy"] == "Manager"
     log = admin.get("/api/admin/audit").json()
