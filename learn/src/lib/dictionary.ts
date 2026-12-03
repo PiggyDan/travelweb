@@ -237,7 +237,7 @@ const en = {
     soon: "Planned",
     payment: "How payment works",
     paymentBody:
-      "Courses are paid by bank transfer. You'll get an order reference; once the Steppeum team confirms your payment has arrived, the course unlocks in your account. Card payments may be added later.",
+      "Pay by card and the course opens straight away. Or pay by bank transfer: you'll get an order reference, and once the Steppeum team confirms your payment has arrived, the course unlocks in your account.",
     from: "from",
   },
   checkout: {
@@ -591,7 +591,7 @@ const mn: Dictionary = {
     soon: "Төлөвлөгдсөн",
     payment: "Төлбөр хэрхэн төлөх вэ",
     paymentBody:
-      "Сургалтын төлбөрийг дансаар шилжүүлнэ. Та захиалгын дугаар авна; төлбөр орж ирснийг Steppeum-ийн баг баталгаажуулсны дараа сургалт таны бүртгэлд нээгдэнэ.",
+      "Картаар төлбөл сургалт шууд нээгдэнэ. Эсвэл дансаар шилжүүлж болно: та захиалгын дугаар авах бөгөөд төлбөр орж ирснийг Steppeum-ийн баг баталгаажуулсны дараа сургалт таны бүртгэлд нээгдэнэ.",
     from: "",
   },
   checkout: {

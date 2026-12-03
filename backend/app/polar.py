@@ -91,6 +91,8 @@ def create_checkout(*, product_id: str, order_reference: str, student_id: int, e
 # Products made by this backend (newer courses) carry metadata {"slug": <course slug>}. Found once per
 # server instance, then cached. The token belongs to our Polar organization, so only our products show.
 _found: dict[str, str] = {}
+# Their current price in cents, as Polar listed it (so a checkout can fix a stale price first).
+_found_cents: dict[str, int] = {}
 
 
 def _lookup(slug: str) -> str | None:
@@ -105,6 +107,9 @@ def _lookup(slug: str) -> str | None:
             s = (p.get("metadata") or {}).get("slug")
             if s and s not in _found and p.get("id"):
                 _found[s] = str(p["id"])
+                fixed = [x for x in p.get("prices") or [] if x.get("amount_type") == "fixed" and not x.get("is_archived")]
+                if fixed and isinstance(fixed[0].get("price_amount"), int):
+                    _found_cents[s] = fixed[0]["price_amount"]
         if page >= int((data.get("pagination") or {}).get("max_page") or 1):
             break
         page += 1
@@ -129,9 +134,13 @@ def product_matches(product_id: str, slug: str) -> bool:
 
 
 def ensure_product(slug: str, title: str, cents: int) -> str:
-    """Our Polar product for this course: the existing one, or a new one-time USD product."""
+    """Our Polar product for this course at this price: the existing one (its price corrected first if
+    our price has changed since it was made), or a new one-time USD product."""
     found = _lookup(slug)
     if found:
+        if slug not in POLAR_PRODUCTS and _found_cents.get(slug) != cents:
+            set_product_price(found, cents)
+            _found_cents[slug] = cents
         return found
     p = _request("POST", "/products/", {
         "name": title[:250],
@@ -143,6 +152,7 @@ def ensure_product(slug: str, title: str, cents: int) -> str:
     if not p.get("id"):
         raise PolarError("Polar didn't return a product")
     _found[slug] = str(p["id"])
+    _found_cents[slug] = cents
     log.info("Created Polar product %s for %s", p["id"], slug)
     return _found[slug]
 

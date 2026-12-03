@@ -23,6 +23,7 @@ class FakePolar:
         self.checkouts: dict[str, dict] = {}
         self.orders: dict[str, dict] = {}
         self.products: dict[str, dict] = {}
+        self.patches: list[tuple[str, int]] = []
 
     def request(self, method, path, body=None, query=None):
         if method == "POST" and path == "/checkouts/":
@@ -34,6 +35,11 @@ class FakePolar:
         if method == "POST" and path == "/products/":
             pid = f"prod_{len(self.products) + 1}"
             self.products[pid] = {"id": pid, **body}
+            return self.products[pid]
+        if method == "PATCH" and path.startswith("/products/"):
+            pid = path.rsplit("/", 1)[1]
+            self.products[pid]["prices"] = body["prices"]
+            self.patches.append((pid, body["prices"][0]["price_amount"]))
             return self.products[pid]
         if method == "GET" and path.startswith("/products/"):
             pid = path.rsplit("/", 1)[1]
@@ -70,6 +76,7 @@ def fake(monkeypatch):
     f = FakePolar()
     monkeypatch.setattr(polar, "_request", f.request)
     monkeypatch.setattr(polar, "_found", {})
+    monkeypatch.setattr(polar, "_found_cents", {})
     return f
 
 
@@ -264,6 +271,25 @@ def test_other_courses_product_cannot_unlock_new_course(fake):
     oid = fake.pay("chk_2", product=culture_product, total=1500)
     assert webhook("order.paid", oid).json()["changed"] is False
     assert enrolled(c) == []
+
+
+def test_stale_polar_price_is_fixed_before_checkout(fake):
+    """A pack's Polar product made at the old $49 is moved to the current $80 before anyone pays."""
+    fake.products["prod_old"] = {"id": "prod_old", "metadata": {"slug": "korean-starter"},
+                                 "prices": [{"amount_type": "fixed", "price_amount": 4900, "price_currency": "usd"}]}
+    assert checkout(student(), "korean-starter").status_code == 200
+    assert fake.patches == [("prod_old", 8000)]
+    assert fake.checkouts["chk_1"]["body"]["products"] == ["prod_old"]
+    assert checkout(student("again@example.com"), "korean-starter").status_code == 200
+    assert fake.patches == [("prod_old", 8000)]  # already right: no second change
+
+
+def test_full_language_pack_unlocks_all_three_courses(fake):
+    c = student()
+    checkout(c, "spanish-starter")
+    oid = fake.pay("chk_1", total=8000)
+    assert webhook("order.paid", oid).json()["changed"] is True
+    assert set(enrolled(c)) >= {"spanish-for-beginners-a1", "spanish-culture-and-customs", "spanish-art"}
 
 
 def test_free_course_has_no_card_checkout(fake):
