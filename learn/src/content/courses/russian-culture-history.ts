@@ -2,7 +2,7 @@ import type { Course, Lesson, Module } from "../types";
 import { bi, ex, image, lesson, note, q, quiz, text, w } from "./build";
 
 /*
- * Russian Culture and Customs (paid) and Russian History: An Introduction (free).
+ * Russian Culture and Customs (paid) and Russian History: An Introduction ($15).
  * DRAFT CONTENT for Mongolian speakers. Stress is marked in the reading column.
  */
 
@@ -193,7 +193,6 @@ const mongolsMoscow: Lesson = lesson(
   bi("Batu Khan, the Golden Horde and 1480.", "Бат хаан, Алтан Орд, 1480 он."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       text(
         null,
@@ -218,7 +217,6 @@ const tsars: Lesson = lesson(
   bi("Ivan the Terrible, Peter the Great and Catherine the Great.", "Аймшигт Иван, Их Петр, Их Екатерина."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       image("/images/russian/palace-square.jpg", bi("The Winter Palace in St Petersburg", "Санкт-Петербургийн Өвлийн ордон"), bi("Palace Square and the Winter Palace, St Petersburg. Photo: Wikimedia Commons, CC0.", "Санкт-Петербургийн Ордны талбай ба Өвлийн ордон. Зураг: Wikimedia Commons, CC0.")),
       text(
@@ -243,7 +241,6 @@ const empireCulture: Lesson = lesson(
   bi("1812, Pushkin and Tolstoy, and the end of serfdom.", "1812, Пушкин, Толстой, хамжлагат ёсны төгсгөл."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -267,7 +264,6 @@ const soviet: Lesson = lesson(
   bi("1917, the USSR, the war, space, and close ties with Mongolia.", "1917, ЗХУ, дайн, сансар, Монголтой нягт холбоо."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       text(
         null,
@@ -291,7 +287,6 @@ const russiaToday: Lesson = lesson(
   bi("1991, a new Russia, and a neighbour we still share so much with.", "1991, шинэ Орос, олон зүйлээ хуваалцсаар буй хөрш."),
   {
     minutes: 9,
-    free: true,
     blocks: [
       text(
         null,
@@ -319,7 +314,7 @@ export const russianHistory: Course = {
   review: "draft",
   featured: false,
   title: bi("Russian History: An Introduction", "Оросын түүхийн танилцуулга"),
-  subtitle: bi("From Kievan Rus' and the Golden Horde to the Soviet Union and today. Free.", "Киевийн Русь, Алтан Ордоос ЗХУ, өнөөг хүртэл. Үнэгүй."),
+  subtitle: bi("From Kievan Rus' and the Golden Horde to the Soviet Union and today.", "Киевийн Русь, Алтан Ордоос ЗХУ, өнөөг хүртэл."),
   description: bi(
     "Six short lessons on Russian history and its many links with Mongolia: Kievan Rus', the Golden Horde and the rise of Moscow, the tsars and the Treaty of Kyakhta, Napoleon and the great writers, the Soviet Union and Mongolia, and Russia today. Every lesson is free.",
     "Оросын түүх ба Монголтой олон талын холбооны тухай зургаан богино хичээл: Киевийн Русь, Алтан Орд ба Москвагийн мандал, хаад ба Хиагтын гэрээ, Наполеон ба агуу зохиолчид, ЗХУ ба Монгол, өнөөгийн Орос. Бүх хичээл үнэгүй.",
@@ -333,7 +328,7 @@ export const russianHistory: Course = {
     bi("Explain the Golden Horde from both the Mongolian and Russian view", "Алтан Ордыг монгол, орос хоёр талын үүднээс тайлбарлах"),
     bi("Describe Mongolia's 20th-century ties with the Soviet Union", "Монгол ба ЗХУ-ын XX зууны харилцааг тайлбарлах"),
   ],
-  price: null,
+  price: { usd: 15, mnt: 52000 },
   modules: [
     { slug: "rus-and-empire", number: 1, title: bi("Rus' and Empire", "Русь ба эзэнт гүрэн"), summary: bi("Kievan Rus', the Golden Horde and the tsars.", "Киевийн Русь, Алтан Орд, хаад."), lessons: [kievanRus, mongolsMoscow, tsars] },
     { slug: "modern-russia", number: 2, title: bi("Modern Russia", "Орчин үеийн Орос"), summary: bi("Writers, revolution, the USSR and today.", "Зохиолчид, хувьсгал, ЗХУ, өнөөдөр."), lessons: [empireCulture, soviet, russiaToday] },

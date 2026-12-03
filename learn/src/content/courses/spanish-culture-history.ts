@@ -1,7 +1,7 @@
 import type { Course, Lesson, Module } from "../types";
 import { bi, ex, image, lesson, note, q, quiz, text, w } from "./build";
 
-/* Spanish-Speaking World: Culture and Customs (paid) and Spanish History: An Introduction (free). DRAFT CONTENT for Mongolian speakers. */
+/* Spanish-Speaking World: Culture and Customs (paid) and Spanish History: An Introduction ($15). DRAFT CONTENT for Mongolian speakers. */
 
 // ---------- Culture ----------
 
@@ -189,7 +189,6 @@ const year1492: Lesson = lesson(
   bi("Granada, Columbus and the first Spanish grammar.", "Гранада, Колумб, испани хэлний анхны дүрэм."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -213,7 +212,6 @@ const empireEs: Lesson = lesson(
   bi("Conquest of the Americas, silver, and its cost.", "Америк тивийг эзэлсэн нь, мөнгө, түүний үнэ."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       text(
         null,
@@ -237,7 +235,6 @@ const independenceEs: Lesson = lesson(
   bi("Bolívar, San Martín and new nations.", "Боливар, Сан Мартин ба шинэ улсууд."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -261,7 +258,6 @@ const modernSpain: Lesson = lesson(
   bi("1936–1939, Franco, and Spain's peaceful transition.", "1936–1939, Франко, Испанийн тайван шилжилт."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -285,7 +281,6 @@ const spanishToday: Lesson = lesson(
   bi("A world language, and why it's useful for Mongolians.", "Дэлхийн хэл, монголчуудад яагаад хэрэгтэй вэ."),
   {
     minutes: 9,
-    free: true,
     blocks: [
       text(
         null,
@@ -313,7 +308,7 @@ export const spanishHistory: Course = {
   review: "draft",
   featured: false,
   title: bi("Spanish History: An Introduction", "Испанийн түүхийн танилцуулга"),
-  subtitle: bi("From al-Andalus and 1492 to Latin American independence and today. Free.", "Аль-Андалус, 1492 оноос Латин Америкийн тусгаар тогтнол, өнөөг хүртэл. Үнэгүй."),
+  subtitle: bi("From al-Andalus and 1492 to Latin American independence and today.", "Аль-Андалус, 1492 оноос Латин Америкийн тусгаар тогтнол, өнөөг хүртэл."),
   description: bi(
     "Six short lessons on the history of Spain and the Spanish-speaking world: Romans and al-Andalus, the turning point of 1492, the Spanish Empire and its cost, Latin American independence, civil war and democracy, and Spanish as a world language today. Every lesson is free.",
     "Испани болон испани хэлтэй ертөнцийн түүхийн зургаан богино хичээл: Ромчууд ба Аль-Андалус, 1492 оны эргэлт, Испанийн эзэнт гүрэн ба түүний үнэ, Латин Америкийн тусгаар тогтнол, иргэний дайн ба ардчилал, өнөөгийн дэлхийн хэл болох испани хэл. Бүх хичээл үнэгүй.",
@@ -327,7 +322,7 @@ export const spanishHistory: Course = {
     bi("Explain how Spanish spread to the Americas, and at what cost", "Испани хэл Америк тивд хэрхэн, ямар үнээр дэлгэрснийг тайлбарлах"),
     bi("Describe Spain's path from dictatorship to democracy", "Испани дарангуйллаас ардчилал руу хэрхэн шилжсэнийг тайлбарлах"),
   ],
-  price: null,
+  price: { usd: 15, mnt: 52000 },
   modules: [
     { slug: "spain-and-the-world", number: 1, title: bi("Spain and the World", "Испани ба дэлхий"), summary: bi("Al-Andalus, 1492 and the empire.", "Аль-Андалус, 1492, эзэнт гүрэн."), lessons: [alAndalus, year1492, empireEs] },
     { slug: "new-nations", number: 2, title: bi("New Nations and Today", "Шинэ улсууд ба өнөөдөр"), summary: bi("Independence, democracy and Spanish today.", "Тусгаар тогтнол, ардчилал, өнөөгийн испани хэл."), lessons: [independenceEs, modernSpain, spanishToday] },

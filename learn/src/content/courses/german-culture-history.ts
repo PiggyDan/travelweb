@@ -1,7 +1,7 @@
 import type { Course, Lesson, Module } from "../types";
 import { bi, ex, image, lesson, note, q, quiz, text, w } from "./build";
 
-/* German Culture and Customs (paid) and German History: An Introduction (free). DRAFT CONTENT for Mongolian speakers. */
+/* German Culture and Customs (paid) and German History: An Introduction ($15). DRAFT CONTENT for Mongolian speakers. */
 
 // ---------- Culture ----------
 
@@ -187,7 +187,6 @@ const lutherDe: Lesson = lesson(
   bi("The printing press and the Reformation.", "Хэвлэх машин ба Шинэчлэл."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -211,7 +210,6 @@ const unificationDe: Lesson = lesson(
   bi("Bismarck, 1871, and a new industrial power.", "Бисмарк, 1871 он, шинэ аж үйлдвэрийн гүрэн."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       image("/images/german/neuschwanstein-2.jpg", bi("Neuschwanstein Castle", "Нойшванштайн шилтгээн"), bi("Neuschwanstein, built from 1869 for King Ludwig II of Bavaria. Photo: Wikimedia Commons, CC0.", "Баварийн II Людвиг хаанд зориулж 1869 оноос барьсан Нойшванштайн. Зураг: Wikimedia Commons, CC0.")),
       text(
@@ -236,7 +234,6 @@ const warsDe: Lesson = lesson(
   bi("1914–1918, the Nazi dictatorship and the Holocaust.", "1914–1918, нацист дарангуйлал, Холокост."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       text(
         null,
@@ -260,7 +257,6 @@ const wallDe: Lesson = lesson(
   bi("East and West, 1961, 1989 and reunification.", "Зүүн, Баруун, 1961, 1989, дахин нэгдэл."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       image("/images/german/berlin-wall-1989.jpg", bi("People on the Berlin Wall in November 1989", "1989 оны 11-р сард Берлиний хана дээр гарсан хүмүүс"), bi("The fall of the Berlin Wall, 10 November 1989. Photo: Wikimedia Commons, CC0.", "Берлиний хана нурсан нь, 1989 оны 11-р сарын 10. Зураг: Wikimedia Commons, CC0.")),
       text(
@@ -285,7 +281,6 @@ const todayDe: Lesson = lesson(
   bi("A leading EU country and a long friendship.", "ЕХ-ны тэргүүлэх орон ба урт удаан нөхөрлөл."),
   {
     minutes: 9,
-    free: true,
     blocks: [
       text(
         null,
@@ -313,7 +308,7 @@ export const germanHistory: Course = {
   review: "draft",
   featured: false,
   title: bi("German History: An Introduction", "Германы түүхийн танилцуулга"),
-  subtitle: bi("From the Holy Roman Empire to the fall of the Wall, and Germany and Mongolia. Free.", "Ариун Ромын эзэнт гүрнээс Хана нурах хүртэл, Герман ба Монгол. Үнэгүй."),
+  subtitle: bi("From the Holy Roman Empire to the fall of the Wall, and Germany and Mongolia.", "Ариун Ромын эзэнт гүрнээс Хана нурах хүртэл, Герман ба Монгол."),
   description: bi(
     "Six short lessons on German history: the Holy Roman Empire, Gutenberg and Luther, unification in 1871, the world wars and the Holocaust, divided Germany and the Berlin Wall, and Germany and Mongolia today. Every lesson is free.",
     "Германы түүхийн зургаан богино хичээл: Ариун Ромын эзэнт гүрэн, Гутенберг ба Лютер, 1871 оны нэгдэл, дэлхийн дайнууд ба Холокост, хуваагдсан Герман ба Берлиний хана, өнөөгийн Герман ба Монгол. Бүх хичээл үнэгүй.",
@@ -327,7 +322,7 @@ export const germanHistory: Course = {
     bi("Explain why Germany was divided and how it reunited", "Герман яагаад хуваагдаж, хэрхэн дахин нэгдсэнийг тайлбарлах"),
     bi("Describe the ties between Germany and Mongolia", "Герман ба Монголын харилцааг тайлбарлах"),
   ],
-  price: null,
+  price: { usd: 15, mnt: 52000 },
   modules: [
     { slug: "empire-to-unification", number: 1, title: bi("Empire to Unification", "Эзэнт гүрнээс нэгдэл хүртэл"), summary: bi("The Holy Roman Empire, Luther and 1871.", "Ариун Ромын эзэнт гүрэн, Лютер, 1871."), lessons: [empireDe, lutherDe, unificationDe] },
     { slug: "twentieth-century", number: 2, title: bi("The 20th Century and Today", "XX зуун ба өнөөдөр"), summary: bi("Wars, the Wall and Germany today.", "Дайн, Хана, өнөөгийн Герман."), lessons: [warsDe, wallDe, todayDe] },

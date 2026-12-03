@@ -2,7 +2,7 @@ import type { Course, Lesson, Module } from "../types";
 import { bi, ex, image, lesson, note, q, quiz, text, w } from "./build";
 
 /*
- * Chinese Culture and Customs (paid) and Chinese History: An Introduction (free).
+ * Chinese Culture and Customs (paid) and Chinese History: An Introduction ($15).
  * DRAFT CONTENT for Mongolian speakers. Customs vary by region and generation.
  */
 
@@ -193,7 +193,6 @@ const hanSilk: Lesson = lesson(
   bi("Paper, silk, and contact with the Xiongnu.", "Цаас, торго, Хүннүтэй харилцаа."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -217,7 +216,6 @@ const tangSong: Lesson = lesson(
   bi("A golden age of poetry, printing, the compass and gunpowder.", "Яруу найраг, хэвлэл, луужин, дарьны алтан үе."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -241,7 +239,6 @@ const yuanMing: Lesson = lesson(
   bi("Khubilai Khan's China and the Forbidden City.", "Хубилай хааны Хятад ба Хориотой хот."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       image("/images/chinese/forbidden-city.jpg", bi("The Forbidden City in Beijing", "Бээжингийн Хориотой хот"), bi("The Forbidden City, Beijing. Photo: Wikimedia Commons, CC0.", "Бээжингийн Хориотой хот. Зураг: Wikimedia Commons, CC0.")),
       text(
@@ -266,7 +263,6 @@ const qingRepublic: Lesson = lesson(
   bi("The Manchu empire, 1911 and 1949.", "Манжийн эзэнт гүрэн, 1911, 1949."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       text(
         null,
@@ -290,7 +286,6 @@ const modernChina: Lesson = lesson(
   bi("Reform since 1978, and our neighbour today.", "1978 оноос хойшх шинэчлэл, өнөөгийн хөрш."),
   {
     minutes: 9,
-    free: true,
     blocks: [
       text(
         null,
@@ -318,7 +313,7 @@ export const chineseHistory: Course = {
   review: "draft",
   featured: false,
   title: bi("Chinese History: An Introduction", "Хятадын түүхийн танилцуулга"),
-  subtitle: bi("From the first emperor to modern China, and its links with Mongolia. Free.", "Анхны эзэн хаанаас орчин үеийн Хятад хүртэл, Монголтой холбогдох нь. Үнэгүй."),
+  subtitle: bi("From the first emperor to modern China, and its links with Mongolia.", "Анхны эзэн хаанаас орчин үеийн Хятад хүртэл, Монголтой холбогдох нь."),
   description: bi(
     "Six short lessons through more than two thousand years: the first emperor and Confucius, the Han and the Xiongnu, the Tang and Song golden ages, Khubilai Khan's Yuan and the Ming, the Qing and the revolutions of the 20th century, and China and Mongolia today. Every lesson is free.",
     "Хоёр мянга гаруй жилийг хамарсан зургаан богино хичээл: анхны эзэн хаан ба Күнз, Хань ба Хүннү, Тан, Сүн улсын алтан үе, Хубилай хааны Юань ба Мин, Чин улс ба XX зууны хувьсгалууд, өнөөгийн Хятад ба Монгол. Бүх хичээл үнэгүй.",
@@ -332,7 +327,7 @@ export const chineseHistory: Course = {
     bi("Explain the long connection between China and the Mongolian steppe", "Хятад ба Монголын талын урт удаан холбоог тайлбарлах"),
     bi("Describe how modern China came to be", "Орчин үеийн Хятад хэрхэн бүрэлдсэнийг тайлбарлах"),
   ],
-  price: null,
+  price: { usd: 15, mnt: 52000 },
   modules: [
     { slug: "empires", number: 1, title: bi("Early Empires", "Эртний гүрнүүд"), summary: bi("The first emperor, the Han, Tang and Song.", "Анхны эзэн хаан, Хань, Тан, Сүн."), lessons: [firstEmpire, hanSilk, tangSong] },
     { slug: "to-modern-china", number: 2, title: bi("To Modern China", "Орчин үеийн Хятад руу"), summary: bi("Yuan, Ming, Qing and the 20th century.", "Юань, Мин, Чин ба XX зуун."), lessons: [yuanMing, qingRepublic, modernChina] },

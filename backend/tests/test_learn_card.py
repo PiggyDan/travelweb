@@ -201,12 +201,13 @@ def test_return_lookup_unlocks_without_webhook(fake):
     assert student("other@example.com").post(f"/api/learn/orders/{ref}/card-sync").status_code == 404
 
 
-def test_bundle_by_card_unlocks_all_four(fake):
+def test_bundle_by_card_unlocks_all_five(fake):
     c = student()
     checkout(c, "all-courses")
     webhook("order.paid", fake.pay("chk_1", total=10000))
     assert sorted(enrolled(c)) == sorted(["mongolian-for-beginners-a1", "traditional-script-first-steps",
-                                          "life-in-the-ger", "mongolian-music-and-arts"])
+                                          "life-in-the-ger", "mongolian-music-and-arts",
+                                          "mongolian-history-introduction"])
 
 
 def test_full_refund_removes_access_partial_keeps_it(fake):
@@ -289,9 +290,10 @@ def test_full_language_pack_unlocks_all_three_courses(fake):
     checkout(c, "spanish-starter")
     oid = fake.pay("chk_1", total=8000)
     assert webhook("order.paid", oid).json()["changed"] is True
-    assert set(enrolled(c)) >= {"spanish-for-beginners-a1", "spanish-culture-and-customs", "spanish-art"}
+    assert set(enrolled(c)) >= {"spanish-for-beginners-a1", "spanish-culture-and-customs", "spanish-art",
+                                 "spanish-history-introduction"}
 
 
-def test_free_course_has_no_card_checkout(fake):
-    assert checkout(student(), "korean-history-introduction").status_code in (404, 409)
+def test_unknown_course_has_no_card_checkout(fake):
+    assert checkout(student(), "no-such-course").status_code in (404, 409, 422)
     assert fake.products == {}

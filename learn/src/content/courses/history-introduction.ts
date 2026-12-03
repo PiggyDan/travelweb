@@ -2,7 +2,7 @@ import type { Course, Module } from "../types";
 import { bi, image, lesson, note, q, quiz, text } from "./build";
 
 /*
- * Mongolian History: An Introduction. FREE course.
+ * Mongolian History: An Introduction ($15, first lesson free).
  * DRAFT CONTENT for review by a historian. Dates are those generally given in standard histories;
  * where sources differ (for example Temüjin's birth year) the text says "about".
  */
@@ -44,7 +44,6 @@ const chinggis = lesson(
   bi("From the boy Temüjin to the founder of the largest land empire in history.", "Тэмүжин хүүгээс түүхэн дэх хамгийн том хуурай газрын эзэнт гүрнийг үндэслэгч хүртэл."),
   {
     minutes: 15,
-    free: true,
     blocks: [
       text(
         bi("Temüjin", "Тэмүжин"),
@@ -81,7 +80,6 @@ const empireDivides = lesson(
   bi("Four great khanates, the Yuan dynasty and the return to the steppe.", "Дөрвөн их улс, Юань гүрэн ба тал руугаа буцсан нь."),
   {
     minutes: 12,
-    free: true,
     blocks: [
       text(
         null,
@@ -104,7 +102,6 @@ const buddhismQing = lesson(
   bi("Monasteries, Zanabazar and two centuries under the Qing.", "Сүм хийд, Занабазар, Манжийн дор өнгөрсөн хоёр зуун."),
   {
     minutes: 12,
-    free: true,
     blocks: [
       image("/images/erdene-zuu-temple.jpg", bi("Erdene Zuu, founded in 1585", "1585 онд байгуулсан Эрдэнэ зуу")),
       text(
@@ -128,7 +125,6 @@ const twentiethCentury = lesson(
   bi("1911, 1921 and seventy years of the People's Republic.", "1911, 1921 он ба Бүгд Найрамдах Ард Улсын далан жил."),
   {
     minutes: 12,
-    free: true,
     blocks: [
       text(
         null,
@@ -151,7 +147,6 @@ const democracy = lesson(
   bi("The peaceful revolution of 1990 and the country today.", "1990 оны тайван хувьсгал ба өнөөгийн Монгол."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       image("/images/city-view.jpg", bi("Ulaanbaatar today", "Өнөөгийн Улаанбаатар")),
       text(
@@ -200,7 +195,7 @@ export const historyIntroduction: Course = {
   review: "draft",
   featured: false,
   title: bi("Mongolian History: An Introduction", "Монголын түүхийн танилцуулга"),
-  subtitle: bi("A clear overview of Mongolian history, from the early steppe peoples to the present. Free.", "Эртний нүүдэлчдээс өнөөг хүртэлх Монголын түүхийн тойм. Үнэгүй."),
+  subtitle: bi("A clear overview of Mongolian history, from the early steppe peoples to the present.", "Эртний нүүдэлчдээс өнөөг хүртэлх Монголын түүхийн тойм."),
   description: bi(
     "Six short lessons take you through more than two thousand years: the first steppe empires, Chinggis Khaan and the Mongol Empire, the khanates and the Yuan, Buddhism and Qing rule, independence and the twentieth century, and democratic Mongolia today. Every lesson is free.",
     "Зургаан богино хичээлээр хоёр мянга гаруй жилийг туулна: талын анхны гүрнүүд, Чингис хаан ба Их Монгол Улс, их улсууд ба Юань, Бурхны шашин ба Манжийн ноёрхол, тусгаар тогтнол ба XX зуун, өнөөгийн ардчилсан Монгол. Бүх хичээл үнэгүй.",
@@ -214,6 +209,6 @@ export const historyIntroduction: Course = {
     bi("Explain how Chinggis Khaan built and ran the Mongol Empire", "Чингис хаан Их Монгол Улсыг хэрхэн байгуулж, удирдсаныг тайлбарлах"),
     bi("Describe Mongolia's path from Qing rule to independence and democracy", "Манжийн ноёрхлоос тусгаар тогтнол, ардчилал хүртэлх замыг тайлбарлах"),
   ],
-  price: null,
+  price: { usd: 15, mnt: 52000 },
   modules,
 };

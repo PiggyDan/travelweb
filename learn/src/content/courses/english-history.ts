@@ -2,7 +2,7 @@ import type { Course, Lesson, Module } from "../types";
 import { bi, image, lesson, note, q, quiz, text, w } from "./build";
 
 /*
- * The Story of English: An Introduction. Free course, written for Mongolian speakers.
+ * The Story of English: An Introduction ($15, first lesson free), written for Mongolian speakers.
  * DRAFT CONTENT: a short overview; dates are the commonly cited ones.
  */
 
@@ -40,7 +40,6 @@ const vikingsNormans: Lesson = lesson(
   bi("Norse raiders, 1066 and thousands of French words.", "Скандинавын довтлогчид, 1066 он, мянга мянган франц үг."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -75,7 +74,6 @@ const shakespeare: Lesson = lesson(
   bi("Books for everyone, and the writer who shaped the language.", "Хүн бүрт ном, хэлийг хэлбэржүүлсэн зохиолч."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       image("/images/english/shakespeare-wide.jpg", bi("Portrait of William Shakespeare", "Уильям Шекспирийн хөрөг"), bi("The Chandos portrait, thought to show Shakespeare. National Portrait Gallery, London; public domain.", "Шекспирийг дүрсэлсэн гэгддэг «Чандос» хөрөг. Лондонгийн Үндэсний хөргийн галерей; нийтийн өмч.")),
       text(
@@ -105,7 +103,6 @@ const empire: Lesson = lesson(
   bi("How English spread across the world, and a new nation in 1776.", "Англи хэл дэлхий даяар хэрхэн түгсэн, 1776 оны шинэ улс."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       text(
         null,
@@ -134,7 +131,6 @@ const modernTimes: Lesson = lesson(
   bi("Machines, two world wars and a new world order.", "Машин техник, хоёр дэлхийн дайн, дэлхийн шинэ дэг журам."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       image("/images/english/trafalgar-1960s.jpg", bi("Trafalgar Square in the 1960s", "1960-аад оны Трафальгарын талбай"), bi("Trafalgar Square, London, in the 1960s. Photo: Wikimedia Commons, CC0.", "Лондонгийн Трафальгарын талбай, 1960-аад он. Зураг: Wikimedia Commons, CC0.")),
       text(
@@ -164,7 +160,6 @@ const englishToday: Lesson = lesson(
   bi("A world language, and how it came to Mongolian classrooms.", "Дэлхийн хэл, Монголын сургуульд хэрхэн нэвтэрсэн бэ."),
   {
     minutes: 9,
-    free: true,
     blocks: [
       text(
         null,
@@ -206,7 +201,7 @@ export const englishHistory: Course = {
   review: "draft",
   featured: false,
   title: bi("The Story of English: An Introduction", "Англи хэлний түүх: Танилцуулга"),
-  subtitle: bi("From Anglo-Saxon tribes to a world language. Free.", "Англо-саксон овгуудаас дэлхийн хэл хүртэл. Үнэгүй."),
+  subtitle: bi("From Anglo-Saxon tribes to a world language.", "Англо-саксон овгуудаас дэлхийн хэл хүртэл."),
   description: bi(
     "Six short lessons on the history of the English language and the countries that speak it: the Anglo-Saxons, Vikings and Normans, Shakespeare and printing, the British Empire and American independence, the modern world, and how English came to Mongolia. Every lesson is free.",
     "Англи хэл болон түүгээр ярьдаг орнуудын түүхийн зургаан богино хичээл: англо-саксонууд, викингүүд ба норманчууд, Шекспир ба хэвлэх урлаг, Британийн эзэнт гүрэн ба Америкийн тусгаар тогтнол, орчин үе, англи хэл Монголд хэрхэн нэвтэрсэн. Бүх хичээл үнэгүй.",
@@ -220,6 +215,6 @@ export const englishHistory: Course = {
     bi("Know Shakespeare and why English spelling is irregular", "Шекспир болон англи үгийн бичлэг яагаад дүрэмгүй болохыг мэдэх"),
     bi("Describe how English became a world language", "Англи хэл хэрхэн дэлхийн хэл болсныг тайлбарлах"),
   ],
-  price: null,
+  price: { usd: 15, mnt: 52000 },
   modules,
 };

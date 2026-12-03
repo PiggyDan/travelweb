@@ -1,7 +1,7 @@
 import type { Course, Lesson, Module } from "../types";
 import { bi, ex, image, lesson, note, q, quiz, text, w } from "./build";
 
-/* Dutch Culture and Customs (paid) and Dutch History: An Introduction (free). DRAFT CONTENT for Mongolian speakers. */
+/* Dutch Culture and Customs (paid) and Dutch History: An Introduction ($15). DRAFT CONTENT for Mongolian speakers. */
 
 // ---------- Culture ----------
 
@@ -189,7 +189,6 @@ const revoltNl: Lesson = lesson(
   bi("William of Orange and independence in 1648.", "Оранжийн Виллем ба 1648 оны тусгаар тогтнол."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -213,7 +212,6 @@ const goldenAge: Lesson = lesson(
   bi("Ships, trade, Rembrandt and a world city.", "Хөлөг онгоц, худалдаа, Рембрандт, дэлхийн хот."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       image("/images/dutch/night-watch.jpg", bi("Rembrandt's Night Watch in the Rijksmuseum", "Рейксмузей дэх Рембрандтын «Шөнийн харуул»"), bi("The Night Watch by Rembrandt (1642), Rijksmuseum, Amsterdam. Public domain.", "Рембрандт, «Шөнийн харуул» (1642), Амстердамын Рейксмузей. Нийтийн өмч.")),
       text(
@@ -238,7 +236,6 @@ const coloniesNl: Lesson = lesson(
   bi("Indonesia, Suriname, New Amsterdam, and a painful legacy.", "Индонез, Суринам, Шинэ Амстердам, гашуун өв."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -262,7 +259,6 @@ const twentiethNl: Lesson = lesson(
   bi("Occupation 1940–1945, and the great flood of 1953.", "1940–1945 оны эзлэлт, 1953 оны их үер."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -286,7 +282,6 @@ const todayNl: Lesson = lesson(
   bi("A founding member of Europe and a home of international law.", "Европын үүсгэн байгуулагч гишүүн, олон улсын эрх зүйн төв."),
   {
     minutes: 9,
-    free: true,
     blocks: [
       text(
         null,
@@ -314,7 +309,7 @@ export const dutchHistory: Course = {
   review: "draft",
   featured: false,
   title: bi("Dutch History: An Introduction", "Нидерландын түүхийн танилцуулга"),
-  subtitle: bi("From land won from the sea to the Golden Age and today. Free.", "Далайгаас булаасан газраас Алтан үе, өнөөг хүртэл. Үнэгүй."),
+  subtitle: bi("From land won from the sea to the Golden Age and today.", "Далайгаас булаасан газраас Алтан үе, өнөөг хүртэл."),
   description: bi(
     "Six short lessons on Dutch history: building land against the sea, the revolt against Spain, the Golden Age of trade and art, colonies and their painful legacy, the Second World War and the Delta Works, and the Netherlands today. Every lesson is free.",
     "Нидерландын түүхийн зургаан богино хичээл: далайтай тэмцэж газар бүтээсэн нь, Испанийн эсрэг бослого, худалдаа, урлагийн Алтан үе, колони ба тэдгээрийн гашуун өв, Дэлхийн II дайн ба Дельтагийн байгууламж, өнөөгийн Нидерланд. Бүх хичээл үнэгүй.",
@@ -328,7 +323,7 @@ export const dutchHistory: Course = {
     bi("Describe the Golden Age and its legacy", "Алтан үе ба түүний өвийг тайлбарлах"),
     bi("Place the main events of Dutch history on a timeline", "Нидерландын түүхийн гол үйл явдлыг цаг хугацааны дагуу байршуулах"),
   ],
-  price: null,
+  price: { usd: 15, mnt: 52000 },
   modules: [
     { slug: "making-the-netherlands", number: 1, title: bi("Making the Netherlands", "Нидерланд бүрэлдсэн нь"), summary: bi("Water, revolt and the Golden Age.", "Ус, бослого, Алтан үе."), lessons: [waterNl, revoltNl, goldenAge] },
     { slug: "empire-to-today", number: 2, title: bi("Empire to Today", "Эзэнт гүрнээс өнөөг хүртэл"), summary: bi("Colonies, war and the modern Netherlands.", "Колони, дайн, орчин үеийн Нидерланд."), lessons: [coloniesNl, twentiethNl, todayNl] },

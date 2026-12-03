@@ -288,8 +288,8 @@ export const GUIDES: Guide[] = [
         ["Би ойлгохгүй байна (I don't understand)", "Би ойлгохгүй байна"],
       ),
       p(
-        "Our Mongolian for Beginners course explains everything in English, with a pronunciation guide for every word. The first lessons and the Mongolian history course are free.",
-        "Манай \"Монгол хэл: анхан шат\" сургалт бүгдийг англиар тайлбарлаж, үг бүрт дуудлагын заавартай. Эхний хичээлүүд болон Монголын түүхийн сургалт үнэгүй.",
+        "Our Mongolian for Beginners course explains everything in English, with a pronunciation guide for every word. The first lesson of every course is free.",
+        "Манай \"Монгол хэл: анхан шат\" сургалт бүгдийг англиар тайлбарлаж, үг бүрт дуудлагын заавартай. Сургалт бүрийн эхний хичээл үнэгүй.",
       ),
     ],
   },

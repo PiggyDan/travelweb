@@ -59,7 +59,7 @@ def test_limits_and_unknown_items():
     assert m.put("/api/admin/prices/course/life-in-the-ger", json={"amountUsd": 5000}).status_code == 422
     assert m.put("/api/admin/prices/course/life-in-the-ger", json={"amountUsd": 0}).status_code == 422
     assert m.put("/api/admin/prices/tour/no-such-tour", json={"amountUsd": 900}).status_code == 404
-    assert m.put("/api/admin/prices/course/mongolian-history-introduction", json={"amountUsd": 9}).status_code == 404
+    assert m.put("/api/admin/prices/course/no-such-course", json={"amountUsd": 9}).status_code == 404
     assert m.put("/api/admin/prices/thing/x", json={"amountUsd": 9}).status_code == 404
 
 

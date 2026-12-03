@@ -183,9 +183,10 @@ def test_new_course_prices_come_from_the_server(slug, usd):
     assert r.status_code == 201 and r.json()["amount"] in (usd, float(usd))
 
 
-def test_free_history_course_cannot_be_ordered():
+def test_mongolian_history_course_costs_15():
     c = student()
-    assert c.post("/api/learn/orders", json={"courseSlug": "mongolian-history-introduction", "currency": "USD"}).status_code in (404, 422)
+    r = c.post("/api/learn/orders", json={"courseSlug": "mongolian-history-introduction", "currency": "USD"})
+    assert r.status_code == 201 and float(r.json()["amount"]) == 15.0
 
 
 def test_bundle_unlocks_every_paid_course(admin):
@@ -198,7 +199,8 @@ def test_bundle_unlocks_every_paid_course(admin):
     assert admin.post(f"/api/hub/learn/orders/{oid}/approve").json()["enrolled"] is True
     me = c.get("/api/learn/me").json()
     assert sorted(me["enrollments"]) == sorted(["mongolian-for-beginners-a1", "traditional-script-first-steps",
-                                                "life-in-the-ger", "mongolian-music-and-arts"])
+                                                "life-in-the-ger", "mongolian-music-and-arts",
+                                                "mongolian-history-introduction"])
     # Owning everything: neither the bundle nor a single course can be bought again.
     assert c.post("/api/learn/orders", json={"courseSlug": "all-courses", "currency": "USD"}).status_code == 409
     assert c.post("/api/learn/orders", json={"courseSlug": "life-in-the-ger", "currency": "USD"}).status_code == 409
@@ -214,7 +216,7 @@ def test_bundle_keeps_existing_enrollments(admin):
     bref = bundle.json()["reference"]
     submit(c, bref, "TX-BUNDLE", receipt=None)
     admin.post(f"/api/hub/learn/orders/{staff_id(admin, bref)}/approve")
-    assert len(c.get("/api/learn/me").json()["enrollments"]) == 4
+    assert len(c.get("/api/learn/me").json()["enrollments"]) == 5
 
 
 @pytest.mark.parametrize("slug,usd,mnt", [("english-for-beginners-a1", "39.00", "135000.00"),
@@ -225,7 +227,10 @@ def test_bundle_keeps_existing_enrollments(admin):
                                           ("russian-starter", "80.00", "276000.00"),
                                           ("british-art-and-music", "30.00", "104000.00"),
                                           ("chinese-art", "30.00", "104000.00"),
-                                          ("spanish-art", "30.00", "104000.00")])
+                                          ("spanish-art", "30.00", "104000.00"),
+                                          ("story-of-english-introduction", "15.00", "52000.00"),
+                                          ("mongolian-history-introduction", "15.00", "52000.00"),
+                                          ("dutch-history-introduction", "15.00", "52000.00")])
 def test_english_and_bundle_prices_come_from_the_server(slug, usd, mnt, monkeypatch):
     c = student(f"p-{slug[:12]}@example.com")
     r = c.post("/api/learn/orders", json={"courseSlug": slug, "currency": "USD"})
@@ -236,19 +241,21 @@ def test_english_and_bundle_prices_come_from_the_server(slug, usd, mnt, monkeypa
     assert r.status_code == 201 and float(r.json()["amount"]) == float(mnt)
 
 
-def test_free_english_history_course_cannot_be_ordered():
+def test_english_history_course_can_be_ordered():
     c = student("eh@example.com")
-    assert c.post("/api/learn/orders", json={"courseSlug": "story-of-english-introduction", "currency": "USD"}).status_code in (404, 422)
+    r = c.post("/api/learn/orders", json={"courseSlug": "story-of-english-introduction", "currency": "USD"})
+    assert r.status_code == 201 and float(r.json()["amount"]) == 15.0
 
 
-def test_english_pack_unlocks_all_three_english_courses(admin):
+def test_english_pack_unlocks_all_four_english_courses(admin):
     c = student("englishpack@example.com")
     order = c.post("/api/learn/orders", json={"courseSlug": "english-starter", "currency": "USD"})
     assert order.status_code == 201 and float(order.json()["amount"]) == 80.0
     ref = order.json()["reference"]
     assert submit(c, ref).status_code == 200
     assert admin.post(f"/api/hub/learn/orders/{staff_id(admin, ref)}/approve").json()["enrolled"] is True
-    assert sorted(c.get("/api/learn/me").json()["enrollments"]) == ["british-art-and-music", "english-for-beginners-a1", "english-speaking-world-culture"]
+    assert sorted(c.get("/api/learn/me").json()["enrollments"]) == ["british-art-and-music", "english-for-beginners-a1", "english-speaking-world-culture",
+                                                                   "story-of-english-introduction"]
 
 
 ART = {"chinese": "chinese-art", "korean": "korean-art", "russian": "russian-art",
@@ -256,11 +263,12 @@ ART = {"chinese": "chinese-art", "korean": "korean-art", "russian": "russian-art
 
 
 @pytest.mark.parametrize("lang", ["chinese", "korean", "russian", "german", "dutch", "spanish"])
-def test_language_packs_unlock_their_three_courses(admin, lang):
+def test_language_packs_unlock_their_four_courses(admin, lang):
     c = student(f"pack-{lang}@example.com")
     order = c.post("/api/learn/orders", json={"courseSlug": f"{lang}-starter", "currency": "USD"})
     assert order.status_code == 201
     ref = order.json()["reference"]
     submit(c, ref)
     admin.post(f"/api/hub/learn/orders/{staff_id(admin, ref)}/approve")
-    assert sorted(c.get("/api/learn/me").json()["enrollments"]) == sorted([f"{lang}-culture-and-customs", f"{lang}-for-beginners-a1", ART[lang]])
+    assert sorted(c.get("/api/learn/me").json()["enrollments"]) == sorted([f"{lang}-culture-and-customs", f"{lang}-for-beginners-a1", ART[lang],
+                                                                           f"{lang}-history-introduction"])

@@ -18,8 +18,7 @@ class CoursePrice:
     includes: tuple[str, ...] = ()
 
 
-# Launch prices confirmed by the owner (2026-11-30). The history course is free, so it isn't listed:
-# free courses have no checkout, and their lessons are open to everyone.
+# Launch prices confirmed by the owner (2026-11-30). Every history course is $15 since 2026-12-03 (it was free).
 COURSES: dict[str, CoursePrice] = {
     c.slug: c
     for c in [
@@ -31,19 +30,19 @@ COURSES: dict[str, CoursePrice] = {
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
         CoursePrice("mongolian-music-and-arts", "Mongolian Music: Traditional Instruments",
                     {"USD": Decimal("30.00"), "MNT": Decimal("104000.00")}),
-        # Every paid course at once (owner's price, 2026-11-30): $100 instead of $104.
+        # Every Mongolian course at once (owner's price, 2026-11-30): $100 instead of $119.
         CoursePrice("all-courses", "All courses bundle",
                     {"USD": Decimal("100.00"), "MNT": Decimal("345000.00")},
                     includes=("mongolian-for-beginners-a1", "traditional-script-first-steps", "life-in-the-ger",
-                              "mongolian-music-and-arts")),
-        # English courses for Mongolian speakers (owner's prices, 2026-12-02). The history course is free.
+                              "mongolian-music-and-arts", "mongolian-history-introduction")),
+        # English courses for Mongolian speakers (owner's prices, 2026-12-02).
         CoursePrice("english-for-beginners-a1", "English for Beginners — A1",
                     {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
         CoursePrice("english-speaking-world-culture", "The English-Speaking World: Culture and Customs",
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
         CoursePrice("english-starter", "All English courses",
                     {"USD": Decimal("80.00"), "MNT": Decimal("276000.00")},
-                    includes=("english-for-beginners-a1", "english-speaking-world-culture", "british-art-and-music")),
+                    includes=("english-for-beginners-a1", "english-speaking-world-culture", "british-art-and-music", "story-of-english-introduction")),
         # Chinese, Korean and Russian, same prices as English (owner, 2026-12-02).
         CoursePrice("chinese-for-beginners-a1", "Chinese for Beginners — A1",
                     {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
@@ -51,21 +50,21 @@ COURSES: dict[str, CoursePrice] = {
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
         CoursePrice("chinese-starter", "All Chinese courses",
                     {"USD": Decimal("80.00"), "MNT": Decimal("276000.00")},
-                    includes=("chinese-for-beginners-a1", "chinese-culture-and-customs", "chinese-art")),
+                    includes=("chinese-for-beginners-a1", "chinese-culture-and-customs", "chinese-art", "chinese-history-introduction")),
         CoursePrice("korean-for-beginners-a1", "Korean for Beginners — A1",
                     {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
         CoursePrice("korean-culture-and-customs", "Korean Culture and Customs",
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
         CoursePrice("korean-starter", "All Korean courses",
                     {"USD": Decimal("80.00"), "MNT": Decimal("276000.00")},
-                    includes=("korean-for-beginners-a1", "korean-culture-and-customs", "korean-art")),
+                    includes=("korean-for-beginners-a1", "korean-culture-and-customs", "korean-art", "korean-history-introduction")),
         CoursePrice("russian-for-beginners-a1", "Russian for Beginners — A1",
                     {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
         CoursePrice("russian-culture-and-customs", "Russian Culture and Customs",
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
         CoursePrice("russian-starter", "All Russian courses",
                     {"USD": Decimal("80.00"), "MNT": Decimal("276000.00")},
-                    includes=("russian-for-beginners-a1", "russian-culture-and-customs", "russian-art")),
+                    includes=("russian-for-beginners-a1", "russian-culture-and-customs", "russian-art", "russian-history-introduction")),
         # German, Dutch and Spanish, same prices (owner, 2026-12-02).
         CoursePrice("german-for-beginners-a1", "German for Beginners — A1",
                     {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
@@ -73,23 +72,23 @@ COURSES: dict[str, CoursePrice] = {
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
         CoursePrice("german-starter", "All German courses",
                     {"USD": Decimal("80.00"), "MNT": Decimal("276000.00")},
-                    includes=("german-for-beginners-a1", "german-culture-and-customs", "german-art-and-music")),
+                    includes=("german-for-beginners-a1", "german-culture-and-customs", "german-art-and-music", "german-history-introduction")),
         CoursePrice("dutch-for-beginners-a1", "Dutch for Beginners — A1",
                     {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
         CoursePrice("dutch-culture-and-customs", "Dutch Culture and Customs",
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
         CoursePrice("dutch-starter", "All Dutch courses",
                     {"USD": Decimal("80.00"), "MNT": Decimal("276000.00")},
-                    includes=("dutch-for-beginners-a1", "dutch-culture-and-customs", "dutch-art")),
+                    includes=("dutch-for-beginners-a1", "dutch-culture-and-customs", "dutch-art", "dutch-history-introduction")),
         CoursePrice("spanish-for-beginners-a1", "Spanish for Beginners — A1",
                     {"USD": Decimal("39.00"), "MNT": Decimal("135000.00")}),
         CoursePrice("spanish-culture-and-customs", "Spanish Culture and Customs",
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
         CoursePrice("spanish-starter", "All Spanish courses",
                     {"USD": Decimal("80.00"), "MNT": Decimal("276000.00")},
-                    includes=("spanish-for-beginners-a1", "spanish-culture-and-customs", "spanish-art")),
+                    includes=("spanish-for-beginners-a1", "spanish-culture-and-customs", "spanish-art", "spanish-history-introduction")),
         # One art course per world language (owner, 2026-12-03): $30 like Mongolian Music. Each language's
-        # "-starter" pack (slug kept for old orders) now holds all three paid courses: $84 separately, $80 together.
+        # "-starter" pack (slug kept for old orders) now holds all four courses (A1, culture, art, history): $99 separately, $80 together.
         CoursePrice("british-art-and-music", "British Art, Theatre and Music",
                     {"USD": Decimal("30.00"), "MNT": Decimal("104000.00")}),
         CoursePrice("chinese-art", "Chinese Art: Calligraphy, Painting and Porcelain",
@@ -104,6 +103,23 @@ COURSES: dict[str, CoursePrice] = {
                     {"USD": Decimal("30.00"), "MNT": Decimal("104000.00")}),
         CoursePrice("spanish-art", "Spanish Art: from Velázquez to Flamenco",
                     {"USD": Decimal("30.00"), "MNT": Decimal("104000.00")}),
+        # Every history course, $15 like the culture courses (owner, 2026-12-03). Before that they were free.
+        CoursePrice("mongolian-history-introduction", "Mongolian History: An Introduction",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("story-of-english-introduction", "The Story of English: An Introduction",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("chinese-history-introduction", "Chinese History: An Introduction",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("korean-history-introduction", "Korean History: An Introduction",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("russian-history-introduction", "Russian History: An Introduction",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("german-history-introduction", "German History: An Introduction",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("dutch-history-introduction", "Dutch History: An Introduction",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("spanish-history-introduction", "Spanish History: An Introduction",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
     ]
 }
 

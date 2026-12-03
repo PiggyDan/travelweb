@@ -2,7 +2,7 @@ import type { Course, Lesson, Module } from "../types";
 import { bi, ex, image, lesson, note, q, quiz, text, w } from "./build";
 
 /*
- * Korean Culture and Customs (paid) and Korean History: An Introduction (free).
+ * Korean Culture and Customs (paid) and Korean History: An Introduction ($15).
  * DRAFT CONTENT for Mongolian speakers. Mostly about South Korea, where learners are likely to go.
  */
 
@@ -194,7 +194,6 @@ const goryeo: Lesson = lesson(
   bi("The kingdom that gave Korea its name, and a century of Mongol ties.", "Солонгосын нэрийг өгсөн улс ба Монголтой зуун жилийн холбоо."),
   {
     minutes: 11,
-    free: true,
     blocks: [
       image("/images/korean/donggwoldo.jpg", bi("A Joseon-era painting of royal palaces", "Жусон улсын үеийн ордны зураг"), bi("Donggwoldo, a 19th-century painting of Changdeokgung and Changgyeonggung palaces. Public domain.", "Чандогүн, Чангёнгүн ордныг дүрсэлсэн XIX зууны «Донгволдо» зураг. Нийтийн өмч.")),
       text(
@@ -219,7 +218,6 @@ const joseon: Lesson = lesson(
   bi("Five centuries of Joseon and the invention of Hangul.", "Жусон улсын таван зуун жил ба хангылын бүтээл."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -243,7 +241,6 @@ const divisionWar: Lesson = lesson(
   bi("1910, 1945 and the Korean War.", "1910, 1945 ба Солонгосын дайн."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -267,7 +264,6 @@ const miracle: Lesson = lesson(
   bi("From poverty to a rich democracy in two generations.", "Хоёр үеийн дотор ядуурлаас баян ардчилсан улс хүртэл."),
   {
     minutes: 10,
-    free: true,
     blocks: [
       text(
         null,
@@ -291,7 +287,6 @@ const koreaMongolia: Lesson = lesson(
   bi("Diplomatic ties since 1990, and a living bridge of people.", "1990 оноос хойшх дипломат харилцаа, хүмүүсийн амьд гүүр."),
   {
     minutes: 9,
-    free: true,
     blocks: [
       text(
         null,
@@ -319,7 +314,7 @@ export const koreanHistory: Course = {
   review: "draft",
   featured: false,
   title: bi("Korean History: An Introduction", "Солонгосын түүхийн танилцуулга"),
-  subtitle: bi("From the Three Kingdoms to K-pop, and Korea's ties with Mongolia. Free.", "Гурван улсаас K-pop хүртэл, Солонгос ба Монголын холбоо. Үнэгүй."),
+  subtitle: bi("From the Three Kingdoms to K-pop, and Korea's ties with Mongolia.", "Гурван улсаас K-pop хүртэл, Солонгос ба Монголын холбоо."),
   description: bi(
     "Six short lessons on Korean history: the Three Kingdoms, Goryeo and its century of ties with the Mongols, Joseon and the invention of Hangul, colonial rule, division and war, the Miracle on the Han River, and Korea and Mongolia today. Every lesson is free.",
     "Солонгосын түүхийн зургаан богино хичээл: Гурван улс, Гурё ба түүний Монголтой зуун жилийн холбоо, Жусон ба хангылын бүтээл, колоничлол, хуваагдал ба дайн, Хан мөрний гайхамшиг, өнөөгийн Солонгос ба Монгол. Бүх хичээл үнэгүй.",
@@ -333,7 +328,7 @@ export const koreanHistory: Course = {
     bi("Explain the historic links between Korea and the Mongols", "Солонгос ба Монголын түүхэн холбоог тайлбарлах"),
     bi("Describe how modern South Korea came to be", "Орчин үеийн Өмнөд Солонгос хэрхэн бүрэлдсэнийг тайлбарлах"),
   ],
-  price: null,
+  price: { usd: 15, mnt: 52000 },
   modules: [
     { slug: "kingdoms", number: 1, title: bi("Kingdoms", "Хаант улсууд"), summary: bi("The Three Kingdoms, Goryeo and Joseon.", "Гурван улс, Гурё, Жусон."), lessons: [threeKingdoms, goryeo, joseon] },
     { slug: "modern-korea", number: 2, title: bi("Modern Korea", "Орчин үеийн Солонгос"), summary: bi("War, recovery and Korea and Mongolia today.", "Дайн, сэргэлт, өнөөгийн Солонгос ба Монгол."), lessons: [divisionWar, miracle, koreaMongolia] },
