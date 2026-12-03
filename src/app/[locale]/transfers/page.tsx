@@ -2,6 +2,7 @@ import { CarFront, Info, PlaneLanding, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import { BookingRequestForm } from "@/components/booking/booking-request-form";
 import { RentalRequestForm } from "@/components/forms/rental-request-form";
+import { LocaleLink } from "@/components/shared/locale-link";
 import { VehicleCard } from "@/components/rental/vehicle-card";
 import { PageHero } from "@/components/shared/page-hero";
 import { buttonClasses } from "@/components/ui/button";
@@ -45,20 +46,34 @@ export default async function TransfersPage({ params, searchParams }: PageProps<
   // The self-drive section appears only once there are real vehicles (src/data/rental.ts).
   const rental = getRental();
   const tx = await getTx();
+  // The hero buttons switch between the two halves of the page in place (no scrolling).
+  const selfDrive = firstParam(query.mode) === "self-drive";
+  const tabs = [
+    { href: routes.transfers, active: !selfDrive, Icon: PlaneLanding, label: tx("With a driver") },
+    { href: `${routes.transfers}?mode=self-drive`, active: selfDrive, Icon: CarFront, label: tx("Drive yourself") },
+  ];
 
   return (
     <>
       <PageHero translated eyebrow={tr.eyebrow} title={tx("Getting around Mongolia")} description={tx(rental ? RENTAL_INTRO : RENTAL_SOON_INTRO)} image={images.journeySky}>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a href="#routes-title" className={buttonClasses("light", "md")}>
-            <PlaneLanding aria-hidden className="size-4" /> {tx("With a driver")}
-          </a>
-          <a href="#self-drive" className={buttonClasses("outline-light", "md")}>
-            <CarFront aria-hidden className="size-4" /> {tx("Drive yourself")}
-          </a>
-        </div>
+        <nav aria-label={tx("Getting around Mongolia")} className="mt-8 flex flex-wrap gap-3">
+          {tabs.map(({ href, active, Icon, label }) => (
+            <LocaleLink
+              key={href}
+              href={href}
+              scroll={false}
+              replace
+              aria-current={active ? "page" : undefined}
+              className={buttonClasses(active ? "light" : "outline-light", "md")}
+            >
+              <Icon aria-hidden className="size-4" /> {label}
+            </LocaleLink>
+          ))}
+        </nav>
       </PageHero>
 
+      {!selfDrive && (
+        <>
       <section aria-labelledby="routes-title" className="py-20 sm:py-24">
         <Container>
           <h2 id="routes-title" className="eyebrow text-copper-600">
@@ -104,7 +119,10 @@ export default async function TransfersPage({ params, searchParams }: PageProps<
           </aside>
         </Container>
       </section>
-      <section id="self-drive" aria-labelledby="self-drive-title" className="scroll-mt-24 bg-sand-100 py-20 sm:py-24">
+        </>
+      )}
+      {selfDrive && (
+      <section id="self-drive" aria-labelledby="self-drive-title" className="py-20 sm:py-24">
         <Container>
           <p className="eyebrow text-copper-600">{tx("Drive yourself")}</p>
           <h2 id="self-drive-title" className="mt-4 max-w-3xl font-display text-4xl font-light text-sky-950 sm:text-5xl">
@@ -158,6 +176,7 @@ export default async function TransfersPage({ params, searchParams }: PageProps<
           )}
         </Container>
       </section>
+      )}
     </>
   );
 }
