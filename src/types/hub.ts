@@ -145,7 +145,7 @@ export type OrderStatus = "requested" | "contacted" | "confirmed" | "declined" |
 export interface Order {
   id: number;
   reference: string;
-  kind: "tour" | "stay" | "transfer" | "experience" | "enquiry" | "art";
+  kind: "tour" | "stay" | "transfer" | "experience" | "enquiry" | "art" | "rental";
   status: OrderStatus;
   itemSlug: string | null;
   itemTitle: string | null;

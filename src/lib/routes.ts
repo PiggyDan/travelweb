@@ -32,6 +32,8 @@ export const routes = {
   privacy: "/privacy",
   stays: "/stays",
   transfers: "/transfers",
+  /** A self-drive vehicle (src/data/rental.ts). */
+  rentalVehicle: (slug: string) => `/transfers/self-drive/${slug}`,
   partners: "/partners",
   partner: (slug: string) => `/partners/${slug}`,
   /** Booking request page. `kind` is what is being requested; other params prefill the form. */

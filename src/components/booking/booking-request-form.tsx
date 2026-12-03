@@ -39,7 +39,7 @@ export interface StayRoom {
 }
 
 interface BookingRequestFormProps {
-  kind: Exclude<BookingKind, "enquiry" | "art">;
+  kind: Exclude<BookingKind, "enquiry" | "art" | "rental">;
   item?: BookableItem;
   departures?: BookableDeparture[];
   rooms?: StayRoom[];

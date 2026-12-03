@@ -249,6 +249,8 @@ class BookingRequestCreate(ApiModel):
             raise ValueError("Please tell us a little about your trip")
         if self.kind == BookingKind.art and not (self.item_slug or self.message):
             raise ValueError("Choose a scene, or describe what you'd like painted")
+        if self.kind == BookingKind.rental and not (self.item_slug and self.start_date and self.end_date):
+            raise ValueError("Choose a vehicle and your pick-up and return dates")
         return self
 
 

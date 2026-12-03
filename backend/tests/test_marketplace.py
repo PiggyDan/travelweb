@@ -101,3 +101,18 @@ def test_art_order_request(customer: TestClient, admin: TestClient) -> None:
     # Own idea with no scene needs a description.
     assert customer.post("/api/booking-requests", json={**art, "itemSlug": None, "message": None}).status_code == 422
     assert customer.post("/api/booking-requests", json={**art, "itemSlug": None, "message": "Our ger in winter"}).status_code == 201
+
+
+def test_rental_request(customer: TestClient, admin: TestClient) -> None:
+    """A self-drive rental is a request: kind "rental", needs a vehicle and both dates, nothing charged."""
+    rent = {"kind": "rental", "itemSlug": "land-cruiser", "itemTitle": "Rental: Land Cruiser",
+            "startDate": "2027-07-01", "endDate": "2027-07-10", "adults": 3,
+            "details": {"pickup": "Garage in Gachuurt", "extras": "Tent, Cooker"},
+            "fullName": "Ana Silva", "email": "ana@example.com", "consent": True}
+    r = customer.post("/api/booking-requests", json=rent)
+    assert r.status_code == 201 and r.json()["status"] == "requested"
+    rows = admin.get("/api/admin/booking-requests", params={"kind": "rental"}).json()
+    assert len(rows) == 1 and rows[0]["details"]["pickup"] == "Garage in Gachuurt"
+    assert customer.post("/api/booking-requests", json={**rent, "endDate": None}).status_code == 422
+    assert customer.post("/api/booking-requests", json={**rent, "itemSlug": None}).status_code == 422
+    assert customer.post("/api/booking-requests", json={**rent, "endDate": "2027-06-01"}).status_code == 422

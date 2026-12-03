@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { ENABLED_LOCALES, localizePath } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/metadata";
 import { routes, staticSitemapPaths } from "@/lib/routes";
+import { getRental } from "@/data/rental";
 import { getJournalPosts } from "@/services/content-service";
 import { getDestinationSlugs } from "@/services/destination-service";
 import { getTourSlugs } from "@/services/tour-service";
@@ -19,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...tourSlugs.map(routes.tour),
     ...destinationSlugs.map(routes.destination),
     ...posts.map((post) => routes.journalPost(post.slug)),
+    ...(getRental()?.vehicles ?? []).map((v) => routes.rentalVehicle(v.slug)),
   ];
 
   return paths.flatMap((path) =>

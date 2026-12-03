@@ -67,7 +67,7 @@ export type TripPlanResult =
   | { status: "unavailable"; message: string };
 
 /** What a booking request is for. Mirrors `BookingKind` in backend/app/models.py. */
-export type BookingKind = "tour" | "stay" | "transfer" | "experience" | "enquiry" | "art";
+export type BookingKind = "tour" | "stay" | "transfer" | "experience" | "enquiry" | "art" | "rental";
 
 /**
  * POST /api/booking-requests. A request, not a reservation: the backend stores

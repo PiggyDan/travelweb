@@ -106,7 +106,7 @@ export type BookingStatus = "requested" | "contacted" | "confirmed" | "declined"
 export interface AdminBookingRequest {
   id: number;
   reference: string;
-  kind: "tour" | "stay" | "transfer" | "experience" | "enquiry" | "art";
+  kind: "tour" | "stay" | "transfer" | "experience" | "enquiry" | "art" | "rental";
   status: BookingStatus;
   itemSlug: string | null;
   itemTitle: string | null;
