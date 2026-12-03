@@ -6,12 +6,25 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CATEGORIES } from "@/content/categories";
 import { outlineLessons, type CourseOutline } from "@/content/outline";
+import type { Bi, Subject } from "@/content/types";
 import { formatPrice, href, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useLocale } from "./locale-provider";
 
 type Filter = { q: string; category: string; level: string; language: string; status: string };
 const EMPTY: Filter = { q: "", category: "all", level: "all", language: "all", status: "all" };
+
+/** The language a course is about. Courses with no subject are about Mongolia, so they count as Mongolian. */
+const SUBJECTS: { value: Subject; label: Bi }[] = [
+  { value: "mn", label: { en: "Mongolian", mn: "Монгол" } },
+  { value: "en", label: { en: "English", mn: "Англи" } },
+  { value: "zh", label: { en: "Chinese", mn: "Хятад" } },
+  { value: "ko", label: { en: "Korean", mn: "Солонгос" } },
+  { value: "ru", label: { en: "Russian", mn: "Орос" } },
+  { value: "de", label: { en: "German", mn: "Герман" } },
+  { value: "nl", label: { en: "Dutch", mn: "Голланд" } },
+  { value: "es", label: { en: "Spanish", mn: "Испани" } },
+];
 
 export function ExploreBrowser({ courses, initialCategory = "all" }: { courses: CourseOutline[]; initialCategory?: string }) {
   const { locale, d } = useLocale();
@@ -24,7 +37,7 @@ export function ExploreBrowser({ courses, initialCategory = "all" }: { courses: 
     return courses.filter((c) => {
       if (filter.category !== "all" && c.category !== filter.category) return false;
       if (filter.level !== "all" && c.level !== filter.level) return false;
-      if (filter.language !== "all" && !c.teachingLanguages.includes(filter.language as "en" | "mn")) return false;
+      if (filter.language !== "all" && (c.subject ?? "mn") !== filter.language) return false;
       if (filter.status === "available" && c.status !== "published") return false;
       if (filter.status === "soon" && c.status !== "in-development") return false;
       if (!q) return true;
@@ -52,11 +65,7 @@ export function ExploreBrowser({ courses, initialCategory = "all" }: { courses: 
           label={d.explore.language}
           value={filter.language}
           onChange={(language) => set({ language })}
-          options={[
-            { value: "all", label: d.explore.all },
-            { value: "en", label: "English" },
-            { value: "mn", label: "Монгол" },
-          ]}
+          options={[{ value: "all", label: d.explore.all }, ...SUBJECTS.map((x) => ({ value: x.value, label: t(x.label, locale) }))]}
         />
         <FilterGroup
           label={d.explore.status}
