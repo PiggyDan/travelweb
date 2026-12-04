@@ -31,7 +31,9 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/learn/
   const locale = await resolveLocale(params);
   const { courseSlug, lessonSlug } = await params;
   const course = await pricedCourse(courseSlug);
-  if (!course || course.status !== "published") notFound();
+  // Unpublished courses (levels being written) open only in a local review copy (LEARN_PREVIEW=1, never on Vercel).
+  const preview = process.env.LEARN_PREVIEW === "1" && process.env.VERCEL !== "1";
+  if (!course || (course.status !== "published" && !preview)) notFound();
   const found = findLesson(course, lessonSlug);
   if (!found) notFound();
   const d = getDictionary(locale);
@@ -43,7 +45,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/learn/
   const access = await backendGet<{ signedIn: boolean; enrolled: boolean }>(`/api/learn/access/${encodeURIComponent(course.slug)}`);
   const enrolled = Boolean(access.data?.enrolled);
   const signedIn = Boolean(access.data?.signedIn);
-  const locked = !lesson.free && !enrolled;
+  const locked = !lesson.free && !enrolled && !(preview && course.status !== "published");
   const planned = lesson.status === "planned";
   const price = course.price ? formatPrice(course.price, locale) : null;
 

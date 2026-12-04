@@ -17,6 +17,7 @@ import { englishHistory } from "./courses/english-history";
 import { historyIntroduction } from "./courses/history-introduction";
 import { lifeInTheGer } from "./courses/life-in-the-ger";
 import { mongolianA1 } from "./courses/mongolian-a1";
+import { mongolianA2 } from "./courses/mongolian-a2";
 import { chineseArt, englishArt, koreanArt, russianArt } from "./courses/art-courses-1";
 import { dutchArt, germanArt, spanishArt } from "./courses/art-courses-2";
 import { mongolianMusic } from "./courses/mongolian-music";
@@ -27,7 +28,7 @@ import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types
 
 export { CATEGORIES };
 
-export const COURSES: Course[] = [mongolianA1, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishCulture, englishHistory, englishArt,
+export const COURSES: Course[] = [mongolianA1, mongolianA2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishCulture, englishHistory, englishArt,
   chineseA1, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanCulture, koreanHistory, koreanArt, russianA1, russianCulture, russianHistory, russianArt,
   germanA1, germanCulture, germanHistory, germanArt, dutchA1, dutchCulture, dutchHistory, dutchArt, spanishA1, spanishCulture, spanishHistory, spanishArt];
 

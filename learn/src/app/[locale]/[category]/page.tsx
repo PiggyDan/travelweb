@@ -3,7 +3,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CourseCard } from "@/components/course-card";
 import { CATEGORIES, getCategory } from "@/content/catalog";
-import { inCategory } from "@/content/categories";
+import { inCategory, isLanguageCategory } from "@/content/categories";
+import { LevelLadder } from "@/components/level-ladder";
 import { pricedCourses } from "@/lib/prices";
 import { getDictionary } from "@/lib/dictionary";
 import { LOCALES, t } from "@/lib/i18n";
@@ -41,6 +42,7 @@ export default async function CategoryPage({ params }: PageProps<"/[locale]/[cat
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-paper/85">{t(category.description, locale)}</p>
         </div>
       </section>
+      {(category.slug === "language" || isLanguageCategory(category.slug)) && <LevelLadder courses={courses} category={category.slug} locale={locale} />}
       <section className="container-page py-16">
         <h2 className="display text-3xl text-ink">{d.explore.title}</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

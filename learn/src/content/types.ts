@@ -19,7 +19,7 @@ export type CategorySlug = "language" | "culture" | "history" | "script" | "arts
 /** The language a course teaches or is about (BCP 47 code). Mongolian unless a course says otherwise. */
 export type Subject = "mn" | "en" | "zh" | "ko" | "ru" | "de" | "nl" | "es";
 
-export type Level = "A1" | "A2" | "B1" | "Intro";
+export type Level = "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "Intro";
 
 /** Editorial state of the content itself (separate from whether a course is published). */
 export type ReviewState = "draft" | "reviewed";

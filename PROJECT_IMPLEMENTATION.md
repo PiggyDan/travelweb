@@ -3,7 +3,7 @@
 Working file for the learn.steppeum.com expansion (A1–C2, audio, video, studio). Updated at the end of
 every working session. Nothing here is "done" unless it says how it was tested.
 
-Last update: 2026-12-04.
+Last update: 2026-12-04 (afternoon).
 
 ## 1. Audit (2026-12-04)
 
@@ -99,6 +99,21 @@ words/sentences get Listen buttons, Play all plays the sentences in order with h
 work, the controls return to "Play all" at the end, no console errors.
 
 **Not tested yet:** real Azure calls (no key yet). Nothing is recorded until the owner adds a key.
+
+### 2026-12-04: Level ladder and Mongolian A2 (started)
+
+- `Level` now includes B2, C1, C2. `learn/src/content/levels.ts`: the six CEFR levels with a plain "can do" line (en/mn).
+- `learn/src/components/level-ladder.tsx`: on every language page (Mongolian + 7 languages), A1–C2 with
+  Available (links to the course) / In preparation (course exists, unpublished) / Coming soon (no course yet).
+- `learn/src/content/courses/mongolian-a2.ts` (`mongolian-elementary-a2`): status in-development, review draft,
+  no price. 10 modules × 5 lessons. **Written: modules 1–2 (10 lessons)**: time words, past tense -сан and
+  negative -аагүй, recent past -лаа, converb -аад and story words, weekend dialogue; future -на and -хгүй,
+  wishes -маар байна, plans -х гэж байна, ability -ж чадна and permission -ж болох уу, invitation dialogue.
+  Modules 3–10: titles and summaries only (planned).
+- Unpublished courses can be read only in a local copy started with `LEARN_PREVIEW=1` (never on Vercel).
+
+Tested: typecheck, lint; screenshots of the ladder on /en/language and /mn/english; the A2 past-tense
+lesson opens in the local preview with no errors. **Needs a Mongolian teacher's review before publishing.**
 
 ## 4. Next steps, in order
 
