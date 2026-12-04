@@ -22,7 +22,9 @@ export function LevelLadder({ courses, category, locale }: { courses: Course[]; 
       <p className="mt-3 max-w-2xl text-ink-2">{d.languages.pathLead}</p>
       <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {steps.map((step) => {
-          const open = step.state === "available" && step.course;
+          // In a local review copy (LEARN_PREVIEW=1, never on Vercel) levels in preparation open too.
+          const preview = process.env.LEARN_PREVIEW === "1" && process.env.VERCEL !== "1";
+          const open = (step.state === "available" || (preview && step.state === "in-preparation")) && step.course;
           const body = (
             <>
               <div className="flex items-center justify-between">

@@ -115,6 +115,20 @@ work, the controls return to "Play all" at the end, no console errors.
 Tested: typecheck, lint; screenshots of the ladder on /en/language and /mn/english; the A2 past-tense
 lesson opens in the local preview with no errors. **Needs a Mongolian teacher's review before publishing.**
 
+### 2026-12-04 (evening): A2 for all 8 languages (module 1 each)
+
+- `learn/src/content/courses/a2-common.ts`: shared A2 outline (modules 2–10, planned) and `a2Course()`.
+- A2 courses, all unpublished (in-development, review draft, no price), module 1 "The past" fully written (5 lessons each):
+  English (was/were, -ed, irregular + did), German (war/hatte, Perfekt with haben and sein), Spanish (pretérito
+  -ar, -er/-ir, fui/hice/tuve), Russian (-л/-ла/-ли, aspect, ходил/ездил), Dutch (was/had, perfectum with
+  hebben/zijn), Chinese (了, 没(有), 过), Korean (-았어요/-었어요, 안/못, -고). Each ends with a weekend dialogue.
+- Mongolian A2 keeps modules 1–2 written (10 lessons). Total written A2 lessons: 45.
+- Local preview (`LEARN_PREVIEW=1`): ladder boxes and course pages of unpublished levels open, with lesson links.
+- Course pages: the Instructor box shows only when a real teacher is named.
+
+Tested: typecheck, lint; in the local preview all 45 written A2 lessons open with content, no page errors;
+in a normal production build A2 lessons return 404 and A1 still opens.
+
 ## 4. Next steps, in order
 
 1. **Owner:** create a free Azure Speech resource (F0) and put `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION`

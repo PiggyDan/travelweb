@@ -34,7 +34,9 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   if (!course) notFound();
   const d = getDictionary(locale);
   const category = getCategory(course.category)!;
-  const soon = course.status === "in-development";
+  const unpublished = course.status === "in-development";
+  // A local review copy (LEARN_PREVIEW=1, never on Vercel) shows unpublished courses with their lessons.
+  const soon = unpublished && !(process.env.LEARN_PREVIEW === "1" && process.env.VERCEL !== "1");
   const price = course.price ? formatPrice(course.price, locale) : null;
   const firstFree = flatLessons(course).find((x) => x.lesson.free && x.lesson.status === "draft");
 
@@ -64,7 +66,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
             </nav>
             <div className="mt-6 flex flex-wrap gap-2">
               <span className="chip bg-accent-soft text-accent">{course.level}</span>
-              {soon && <span className="chip bg-ink text-paper">{d.course.inDevelopment}</span>}
+              {unpublished && <span className="chip bg-ink text-paper">{d.course.inDevelopment}</span>}
             </div>
             <h1 className="display mt-4 text-4xl text-ink md:text-[3.3rem]">{t(course.title, locale)}</h1>
             <p lang={locale === "en" ? "mn" : "en"} className="mt-3 font-display text-xl text-ink-3">
@@ -142,7 +144,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
                 <p className="mt-1 font-display text-4xl text-ink">{price.primary}</p>
                 <p className="mt-2 text-xs text-ink-3">{d.course.oneTime}</p>
               </>
-            ) : soon ? (
+            ) : unpublished ? (
               <p className="font-display text-2xl text-ink">{d.course.inDevelopment}</p>
             ) : (
               <>
