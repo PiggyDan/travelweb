@@ -1,43 +1,20 @@
 "use client";
 
-import { Check, CheckCircle2, Circle, CircleDashed, Download, Lock, Mic, RotateCcw, Volume2, X } from "lucide-react";
+import { Check, CheckCircle2, Circle, CircleDashed, Download, Lock, Mic, RotateCcw, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import type { CourseOutline } from "@/content/outline";
 import type { Bi, Lesson, LessonBlock, Locale, Media, Quiz, Subject } from "@/content/types";
 import { href, t } from "@/lib/i18n";
 import { lessonKey, markComplete, markIncomplete, recordQuiz, useProgress } from "@/lib/progress";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { Listen, PlayAll, SlowToggle } from "./audio";
 import { useLocale } from "./locale-provider";
 import { NameWriter } from "./name-writer";
 
 const other = (l: Locale): Locale => (l === "en" ? "mn" : "en");
-
-/** Voices for "Listen". Mongolian is left out: almost no device has a Mongolian voice. */
-const VOICE: Partial<Record<Subject, string>> = { en: "en-US", zh: "zh-CN", ko: "ko-KR", ru: "ru-RU", de: "de-DE", nl: "nl-NL", es: "es-ES" };
-const noop = () => () => {};
-
-/** Reads `text` aloud with the device's own text-to-speech voice. Hidden where there is none. */
-function Listen({ text, lang }: { text: string; lang: Subject }) {
-  const { d } = useLocale();
-  const supported = useSyncExternalStore(noop, () => "speechSynthesis" in window, () => false);
-  const voice = VOICE[lang];
-  if (!supported || !voice) return null;
-  function speak() {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = voice!;
-    u.rate = 0.85;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  }
-  return (
-    <button type="button" onClick={speak} aria-label={`${d.lesson.listen}: ${text}`} title={d.lesson.listen} className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-accent hover:bg-accent-soft">
-      <Volume2 className="size-4" aria-hidden />
-    </button>
-  );
-}
 
 /** Text in the reader's language, optionally followed by the other language. */
 function BiText({ value, both, className, as: Tag = "div" }: { value: Bi; both: boolean; className?: string; as?: "div" | "h2" | "p" | "figcaption" }) {
@@ -130,15 +107,22 @@ function Block({ block, both, lang }: { block: LessonBlock; both: boolean; lang:
 }
 
 /** `lang`: the language the course teaches, for the word lists and examples. */
-export function LessonContent({ lesson, lang = "mn" }: { lesson: Lesson; lang?: Subject }) {
+export function LessonContent({ lesson, lang = "mn", clips = {} }: { lesson: Lesson; lang?: Subject; clips?: Record<string, string> }) {
   const { locale, d } = useLocale();
   const [both, setBoth] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [speaking, setSpeaking] = useState<number | null>(null);
+  const rate = slow ? 0.75 : 1;
+  const recorded = Object.keys(clips).length > 0;
   return (
     <div className="space-y-12">
-      <label className="flex w-fit cursor-pointer items-center gap-2.5 text-sm text-ink-2">
-        <input type="checkbox" checked={both} onChange={(e) => setBoth(e.target.checked)} className="size-4 accent-[var(--color-accent)]" />
-        {d.lesson.showBoth}
-      </label>
+      <div className="flex flex-wrap gap-x-8 gap-y-3">
+        <label className="flex w-fit cursor-pointer items-center gap-2.5 text-sm text-ink-2">
+          <input type="checkbox" checked={both} onChange={(e) => setBoth(e.target.checked)} className="size-4 accent-[var(--color-accent)]" />
+          {d.lesson.showBoth}
+        </label>
+        {(recorded || lang !== "mn") && <SlowToggle slow={slow} onChange={setSlow} />}
+      </div>
 
       {lesson.blocks.map((block, i) => (
         <Block key={i} block={block} both={both} lang={lang} />
@@ -162,7 +146,7 @@ export function LessonContent({ lesson, lang = "mn" }: { lesson: Lesson; lang?: 
                 {lesson.vocabulary.map((v) => (
                   <tr key={v.mn}>
                     <td lang={lang} className="px-5 py-3.5 font-display text-lg text-ink">
-                      <span className="flex items-center gap-1.5">{v.mn}<Listen text={v.mn} lang={lang} /></span>
+                      <span className="flex items-center gap-1.5">{v.mn}<Listen text={v.mn} lang={lang} src={clips[v.mn]} rate={rate} /></span>
                     </td>
                     <td className="px-5 py-3.5 text-accent italic">{v.latin}</td>
                     <td className="px-5 py-3.5 text-ink-2">
@@ -179,13 +163,16 @@ export function LessonContent({ lesson, lang = "mn" }: { lesson: Lesson; lang?: 
 
       {lesson.examples.length > 0 && (
         <section aria-labelledby="examples">
-          <h2 id="examples" className="display mb-5 text-2xl text-ink md:text-[1.75rem]">
-            {d.lesson.examples}
-          </h2>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+            <h2 id="examples" className="display text-2xl text-ink md:text-[1.75rem]">
+              {d.lesson.examples}
+            </h2>
+            <PlayAll texts={lesson.examples.map((ex) => ex.mn)} lang={lang} clips={clips} rate={rate} onIndex={setSpeaking} />
+          </div>
           <ul className="space-y-3">
-            {lesson.examples.map((ex) => (
-              <li key={ex.mn} className="rounded-2xl border border-line bg-card px-5 py-4">
-                <p lang={lang} className="flex items-center gap-2 font-display text-xl text-ink">{ex.mn}<Listen text={ex.mn} lang={lang} /></p>
+            {lesson.examples.map((ex, i) => (
+              <li key={ex.mn} aria-current={speaking === i ? "true" : undefined} className={cn("rounded-2xl border bg-card px-5 py-4 transition-colors", speaking === i ? "border-accent" : "border-line")}>
+                <p lang={lang} className="flex items-center gap-2 font-display text-xl text-ink">{ex.mn}<Listen text={ex.mn} lang={lang} src={clips[ex.mn]} rate={rate} /></p>
                 <p className="mt-1 text-sm text-accent italic">{ex.latin}</p>
                 <p className="mt-1 text-sm text-ink-2">{ex.meaning ? t(ex.meaning, locale) : ex.en}</p>
               </li>
@@ -193,6 +180,8 @@ export function LessonContent({ lesson, lang = "mn" }: { lesson: Lesson; lang?: 
           </ul>
         </section>
       )}
+
+      {recorded && <p className="text-xs text-ink-3">{d.lesson.voiceNote}</p>}
 
       {/* Courses in other languages have "Listen" on every word instead of an empty recordings box. */}
       {(lang === "mn" || lesson.media.length > 0) && <MediaSection media={lesson.media} />}

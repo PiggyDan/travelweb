@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Clock, Lock, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { lessonClips } from "@/lib/audio";
 import { CompleteButton, GuestProgressNote, LessonContent, LessonOutline, LessonQuiz } from "@/components/lesson-player";
 import { findLesson, getCourse, toOutline } from "@/content/catalog";
 import { backendGet } from "@/lib/backend";
@@ -125,7 +126,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/learn/
         ) : (
           <>
             <div className="mt-10">
-              <LessonContent lesson={lesson} lang={course.subject ?? "mn"} />
+              <LessonContent lesson={lesson} lang={course.subject ?? "mn"} clips={lessonClips(lesson, course.subject ?? "mn")} />
             </div>
             {lesson.quiz && (
               <div className="mt-12">
