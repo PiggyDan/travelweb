@@ -1,5 +1,7 @@
 import { bi, ex, lesson, note, q, quiz, text, w } from "./build";
 import { a2Course, mod } from "./a2-common";
+import { koreanA2Part2 } from "./korean-a2-part2";
+import { koreanA2Part3 } from "./korean-a2-part3";
 
 /* Korean — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a Korean teacher. Reading = Mongolian Cyrillic guide. */
 
@@ -199,4 +201,5 @@ export const koreanA2 = a2Course({
   image: "/images/korean/seoul-han-river.jpg",
   imageAlt: bi("The Han River in Seoul", "Сөүлийн Ханган мөрөн"),
   firstModule: mod(1, "the-past", bi("The past", "Өнгөрсөн цаг"), bi("Time words, -았어요 / -었어요, 안 and 못, and linking with -고.", "Цагийн үгс, -았어요/-었어요, 안 ба 못, -고-оор холбох."), [timeWords, past, negative, andThen, weekend]),
+  rest: [...koreanA2Part2, ...koreanA2Part3],
 });

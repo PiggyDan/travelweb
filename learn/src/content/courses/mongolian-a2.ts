@@ -1,5 +1,7 @@
 import type { Bi, Course, Lesson, Module, VocabularyItem } from "../types";
 import { bi, lesson, note, q, quiz, text } from "./build";
+import { mongolianA2Part2 } from "./mongolian-a2-part2";
+import { mongolianA2Part3 } from "./mongolian-a2-part3";
 
 /*
  * Mongolian — A2 (Elementary).
@@ -12,11 +14,6 @@ import { bi, lesson, note, q, quiz, text } from "./build";
 
 const v = (mn: string, latin: string, en: string): VocabularyItem => ({ mn, latin, en });
 const ex = (mn: string, latin: string, en: string) => ({ mn, latin, en });
-
-/** A lesson that has a place in the curriculum but no content yet. */
-function planned(slug: string, title: Bi, summary: Bi, minutes = 15): Lesson {
-  return { slug, title, summary, minutes, free: false, status: "planned", blocks: [], vocabulary: [], examples: [], media: [], resources: [] };
-}
 
 /* ───────────── Module 1: Talking about the past ───────────── */
 
@@ -521,62 +518,8 @@ const mod = (number: number, slug: string, title: Bi, summary: Bi, lessons: Less
 const modules: Module[] = [
   mod(1, "talking-about-the-past", bi("Talking about the past", "Өнгөрсөн цагийн тухай"), bi("Time words, the past tense, things that just happened, and telling a story.", "Цаг хугацааны үгс, өнгөрсөн цаг, саяхан болсон үйл, үйл явдал ярих."), [timeWords, pastTense, justNow, andThen, myWeekend]),
   mod(2, "plans-and-wishes", bi("Plans and wishes", "Төлөвлөгөө ба хүсэл"), bi("The future tense, saying what you'd like, plans, ability and permission.", "Ирээдүй цаг, хүсэл, төлөвлөгөө, чадвар, зөвшөөрөл."), [future, wanting, plans, canMay, meetUp]),
-  mod(3, "shopping-and-comparing", bi("Shopping and comparing", "Дэлгүүр хэсэх, харьцуулах"), bi("Clothes and sizes, comparing with -аас илүү, bargaining at the market.", "Хувцас, хэмжээ, -аас илүү харьцуулалт, захад үнэ тохирох."), [
-    planned("clothes-and-sizes", bi("Clothes and sizes", "Хувцас ба хэмжээ"), bi("Ask for a size and colour, and try things on.", "Хэмжээ, өнгө асууж, өмсөж үзэх.")),
-    planned("bigger-cheaper-better", bi("Bigger, cheaper, better", "Том, хямд, сайн: харьцуулалт"), bi("Compare things with -аас / -ээс илүү.", "-аас/-ээс илүү гэж харьцуулах.")),
-    planned("at-the-market", bi("At the market", "Зах дээр"), bi("Narantuul and other markets: asking prices and bargaining.", "Нарантуул зэрэг зах: үнэ асууж, тохирох.")),
-    planned("paying-and-receipts", bi("Paying, change and receipts", "Төлбөр, хариулт, баримт"), bi("Cards, cash, change and the e-receipt (И-баримт).", "Карт, бэлэн мөнгө, хариулт, И-баримт.")),
-    planned("conversation-buying-a-deel", bi("Conversation: buying a deel", "Яриа: дээл худалдаж авах"), bi("Put it together at a deel shop.", "Дээлийн дэлгүүрт бүгдийг хэрэглэх.")),
-  ]),
-  mod(4, "health-and-the-body", bi("Health and the body", "Эрүүл мэнд ба бие"), bi("Body parts, saying what hurts, the pharmacy and the doctor.", "Биеийн хэсэг, хаана өвдөж байгаа, эмийн сан, эмч."), [
-    planned("the-body", bi("The body", "Хүний бие"), bi("Words for the body and face.", "Бие, нүүрний хэсгийн үгс.")),
-    planned("what-hurts", bi("What hurts?", "Хаана өвдөж байна?"), bi("Say what hurts and how you feel.", "Хаана өвдөж, ямар байгаагаа хэлэх.")),
-    planned("at-the-pharmacy", bi("At the pharmacy", "Эмийн санд"), bi("Ask for medicine and understand the instructions.", "Эм асууж, хэрэглэх зааврыг ойлгох.")),
-    planned("at-the-doctor", bi("At the doctor", "Эмчид"), bi("Describe symptoms and understand advice.", "Шинж тэмдгээ хэлж, зөвлөгөөг ойлгох.")),
-    planned("emergencies", bi("Emergencies", "Яаралтай тусламж"), bi("Ask for help and call 103.", "Тусламж хүсэх, 103 руу залгах.")),
-  ]),
-  mod(5, "travel-and-transport", bi("Travel and transport", "Аялал ба тээвэр"), bi("Tickets, buses and trains, directions, and travelling with -аар.", "Тасалбар, автобус, галт тэрэг, чиглэл, -аар нөхцөл."), [
-    planned("by-bus-by-train", bi("By bus, by train: -аар", "Автобусаар, галт тэргээр: -аар"), bi("Say how you travel with the instrumental case.", "Хэрэглүүрийн тийн ялгалаар хэрхэн явахаа хэлэх.")),
-    planned("buying-a-ticket", bi("Buying a ticket", "Тасалбар авах"), bi("Times, seats and prices at the station.", "Буудал дээр цаг, суудал, үнэ.")),
-    planned("directions-in-the-city", bi("Directions in the city", "Хотод чиглэл асуух"), bi("Turn left, go straight, it's next to…", "Зүүн тийш эргэх, чигээрээ явах, …-ийн хажууд.")),
-    planned("in-the-countryside", bi("Travelling in the countryside", "Хөдөө аялах"), bi("Roads, distances and staying with a family.", "Зам, зай, айлд буух.")),
-    planned("conversation-a-trip-to-khovsgol", bi("Conversation: a trip to Khövsgöl", "Яриа: Хөвсгөл рүү аялах"), bi("Plan and talk about a real trip.", "Жинхэнэ аяллыг төлөвлөж ярих.")),
-  ]),
-  mod(6, "home-and-daily-life", bi("Home and daily life", "Гэр орон, өдөр тутмын амьдрал"), bi("Rooms and furniture, whose is it (-ын), chores and routines.", "Өрөө, тавилга, хэний вэ (-ын), гэрийн ажил."), [
-    planned("rooms-and-furniture", bi("Rooms and furniture", "Өрөө ба тавилга"), bi("Describe a flat and a ger.", "Байр болон гэрийг тайлбарлах.")),
-    planned("whose-is-it", bi("Whose is it? -ын / -ийн", "Хэнийх вэ? -ын/-ийн"), bi("Possession with the genitive case.", "Харьяалахын тийн ялгал.")),
-    planned("my-own-reflexive", bi("My own: -аа / -ээ", "Өөрийн: -аа/-ээ"), bi("The reflexive ending: гэртээ, ээжтэйгээ.", "Ерөнхий хамаатуулах: гэртээ, ээжтэйгээ.")),
-    planned("housework", bi("Housework", "Гэрийн ажил"), bi("Chores and who does what.", "Гэрийн ажил, хэн юу хийдэг.")),
-    planned("conversation-visiting-friends", bi("Conversation: visiting friends at home", "Яриа: найзынд зочлох"), bi("Being a guest in a Mongolian home.", "Монгол айлд зочлох.")),
-  ]),
-  mod(7, "work-and-study", bi("Work and study", "Ажил ба сургууль"), bi("Jobs, workplaces, studying, and talking about experience.", "Мэргэжил, ажлын байр, суралцах, туршлагаа ярих."), [
-    planned("jobs", bi("Jobs", "Мэргэжил"), bi("Say what you do and where you work.", "Юу хийдэг, хаана ажилладгаа хэлэх.")),
-    planned("at-work", bi("At work", "Ажил дээр"), bi("Meetings, schedules and colleagues.", "Хурал, цагийн хуваарь, хамт олон.")),
-    planned("studying", bi("School and university", "Сургууль, их сургууль"), bi("Subjects, exams and classes.", "Хичээл, шалгалт, анги.")),
-    planned("have-you-ever", bi("Have you ever…?", "…-ж байсан уу?"), bi("Experience with -ж байсан.", "-ж байсан хэлбэрээр туршлага ярих.")),
-    planned("conversation-a-job-interview", bi("Conversation: a short interview", "Яриа: товч ярилцлага"), bi("Introduce your work and studies.", "Ажил, сургуулиа танилцуулах.")),
-  ]),
-  mod(8, "celebrations", bi("Celebrations", "Баяр ёслол"), bi("Tsagaan Sar, Naadam, birthdays, invitations and good wishes.", "Цагаан сар, Наадам, төрсөн өдөр, урилга, ерөөл."), [
-    planned("tsagaan-sar", bi("Tsagaan Sar, the Lunar New Year", "Цагаан сар"), bi("Greetings, the zolgokh greeting and the feast.", "Золгох ёс, мэндчилгээ, идээ ундаа.")),
-    planned("naadam", bi("Naadam", "Наадам"), bi("Wrestling, horse racing and archery.", "Бөх, морин уралдаан, сур харваа.")),
-    planned("birthdays-and-wishes", bi("Birthdays and good wishes", "Төрсөн өдөр, ерөөл"), bi("Congratulate and wish someone well.", "Баяр хүргэж, сайн сайхныг ерөөх.")),
-    planned("invitations", bi("Invitations", "Урилга"), bi("Invite, accept and thank.", "Урих, зөвшөөрөх, талархах.")),
-    planned("conversation-at-a-celebration", bi("Conversation: at a celebration", "Яриа: баярын үеэр"), bi("Join a family celebration.", "Айлын баярт оролцох.")),
-  ]),
-  mod(9, "nature-and-seasons", bi("Nature, seasons and animals", "Байгаль, улирал, мал"), bi("The four seasons, landscapes, the five kinds of livestock, and weather forecasts.", "Дөрвөн улирал, газар нутаг, таван хошуу мал, цаг агаарын мэдээ."), [
-    planned("four-seasons", bi("The four seasons", "Дөрвөн улирал"), bi("Seasons and what people do in each.", "Улирал бүрт юу хийдэг.")),
-    planned("landscapes", bi("Mountains, rivers and steppe", "Уул, гол, тал"), bi("Describe Mongolia's landscapes.", "Монголын газар нутгийг тайлбарлах.")),
-    planned("five-kinds-of-livestock", bi("The five kinds of livestock", "Таван хошуу мал"), bi("Horses, camels, cattle, sheep and goats.", "Адуу, тэмээ, үхэр, хонь, ямаа.")),
-    planned("weather-forecast", bi("The weather forecast", "Цаг агаарын мэдээ"), bi("Understand a simple forecast.", "Энгийн цаг агаарын мэдээ ойлгох.")),
-    planned("conversation-life-in-the-countryside", bi("Conversation: life in the countryside", "Яриа: хөдөөгийн амьдрал"), bi("A herder family's year.", "Малчин айлын жил.")),
-  ]),
-  mod(10, "a2-review-and-assessment", bi("Review and A2 assessment", "Давтлага ба A2 шалгалт"), bi("Review the grammar of the level and take the final A2 assessment.", "Түвшний дүрмээ давтаж, A2 шалгалт өгөх."), [
-    planned("review-past-and-future", bi("Review: past and future", "Давтлага: өнгөрсөн, ирээдүй"), bi("All the tenses of A2 in one place.", "A2-ын бүх цаг нэг дор.")),
-    planned("review-cases", bi("Review: cases and endings", "Давтлага: тийн ялгал"), bi("-ын, -д, -аас, -аар, -тай together.", "-ын, -д, -аас, -аар, -тай.")),
-    planned("listening-practice", bi("Listening practice", "Сонсгол"), bi("Short dialogues with questions.", "Богино яриа, асуулттай.")),
-    planned("reading-practice", bi("Reading practice", "Уншлага"), bi("Short texts about life in Mongolia.", "Монголын амьдралын тухай богино бичвэр.")),
-    planned("a2-assessment", bi("A2 assessment", "A2 шалгалт"), bi("The final test of the level.", "Түвшний төгсгөлийн шалгалт."), 30),
-  ]),
+  ...mongolianA2Part2,
+  ...mongolianA2Part3,
 ];
 
 export const mongolianA2: Course = {
