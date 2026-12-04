@@ -115,26 +115,22 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
             </>
           )}
 
-          <section>
-            <h2 className="display text-3xl text-ink">{d.course.instructor}</h2>
-            <div className="mt-6 flex gap-5 rounded-2xl border border-line bg-card p-6">
-              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-paper-2">
-                <UserRound className="size-6 text-ink-3" aria-hidden />
-              </span>
-              {course.instructor ? (
+          {/* Shown only once a real teacher is confirmed (course.instructor). */}
+          {course.instructor && (
+            <section>
+              <h2 className="display text-3xl text-ink">{d.course.instructor}</h2>
+              <div className="mt-6 flex gap-5 rounded-2xl border border-line bg-card p-6">
+                <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-paper-2">
+                  <UserRound className="size-6 text-ink-3" aria-hidden />
+                </span>
                 <div>
                   <p className="text-lg font-semibold text-ink">{course.instructor.name}</p>
                   <p className="text-sm text-ink-3">{t(course.instructor.role, locale)}</p>
                   <p className="mt-3 text-ink-2">{t(course.instructor.bio, locale)}</p>
                 </div>
-              ) : (
-                <div>
-                  <p className="text-lg font-semibold text-ink">{d.course.instructorTba}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-2">{d.course.instructorTbaBody}</p>
-                </div>
-              )}
-            </div>
-          </section>
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Enrollment card */}
