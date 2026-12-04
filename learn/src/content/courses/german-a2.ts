@@ -1,5 +1,7 @@
 import { bi, ex, lesson, note, q, quiz, text, w } from "./build";
 import { a2Course, mod } from "./a2-common";
+import { germanA2Part2 } from "./german-a2-part2";
+import { germanA2Part3 } from "./german-a2-part3";
 
 /* German — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a German teacher. */
 
@@ -197,4 +199,5 @@ export const germanA2 = a2Course({
   image: "/images/german/neuschwanstein.jpg",
   imageAlt: bi("Neuschwanstein Castle", "Нойшванштайн шилтгээн"),
   firstModule: mod(1, "die-vergangenheit", bi("The past", "Өнгөрсөн цаг"), bi("Time words, war / hatte, the Perfekt with haben and sein.", "Цагийн үгс, war/hatte, haben ба sein-тэй Perfekt."), [timeWords, warHatte, perfektHaben, perfektSein, weekend]),
+  rest: [...germanA2Part2, ...germanA2Part3],
 });

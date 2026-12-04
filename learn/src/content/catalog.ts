@@ -25,6 +25,7 @@ import { germanA2 } from "./courses/german-a2";
 import { koreanA2 } from "./courses/korean-a2";
 import { russianA2 } from "./courses/russian-a2";
 import { spanishA2 } from "./courses/spanish-a2";
+import { spanishB1 } from "./courses/spanish-b1";
 import { chineseArt, englishArt, koreanArt, russianArt } from "./courses/art-courses-1";
 import { dutchArt, germanArt, spanishArt } from "./courses/art-courses-2";
 import { mongolianMusic } from "./courses/mongolian-music";
@@ -37,7 +38,7 @@ export { CATEGORIES };
 
 export const COURSES: Course[] = [mongolianA1, mongolianA2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishCulture, englishHistory, englishArt,
   chineseA1, chineseA2, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanA2, koreanCulture, koreanHistory, koreanArt, russianA1, russianA2, russianCulture, russianHistory, russianArt,
-  germanA1, germanA2, germanCulture, germanHistory, germanArt, dutchA1, dutchA2, dutchCulture, dutchHistory, dutchArt, spanishA1, spanishA2, spanishCulture, spanishHistory, spanishArt];
+  germanA1, germanA2, germanCulture, germanHistory, germanArt, dutchA1, dutchA2, dutchCulture, dutchHistory, dutchArt, spanishA1, spanishA2, spanishB1, spanishCulture, spanishHistory, spanishArt];
 
 export interface Bundle {
   slug: string;
