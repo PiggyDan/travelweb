@@ -99,6 +99,8 @@ export function a2Course(o: {
   image: string;
   imageAlt: Bi;
   firstModule: Module;
+  /** Modules 2–10 once written; until then the planned outline. */
+  rest?: Module[];
 }): Course {
   return {
     slug: o.slug,
@@ -125,6 +127,7 @@ export function a2Course(o: {
       bi("Hold short everyday conversations", "Өдөр тутмын богино яриа өрнүүлэх"),
     ],
     price: null,
-    modules: [{ ...o.firstModule, number: 1 }, ...plannedA2Modules()],
+    // New levels have no free lesson: everything unlocks after payment (owner decision 2026-12-04).
+    modules: [{ ...o.firstModule, number: 1 }, ...(o.rest ?? plannedA2Modules())].map((m) => ({ ...m, lessons: m.lessons.map((l) => ({ ...l, free: false })) })),
   };
 }

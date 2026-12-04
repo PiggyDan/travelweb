@@ -26,7 +26,6 @@ const timeWords = lesson(
   bi("The time words you need before talking about the past and the future.", "Өнгөрсөн, ирээдүйн тухай ярихын өмнө хэрэгтэй цаг хугацааны үгс."),
   {
     minutes: 12,
-    free: true,
     blocks: [
       text(
         bi("Welcome to A2", "A2 түвшинд тавтай морил"),

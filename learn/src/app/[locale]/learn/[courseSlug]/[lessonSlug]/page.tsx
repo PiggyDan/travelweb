@@ -45,7 +45,8 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/learn/
   const access = await backendGet<{ signedIn: boolean; enrolled: boolean }>(`/api/learn/access/${encodeURIComponent(course.slug)}`);
   const enrolled = Boolean(access.data?.enrolled);
   const signedIn = Boolean(access.data?.signedIn);
-  const locked = !lesson.free && !enrolled && !(preview && course.status !== "published");
+  // The local review copy opens every lesson, paid or not, so the owner can check everything.
+  const locked = !lesson.free && !enrolled && !preview;
   const planned = lesson.status === "planned";
   const price = course.price ? formatPrice(course.price, locale) : null;
 

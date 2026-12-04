@@ -1,5 +1,7 @@
 import { bi, ex, lesson, note, q, quiz, text, w } from "./build";
 import { a2Course, mod } from "./a2-common";
+import { spanishA2Part2 } from "./spanish-a2-part2";
+import { spanishA2Part3 } from "./spanish-a2-part3";
 
 /* Spanish — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a Spanish teacher. */
 
@@ -197,4 +199,5 @@ export const spanishA2 = a2Course({
   image: "/images/spanish/plaza-de-espana.jpg",
   imageAlt: bi("Plaza de España in Seville", "Севильягийн Испанийн талбай"),
   firstModule: mod(1, "el-pasado", bi("The past", "Өнгөрсөн цаг"), bi("Time words and the pretérito indefinido: regular and irregular verbs.", "Цагийн үгс, pretérito indefinido: дүрмийн ба дүрмийн бус үйл үг."), [timeWords, arVerbs, erIrVerbs, irregular, weekend]),
+  rest: [...spanishA2Part2, ...spanishA2Part3],
 });

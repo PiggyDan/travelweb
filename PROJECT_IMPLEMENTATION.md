@@ -146,7 +146,15 @@ in a normal production build A2 lessons return 404 and A1 still opens.
    any recording leaves the student's device.
 9. Introduce Alembic before any change to existing tables.
 
-## 5. Approvals needed / open decisions
+## 5. Owner decisions (2026-12-04)
+
+- Finish every level A1–C2 in all 8 languages; written in parallel by one helper per language, checked and tested before saving.
+- A level is published and sold only when all its lessons are written (with the same "draft" notice as A1).
+- Prices per language and level: A1 $39 (unchanged), A2 $49, B1 $59, B2 $69, C1 $79, C2 $79. Tögrög follows the daily Bank of Mongolia rate.
+- New levels: no free lesson; everything unlocks after payment.
+- Local review copy (LEARN_PREVIEW=1) opens every lesson of every course.
+
+## 6. Approvals needed / open decisions
 
 - Azure account and key (free tier; Azure asks for a card at sign-up).
 - Object storage for the studio (Cloudflare R2 or Vercel Blob).

@@ -1,5 +1,7 @@
 import { bi, ex, lesson, note, q, quiz, text, w } from "./build";
 import { a2Course, mod } from "./a2-common";
+import { dutchA2Part2 } from "./dutch-a2-part2";
+import { dutchA2Part3 } from "./dutch-a2-part3";
 
 /* Dutch — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a Dutch teacher. */
 
@@ -195,4 +197,5 @@ export const dutchA2 = a2Course({
   image: "/images/dutch/tulips-monet.jpg",
   imageAlt: bi("Tulip fields painted by Monet", "Монегийн зурсан алтанзул цэцгийн талбай"),
   firstModule: mod(1, "het-verleden", bi("The past", "Өнгөрсөн цаг"), bi("Time words, was / had, the perfect with hebben and zijn.", "Цагийн үгс, was/had, hebben ба zijn-тэй perfectum."), [timeWords, wasHad, perfectumHebben, perfectumZijn, weekend]),
+  rest: [...dutchA2Part2, ...dutchA2Part3],
 });

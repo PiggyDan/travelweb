@@ -1,5 +1,7 @@
 import { bi, ex, lesson, note, q, quiz, text, w } from "./build";
 import { a2Course, mod } from "./a2-common";
+import { chineseA2Part2 } from "./chinese-a2-part2";
+import { chineseA2Part3 } from "./chinese-a2-part3";
 
 /* Chinese (Mandarin) — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a Chinese teacher. Reading = pinyin. */
 
@@ -199,4 +201,5 @@ export const chineseA2 = a2Course({
   image: "/images/chinese/hutong.jpg",
   imageAlt: bi("A Beijing hutong", "Бээжингийн хутун гудамж"),
   firstModule: mod(1, "the-past", bi("The past", "Өнгөрсөн цаг"), bi("Time words, 了, 没(有) and 过.", "Цагийн үгс, 了, 没(有), 过."), [timeWords, le, meiyou, guo, weekend]),
+  rest: [...chineseA2Part2, ...chineseA2Part3],
 });
