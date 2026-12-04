@@ -26,6 +26,9 @@ import { koreanA2 } from "./courses/korean-a2";
 import { russianA2 } from "./courses/russian-a2";
 import { spanishA2 } from "./courses/spanish-a2";
 import { spanishB1 } from "./courses/spanish-b1";
+import { englishB1 } from "./courses/english-b1";
+import { dutchB1 } from "./courses/dutch-b1";
+import { koreanB1 } from "./courses/korean-b1";
 import { chineseArt, englishArt, koreanArt, russianArt } from "./courses/art-courses-1";
 import { dutchArt, germanArt, spanishArt } from "./courses/art-courses-2";
 import { mongolianMusic } from "./courses/mongolian-music";
@@ -36,9 +39,9 @@ import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types
 
 export { CATEGORIES };
 
-export const COURSES: Course[] = [mongolianA1, mongolianA2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishCulture, englishHistory, englishArt,
-  chineseA1, chineseA2, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanA2, koreanCulture, koreanHistory, koreanArt, russianA1, russianA2, russianCulture, russianHistory, russianArt,
-  germanA1, germanA2, germanCulture, germanHistory, germanArt, dutchA1, dutchA2, dutchCulture, dutchHistory, dutchArt, spanishA1, spanishA2, spanishB1, spanishCulture, spanishHistory, spanishArt];
+export const COURSES: Course[] = [mongolianA1, mongolianA2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishB1, englishCulture, englishHistory, englishArt,
+  chineseA1, chineseA2, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanA2, koreanB1, koreanCulture, koreanHistory, koreanArt, russianA1, russianA2, russianCulture, russianHistory, russianArt,
+  germanA1, germanA2, germanCulture, germanHistory, germanArt, dutchA1, dutchA2, dutchB1, dutchCulture, dutchHistory, dutchArt, spanishA1, spanishA2, spanishB1, spanishCulture, spanishHistory, spanishArt];
 
 export interface Bundle {
   slug: string;

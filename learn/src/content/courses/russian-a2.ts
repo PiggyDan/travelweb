@@ -1,5 +1,7 @@
 import { bi, ex, lesson, note, q, quiz, text, w } from "./build";
 import { a2Course, mod } from "./a2-common";
+import { russianA2Part2 } from "./russian-a2-part2";
+import { russianA2Part3 } from "./russian-a2-part3";
 
 /*
  * Russian — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a Russian teacher.
@@ -201,4 +203,5 @@ export const russianA2 = a2Course({
   image: "/images/russian/kremlin-river.jpg",
   imageAlt: bi("The Kremlin and the Moskva river", "Кремль ба Москва мөрөн"),
   firstModule: mod(1, "proshloe", bi("The past", "Өнгөрсөн цаг"), bi("Time words, the past tense, aspect and trips there and back.", "Цагийн үгс, өнгөрсөн цаг, үйлийн төрөл, очоод ирсэн аялал."), [timeWords, pastL, aspect, motion, weekend]),
+  rest: [...russianA2Part2, ...russianA2Part3],
 });
