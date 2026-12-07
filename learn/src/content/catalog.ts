@@ -39,6 +39,8 @@ import { russianB1 } from "./courses/russian-b1";
 import { koreanB2 } from "./courses/korean-b2";
 import { dutchB2 } from "./courses/dutch-b2";
 import { englishB2 } from "./courses/english-b2";
+import { englishC1 } from "./courses/english-c1";
+import { englishC2 } from "./courses/english-c2";
 import { spanishB2 } from "./courses/spanish-b2";
 import { chineseArt, englishArt, koreanArt, russianArt } from "./courses/art-courses-1";
 import { dutchArt, germanArt, spanishArt } from "./courses/art-courses-2";
@@ -50,7 +52,7 @@ import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types
 
 export { CATEGORIES };
 
-export const COURSES: Course[] = [mongolianA1, mongolianA2, mongolianB1, mongolianB2, mongolianC1, mongolianC2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishB1, englishB2, englishCulture, englishHistory, englishArt,
+export const COURSES: Course[] = [mongolianA1, mongolianA2, mongolianB1, mongolianB2, mongolianC1, mongolianC2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishB1, englishB2, englishC1, englishC2, englishCulture, englishHistory, englishArt,
   chineseA1, chineseA2, chineseB1, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanA2, koreanB1, koreanB2, koreanCulture, koreanHistory, koreanArt, russianA1, russianA2, russianB1, russianCulture, russianHistory, russianArt,
   germanA1, germanA2, germanB1, germanCulture, germanHistory, germanArt, dutchA1, dutchA2, dutchB1, dutchB2, dutchCulture, dutchHistory, dutchArt, spanishA1, spanishA2, spanishB1, spanishB2, spanishCulture, spanishHistory, spanishArt];
 
@@ -87,11 +89,21 @@ export const BUNDLES: Bundle[] = [
     image: "/images/naadam-ceremony.jpg",
   },
   {
+    slug: "english-all-levels",
+    title: { en: "English, all levels", mn: "Англи хэл, бүх түвшин" },
+    body: { en: "Every English language level, A1 to C2, in one payment, with lifetime access to each.", mn: "Англи хэлний A1-ээс C2 хүртэлх бүх түвшин нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
+    cta: { en: "Get all levels", mn: "Бүх түвшинг авах" },
+    // Owner's price (2026-12-07): $30 per level, $180 separately, $150 together.
+    price: { usd: 150, mnt: 518000 },
+    includes: ["english-for-beginners-a1", "english-elementary-a2", "english-intermediate-b1", "english-upper-intermediate-b2", "english-advanced-c1", "english-mastery-c2"],
+    image: "/images/english/london-thames.jpg",
+  },
+  {
     slug: "english-starter",
     title: { en: "All English courses", mn: "Англи хэлний бүх сургалт" },
     body: { en: "Every paid English course in one payment: the beginner, culture, art and history courses, with lifetime access to each.", mn: "Англи хэлний бүх төлбөртэй сургалт нэг төлбөрөөр: анхан шат, соёл, урлаг, түүхийн сургалт, тус бүрд нь хугацаагүй хандах эрхтэй." },
     cta: { en: "Get all English courses", mn: "Англи хэлний бүх сургалтыг авах" },
-    // Owner's choice (2026-12-03), like the Mongolian pack: $39 + $15 + $30 + $15 = $99 separately, $80 together.
+    // Owner's choice (2026-12-03), like the Mongolian pack: $30 + $15 + $30 + $15 = $90 separately, $80 together.
     price: { usd: 80, mnt: 276000 },
     includes: ["english-for-beginners-a1", "english-speaking-world-culture", "british-art-and-music", "story-of-english-introduction"],
     image: "/images/english/london-thames.jpg",

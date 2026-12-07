@@ -216,5 +216,7 @@ export const englishA2 = a2Course({
   image: "/images/english/london-thames.jpg",
   imageAlt: bi("The Thames in London", "Лондон дахь Темза гол"),
   firstModule: mod(1, "the-past", bi("The past", "Өнгөрсөн цаг"), bi("Time words, was / were, regular and irregular verbs, did.", "Цагийн үгс, was/were, дүрмийн ба дүрмийн бус үйл үг, did."), [timeWords, wasWere, regular, irregular, weekend]),
+  // Owner's price (2026-12-07): $30 per English level; all levels together $150.
+  price: { usd: 30, mnt: 104000 },
   rest: [...englishA2Part2, ...englishA2Part3],
 });

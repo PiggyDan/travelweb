@@ -276,7 +276,7 @@ export const englishA1: Course = {
     bi("Count, tell the time, shop and order food", "Тоолох, цаг хэлэх, дэлгүүр хэсэх, хоол захиалах"),
     bi("Ask the way and get by at an airport and hotel", "Зам асууж, нисэх буудал, зочид буудалд харилцах"),
   ],
-  // Owner's choice (2026-12-02): same price as Mongolian for Beginners.
-  price: { usd: 39, mnt: 135000 },
+  // Owner's price (2026-12-07): $30 per English level; all levels together $150.
+  price: { usd: 30, mnt: 104000 },
   modules,
 };

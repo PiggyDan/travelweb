@@ -1,4 +1,4 @@
-import type { Bi, CategorySlug, Course, Lesson, Module, Subject } from "../types";
+import type { Bi, CategorySlug, Course, Lesson, Module, Price, Subject } from "../types";
 import { bi } from "./build";
 
 /**
@@ -101,13 +101,15 @@ export function a2Course(o: {
   firstModule: Module;
   /** Modules 2–10 once written; until then the planned outline. */
   rest?: Module[];
+  /** Set once the owner prices the level: the course is then published and sold. */
+  price?: Price;
 }): Course {
   return {
     slug: o.slug,
     category: o.category,
     subject: o.subject,
     level: "A2",
-    status: "in-development",
+    status: o.price ? "published" : "in-development",
     review: "draft",
     featured: false,
     title: bi(`${o.language.en} — Elementary A2`, `${o.language.mn} хэлний суурь шат — A2`),
@@ -126,7 +128,7 @@ export function a2Course(o: {
       bi("Shop, travel and see a doctor", "Дэлгүүр хэсэх, аялах, эмчид үзүүлэх"),
       bi("Hold short everyday conversations", "Өдөр тутмын богино яриа өрнүүлэх"),
     ],
-    price: null,
+    price: o.price ?? null,
     // New levels have no free lesson: everything unlocks after payment (owner decision 2026-12-04).
     modules: [{ ...o.firstModule, number: 1 }, ...(o.rest ?? plannedA2Modules())].map((m) => ({ ...m, lessons: m.lessons.map((l) => ({ ...l, free: false })) })),
   };

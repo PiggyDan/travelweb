@@ -219,7 +219,7 @@ def test_bundle_keeps_existing_enrollments(admin):
     assert len(c.get("/api/learn/me").json()["enrollments"]) == 5
 
 
-@pytest.mark.parametrize("slug,usd,mnt", [("english-for-beginners-a1", "39.00", "135000.00"),
+@pytest.mark.parametrize("slug,usd,mnt", [("english-for-beginners-a1", "30.00", "104000.00"),
                                           ("english-speaking-world-culture", "15.00", "52000.00"),
                                           ("all-courses", "100.00", "345000.00"),
                                           ("chinese-for-beginners-a1", "39.00", "135000.00"),
@@ -233,7 +233,10 @@ def test_bundle_keeps_existing_enrollments(admin):
                                           ("dutch-history-introduction", "15.00", "52000.00"),
                                           ("mongolian-upper-intermediate-b2", "40.00", "138000.00"),
                                           ("mongolian-mastery-c2", "40.00", "138000.00"),
-                                          ("mongolian-all-levels", "200.00", "692000.00")])
+                                          ("mongolian-all-levels", "200.00", "692000.00"),
+                                          ("english-elementary-a2", "30.00", "104000.00"),
+                                          ("english-mastery-c2", "30.00", "104000.00"),
+                                          ("english-all-levels", "150.00", "518000.00")])
 def test_english_and_bundle_prices_come_from_the_server(slug, usd, mnt, monkeypatch):
     c = student(f"p-{slug[:12]}@example.com")
     r = c.post("/api/learn/orders", json={"courseSlug": slug, "currency": "USD"})
