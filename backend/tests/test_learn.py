@@ -232,6 +232,7 @@ def test_bundle_keeps_existing_enrollments(admin):
                                           ("mongolian-history-introduction", "15.00", "52000.00"),
                                           ("dutch-history-introduction", "15.00", "52000.00"),
                                           ("mongolian-upper-intermediate-b2", "40.00", "138000.00"),
+                                          ("mongolian-mastery-c2", "40.00", "138000.00"),
                                           ("mongolian-all-levels", "150.00", "519000.00")])
 def test_english_and_bundle_prices_come_from_the_server(slug, usd, mnt, monkeypatch):
     c = student(f"p-{slug[:12]}@example.com")
