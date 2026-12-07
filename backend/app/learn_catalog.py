@@ -22,7 +22,7 @@ class CoursePrice:
 COURSES: dict[str, CoursePrice] = {
     c.slug: c
     for c in [
-        # Mongolian levels: $40 each, all levels together $150 (owner, 2026-12-07; A1 was $39).
+        # Mongolian levels: $40 each, all levels together $200 (owner, 2026-12-07; A1 was $39).
         CoursePrice("mongolian-for-beginners-a1", "Mongolian for Beginners — A1",
                     {"USD": Decimal("40.00"), "MNT": Decimal("138000.00")}),
         CoursePrice("mongolian-elementary-a2", "Mongolian — Elementary A2",
@@ -36,7 +36,7 @@ COURSES: dict[str, CoursePrice] = {
         CoursePrice("mongolian-mastery-c2", "Mongolian — Mastery C2",
                     {"USD": Decimal("40.00"), "MNT": Decimal("138000.00")}),
         CoursePrice("mongolian-all-levels", "Mongolian, all levels (A1–C2)",
-                    {"USD": Decimal("150.00"), "MNT": Decimal("519000.00")},
+                    {"USD": Decimal("200.00"), "MNT": Decimal("692000.00")},
                     includes=("mongolian-for-beginners-a1", "mongolian-elementary-a2", "mongolian-intermediate-b1",
                               "mongolian-upper-intermediate-b2", "mongolian-advanced-c1", "mongolian-mastery-c2")),
         CoursePrice("traditional-script-first-steps", "Traditional Mongolian Script: First Steps",

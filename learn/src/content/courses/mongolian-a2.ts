@@ -549,7 +549,7 @@ export const mongolianA2: Course = {
     bi("Travel by bus and train and ask for directions", "Автобус, галт тэргээр аялж, чиглэл асуух"),
     bi("Take part in Tsagaan Sar, Naadam and family celebrations", "Цагаан сар, Наадам, айлын баярт оролцох"),
   ],
-  // Owner's price (2026-12-07): $40 per Mongolian level; all levels together $150.
+  // Owner's price (2026-12-07): $40 per Mongolian level; all levels together $200.
   price: { usd: 40, mnt: 138000 },
   modules,
 };

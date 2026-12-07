@@ -81,8 +81,8 @@ export const BUNDLES: Bundle[] = [
     title: { en: "Mongolian, all levels", mn: "Монгол хэл, бүх түвшин" },
     body: { en: "Every Mongolian language level, A1 to C2, in one payment, with lifetime access to each.", mn: "Монгол хэлний A1-ээс C2 хүртэлх бүх түвшин нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
     cta: { en: "Get all levels", mn: "Бүх түвшинг авах" },
-    // Owner's price (2026-12-07): $40 per level, $240 separately, $150 together.
-    price: { usd: 150, mnt: 519000 },
+    // Owner's price (2026-12-07): $40 per level, $240 separately, $200 together.
+    price: { usd: 200, mnt: 692000 },
     includes: ["mongolian-for-beginners-a1", "mongolian-elementary-a2", "mongolian-intermediate-b1", "mongolian-upper-intermediate-b2", "mongolian-advanced-c1", "mongolian-mastery-c2"],
     image: "/images/naadam-ceremony.jpg",
   },
