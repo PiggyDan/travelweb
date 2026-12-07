@@ -1,4 +1,4 @@
-import type { Bi, CategorySlug, Course, Module, Subject } from "../types";
+import type { Bi, CategorySlug, Course, Module, Price, Subject } from "../types";
 import { bi } from "./build";
 
 /**
@@ -27,6 +27,8 @@ export function levelCourse(o: {
   image: string;
   imageAlt: Bi;
   modules: Module[];
+  /** Set once the owner prices the level: the course is then published and sold. */
+  price?: Price;
 }): Course {
   const name = LEVEL_NAME[o.level];
   return {
@@ -34,7 +36,7 @@ export function levelCourse(o: {
     category: o.category,
     subject: o.subject,
     level: o.level,
-    status: "in-development",
+    status: o.price ? "published" : "in-development",
     review: "draft",
     featured: false,
     title: bi(`${o.language.en} — ${name.en} ${o.level}`, `${o.language.mn} хэлний ${name.mn.toLowerCase()} — ${o.level}`),
@@ -45,7 +47,7 @@ export function levelCourse(o: {
     teachingLanguages: o.subject && o.subject !== "mn" ? ["mn", "en"] : ["en", "mn"],
     instructor: null,
     outcomes: o.outcomes,
-    price: null,
+    price: o.price ?? null,
     modules: o.modules.map((m, i) => ({ ...m, number: i + 1, lessons: m.lessons.map((l) => ({ ...l, free: false })) })),
   };
 }

@@ -29,5 +29,7 @@ export const mongolianB1 = levelCourse({
   ],
   image: "/images/riders-steppe.jpg",
   imageAlt: bi("Riders on the steppe", "Тал нутгийн морьтнууд"),
+  // Owner's price (2026-12-07): $40 per Mongolian level; all levels together $150.
+  price: { usd: 40, mnt: 138000 },
   modules: [...mongolianB1Part1, ...mongolianB1Part2],
 });

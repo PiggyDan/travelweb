@@ -32,6 +32,7 @@ import { koreanB1 } from "./courses/korean-b1";
 import { chineseB1 } from "./courses/chinese-b1";
 import { germanB1 } from "./courses/german-b1";
 import { mongolianB1 } from "./courses/mongolian-b1";
+import { mongolianB2 } from "./courses/mongolian-b2";
 import { russianB1 } from "./courses/russian-b1";
 import { koreanB2 } from "./courses/korean-b2";
 import { dutchB2 } from "./courses/dutch-b2";
@@ -47,7 +48,7 @@ import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types
 
 export { CATEGORIES };
 
-export const COURSES: Course[] = [mongolianA1, mongolianA2, mongolianB1, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishB1, englishB2, englishCulture, englishHistory, englishArt,
+export const COURSES: Course[] = [mongolianA1, mongolianA2, mongolianB1, mongolianB2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishB1, englishB2, englishCulture, englishHistory, englishArt,
   chineseA1, chineseA2, chineseB1, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanA2, koreanB1, koreanB2, koreanCulture, koreanHistory, koreanArt, russianA1, russianA2, russianB1, russianCulture, russianHistory, russianArt,
   germanA1, germanA2, germanB1, germanCulture, germanHistory, germanArt, dutchA1, dutchA2, dutchB1, dutchB2, dutchCulture, dutchHistory, dutchArt, spanishA1, spanishA2, spanishB1, spanishB2, spanishCulture, spanishHistory, spanishArt];
 
@@ -72,6 +73,16 @@ export const BUNDLES: Bundle[] = [
     price: { usd: 100, mnt: 345000 },
     includes: ["mongolian-for-beginners-a1", "traditional-script-first-steps", "life-in-the-ger", "mongolian-music-and-arts", "mongolian-history-introduction"],
     image: "/images/riders-steppe.jpg",
+  },
+  {
+    slug: "mongolian-all-levels",
+    title: { en: "Mongolian, all levels", mn: "Монгол хэл, бүх түвшин" },
+    body: { en: "Every Mongolian language level, A1 to B2, in one payment, with lifetime access to each.", mn: "Монгол хэлний A1-ээс B2 хүртэлх бүх түвшин нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
+    cta: { en: "Get all levels", mn: "Бүх түвшинг авах" },
+    // Owner's price (2026-12-07): $40 per level, $160 separately, $150 together.
+    price: { usd: 150, mnt: 519000 },
+    includes: ["mongolian-for-beginners-a1", "mongolian-elementary-a2", "mongolian-intermediate-b1", "mongolian-upper-intermediate-b2"],
+    image: "/images/naadam-ceremony.jpg",
   },
   {
     slug: "english-starter",

@@ -704,6 +704,6 @@ export const mongolianA1: Course = {
     bi("Hold short everyday conversations while travelling in Mongolia", "Монголоор аялахдаа өдөр тутмын богино яриа өрнүүлэх"),
   ],
   // Launch price confirmed by the owner (2026-11-30).
-  price: { usd: 39, mnt: 135000 },
+  price: { usd: 40, mnt: 138000 },
   modules,
 };

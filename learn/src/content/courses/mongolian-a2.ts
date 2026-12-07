@@ -526,7 +526,7 @@ export const mongolianA2: Course = {
   slug: "mongolian-elementary-a2",
   category: "language",
   level: "A2",
-  status: "in-development",
+  status: "published",
   review: "draft",
   featured: false,
   title: bi("Mongolian — Elementary A2", "Монгол хэлний суурь шат — A2"),
@@ -549,6 +549,7 @@ export const mongolianA2: Course = {
     bi("Travel by bus and train and ask for directions", "Автобус, галт тэргээр аялж, чиглэл асуух"),
     bi("Take part in Tsagaan Sar, Naadam and family celebrations", "Цагаан сар, Наадам, айлын баярт оролцох"),
   ],
-  price: null,
+  // Owner's price (2026-12-07): $40 per Mongolian level; all levels together $150.
+  price: { usd: 40, mnt: 138000 },
   modules,
 };
