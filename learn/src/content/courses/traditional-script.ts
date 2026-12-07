@@ -77,7 +77,7 @@ const howItWorks = lesson(
         bi("Older spelling than speech", "Ярианаас эртний зөв бичиг"),
         bi(
           "The script keeps spellings from older Mongolian. Words are often written with vowels that are no longer pronounced, so a word can look longer than it sounds. The name Бат, for example, is written Batu. This is why you learn words in the script as their own spellings, not by converting Cyrillic letter by letter.\n\nSome vowels also share a shape: o and u look the same, and so do ö and ü. Readers tell them apart from the word they know.",
-          "Монгол бичиг эртний монгол хэлний бичлэгийг хадгалдаг. Одоо дуудагдахаа больсон эгшгийг ихэвчлэн бичдэг тул үг сонсогдохоосоо урт харагдаж болно. Жишээ нь Бат гэдэг нэрийг Батu гэж бичнэ. Иймээс монгол бичгийн үгийг кириллээс үсэг үсгээр хөрвүүлэх бус, өөрийнх нь бичлэгээр цээжилдэг.\n\nЗарим эгшиг ижил хэлбэртэй: о ба у, ө ба ү адилхан харагдана. Уншигч үгийг мэддэгээрээ ялгадаг.",
+          "Монгол бичиг эртний монгол хэлний бичлэгийг хадгалдаг. Одоо дуудагдахаа больсон эгшгийг ихэвчлэн бичдэг тул үг сонсогдохоосоо урт харагдаж болно. Жишээ нь Бат гэдэг нэрийг Batu гэж бичнэ. Иймээс монгол бичгийн үгийг кириллээс үсэг үсгээр хөрвүүлэх бус, өөрийнх нь бичлэгээр цээжилдэг.\n\nЗарим эгшиг ижил хэлбэртэй: о ба у, ө ба ү адилхан харагдана. Уншигч үгийг мэддэгээрээ ялгадаг.",
         ),
       ),
       {

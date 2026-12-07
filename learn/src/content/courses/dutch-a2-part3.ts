@@ -44,7 +44,7 @@ const mijnHuis = lesson(
       ex("Er zijn twee slaapkamers.", "эр зэйн твээ слаапкаамэрс", "Хоёр унтлагын өрөө байна."),
       ex("Is er een balkon?", "ис эр эн балкон?", "Тагт байна уу?"),
       ex("Er is geen lift in het gebouw.", "эр ис хээн лифт ин хэт хэбау", "Байшинд лифт байхгүй."),
-      ex("De bank staat in de woonkamer.", "дэ банк staat ин дэ воонкаамэр", "Буйдан зочны өрөөнд байна."),
+      ex("De bank staat in de woonkamer.", "дэ банк стаат ин дэ воонкаамэр", "Буйдан зочны өрөөнд байна."),
     ],
     quiz: quiz([
       q("q1", bi("___ drie slaapkamers.", "___ drie slaapkamers."), [bi("Er is", "Er is"), bi("Het zijn", "Het zijn"), bi("Er zijn", "Er zijn")], 2),
@@ -424,7 +424,7 @@ const sollicitatie = lesson(
       w("solliciteren", "соллисийтээрэн", "to apply for a job", "ажилд орохоор өргөдөл гаргах"),
       w("iets over uzelf vertellen", "ийтс оовэр юзэлф фэртэллэн", "tell something about yourself", "өөрийнхөө тухай ярих"),
       w("een opleiding volgen", "эн оплэйдинх фолхэн", "to take a course", "сургалтад суралцах"),
-      w("waarom", "ваaром", "why", "яагаад"),
+      w("waarom", "вааром", "why", "яагаад"),
       w("het team", "хэт тийм", "team", "баг"),
       w("geen probleem", "хээн проблээм", "no problem", "асуудалгүй"),
       w("prima", "прийма", "fine, great", "сайн байна"),
@@ -637,7 +637,7 @@ const vrijeAvond = lesson(
       w("Afgesproken!", "афхэспроокэн!", "Deal! Agreed!", "Тохирлоо!"),
     ],
     examples: [
-      ex("Als het mooi weer is, gaan we fietsen.", "алс хэт мооi вээр ис, хаан вэ фийтсэн", "Цаг агаар сайхан бол бид дугуй унана."),
+      ex("Als het mooi weer is, gaan we fietsen.", "алс хэт моой вээр ис, хаан вэ фийтсэн", "Цаг агаар сайхан бол бид дугуй унана."),
       ex("Als het regent, blijven we thuis.", "алс хэт рээхэнт, блэйвэн вэ тойс", "Бороо орвол бид гэртээ байна."),
       ex("De film begint om half negen.", "дэ филм бэхинт ом халф нээхэн", "Кино найман хагаст эхэлнэ."),
       ex("Zullen we vanavond iets leuks doen?", "зюллэн вэ фанаавонт ийтс лөөкс дун?", "Өнөө орой гоё юм хийх үү?"),
@@ -677,8 +677,8 @@ const feestdagen = lesson(
     ],
     vocabulary: [
       w("de feestdag", "дэ фээстдах", "public holiday", "баярын өдөр"),
-      w("Koningsdag", "кооningсдах", "King's Day", "Хааны өдөр"),
-      w("oranje", "ораньe", "orange", "улбар шар"),
+      w("Koningsdag", "коонингсдах", "King's Day", "Хааны өдөр"),
+      w("oranje", "ораньэ", "orange", "улбар шар"),
       w("Sinterklaas", "синтэрклаас", "Saint Nicholas", "Синтерклаас"),
       w("het gedicht", "хэт хэдихт", "poem", "шүлэг"),
       w("Kerstmis", "кэрстмис", "Christmas", "Христийн мэндэлсний баяр"),

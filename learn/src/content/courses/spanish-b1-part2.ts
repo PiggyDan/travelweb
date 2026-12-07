@@ -268,7 +268,7 @@ const relatives = lesson(
       ex("La universidad donde estudio está en el centro.", "ла унибэрсидад дондэ эстудио эста эн эль сэнтро", "Миний сурдаг их сургууль төвд байдаг."),
       ex("El profesor que nos enseña historia es muy divertido.", "эль профэсор кэ нос энсэнья историа эс муй дибэртидо", "Бидэнд түүх заадаг багш их хөгжилтэй."),
       ex("Busco una beca que cubra la matrícula.", "буско уна бэка кэ кубра ла матрикула", "Сургалтын төлбөрийг хариуцах тэтгэлэг хайж байна."),
-      ex("No conozco a nadie que viva allí.", "но коноско а надиэ кэ бибa айи", "Тэнд амьдардаг хүн би танихгүй."),
+      ex("No conozco a nadie que viva allí.", "но коноско а надиэ кэ биба айи", "Тэнд амьдардаг хүн би танихгүй."),
     ],
     quiz: quiz([
       q("q1", s("La ciudad ___ nací se llama Erdenet."), [s("que"), s("donde"), s("quien")], 1),
