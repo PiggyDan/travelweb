@@ -69,16 +69,6 @@ export interface Bundle {
 /** Course bundles. The backend (app/learn_catalog.py) holds the real price and unlocks each course. */
 export const BUNDLES: Bundle[] = [
   {
-    slug: "all-courses",
-    title: { en: "Mongolian Courses", mn: "Монголын бүх сургалт" },
-    body: { en: "Every paid Mongolian course in one payment, with lifetime access to each.", mn: "Монголын бүх төлбөртэй сургалт нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
-    cta: { en: "Get all courses", mn: "Бүх сургалтыг авах" },
-    // Owner's price (2026-12-08): $80 (was $100). ₮ at about ₮3,460 per $.
-    price: { usd: 80, mnt: 276000 },
-    includes: ["mongolian-for-beginners-a1", "traditional-script-first-steps", "life-in-the-ger", "mongolian-music-and-arts", "mongolian-history-introduction"],
-    image: "/images/riders-steppe.jpg",
-  },
-  {
     slug: "mongolian-all-levels",
     title: { en: "Mongolian Languages", mn: "Монгол хэл, бүх түвшин" },
     body: { en: "Every Mongolian language level, A1 to C2, in one payment, with lifetime access to each.", mn: "Монгол хэлний A1-ээс C2 хүртэлх бүх түвшин нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
@@ -87,6 +77,16 @@ export const BUNDLES: Bundle[] = [
     price: { usd: 130, mnt: 450000 },
     includes: ["mongolian-for-beginners-a1", "mongolian-elementary-a2", "mongolian-intermediate-b1", "mongolian-upper-intermediate-b2", "mongolian-advanced-c1", "mongolian-mastery-c2"],
     image: "/images/naadam-ceremony.jpg",
+  },
+  {
+    slug: "all-courses",
+    title: { en: "Mongolian Courses", mn: "Монголын бүх сургалт" },
+    body: { en: "Every paid Mongolian course in one payment, with lifetime access to each.", mn: "Монголын бүх төлбөртэй сургалт нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
+    cta: { en: "Get all courses", mn: "Бүх сургалтыг авах" },
+    // Owner's price (2026-12-08): $80 (was $100). ₮ at about ₮3,460 per $.
+    price: { usd: 80, mnt: 276000 },
+    includes: ["mongolian-for-beginners-a1", "traditional-script-first-steps", "life-in-the-ger", "mongolian-music-and-arts", "mongolian-history-introduction"],
+    image: "/images/riders-steppe.jpg",
   },
   {
     slug: "english-all-levels",
@@ -165,7 +165,7 @@ export const BUNDLES: Bundle[] = [
 ];
 
 /** The original all-courses bundle. */
-export const BUNDLE = BUNDLES[0]!;
+export const BUNDLE = BUNDLES.find((b) => b.slug === "all-courses")!;
 
 export function getBundle(slug: string): Bundle | undefined {
   return BUNDLES.find((b) => b.slug === slug);
