@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Curriculum } from "@/components/curriculum";
-import { COURSES, courseMinutes, flatLessons, getCategory, getCourse, lessonCount, writtenLessonCount } from "@/content/catalog";
+import { COURSES, courseMinutes, flatLessons, getCategory, getCourse, lessonCount } from "@/content/catalog";
 import { getDictionary } from "@/lib/dictionary";
 import { LOCALES, formatPrice, href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
@@ -102,18 +101,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
                   ))}
                 </ul>
               </section>
-
-              <section>
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                  <h2 className="display text-3xl text-ink">{d.course.curriculum}</h2>
-                  <p className="text-sm text-ink-3">
-                    {course.modules.length} {d.course.modules} · {lessonCount(course)} {d.course.lessons} · {writtenLessonCount(course)} {d.course.written}
-                  </p>
-                </div>
-                <div className="mt-6">
-                  <Curriculum course={course} locale={locale} />
-                </div>
-              </section>
+              {/* The lesson-by-lesson curriculum is hidden on course pages (owner, 2026-12-08). */}
             </>
           )}
 
