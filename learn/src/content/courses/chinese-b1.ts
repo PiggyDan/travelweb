@@ -5,6 +5,8 @@ import { chineseB1Part2 } from "./chinese-b1-part2";
 
 export const chineseB1 = levelCourse({
   slug: "chinese-intermediate-b1",
+  // Owner\'s price (2026-12-08): $25 per Chinese level; all levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "chinese",
   subject: "zh",
   level: "B1",

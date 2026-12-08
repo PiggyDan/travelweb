@@ -3,7 +3,7 @@ import { a2Course, mod } from "./a2-common";
 import { chineseA2Part2 } from "./chinese-a2-part2";
 import { chineseA2Part3 } from "./chinese-a2-part3";
 
-/* Chinese (Mandarin) — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a Chinese teacher. Reading = pinyin. */
+/* Chinese (Mandarin) — A2, for Mongolian speakers. To be checked by a Chinese teacher. Reading = pinyin. */
 
 const timeWords = lesson(
   "zuotian-he-shang-ge-xingqi",
@@ -194,6 +194,8 @@ const weekend = lesson(
 
 export const chineseA2 = a2Course({
   slug: "chinese-elementary-a2",
+  // Owner\'s price (2026-12-08): $25 per Chinese level; all levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "chinese",
   subject: "zh",
   language: bi("Chinese", "Хятад"),
