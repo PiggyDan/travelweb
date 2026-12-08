@@ -28,7 +28,7 @@ export const mongolianC1 = levelCourse({
   ],
   image: "/images/erdene-zuu-temple.jpg",
   imageAlt: bi("Erdene Zuu monastery", "Эрдэнэ Зуу хийд"),
-  // Owner's price (2026-12-07): $40 per Mongolian level; all levels together $200.
-  price: { usd: 40, mnt: 138000 },
+  // Owner's price (2026-12-08): $25 per Mongolian level; all levels together $130.
+  price: { usd: 25, mnt: 87000 },
   modules: [...mongolianC1Part1, ...mongolianC1Part2],
 });

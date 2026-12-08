@@ -70,31 +70,31 @@ export interface Bundle {
 export const BUNDLES: Bundle[] = [
   {
     slug: "all-courses",
-    title: { en: "All courses", mn: "Бүх сургалт" },
+    title: { en: "Mongolian Courses", mn: "Монголын бүх сургалт" },
     body: { en: "Every paid Mongolian course in one payment, with lifetime access to each.", mn: "Монголын бүх төлбөртэй сургалт нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
     cta: { en: "Get all courses", mn: "Бүх сургалтыг авах" },
-    // ₮345,000 ≈ $100 at the rate the single-course tögrög prices use (about ₮3,460 per $).
-    price: { usd: 100, mnt: 345000 },
+    // Owner's price (2026-12-08): $80 (was $100). ₮ at about ₮3,460 per $.
+    price: { usd: 80, mnt: 276000 },
     includes: ["mongolian-for-beginners-a1", "traditional-script-first-steps", "life-in-the-ger", "mongolian-music-and-arts", "mongolian-history-introduction"],
     image: "/images/riders-steppe.jpg",
   },
   {
     slug: "mongolian-all-levels",
-    title: { en: "Mongolian, all levels", mn: "Монгол хэл, бүх түвшин" },
+    title: { en: "Mongolian Languages", mn: "Монгол хэл, бүх түвшин" },
     body: { en: "Every Mongolian language level, A1 to C2, in one payment, with lifetime access to each.", mn: "Монгол хэлний A1-ээс C2 хүртэлх бүх түвшин нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
     cta: { en: "Get all levels", mn: "Бүх түвшинг авах" },
-    // Owner's price (2026-12-07): $40 per level, $240 separately, $200 together.
-    price: { usd: 200, mnt: 692000 },
+    // Owner's price (2026-12-08): $25 per level, $150 separately, $130 together.
+    price: { usd: 130, mnt: 450000 },
     includes: ["mongolian-for-beginners-a1", "mongolian-elementary-a2", "mongolian-intermediate-b1", "mongolian-upper-intermediate-b2", "mongolian-advanced-c1", "mongolian-mastery-c2"],
     image: "/images/naadam-ceremony.jpg",
   },
   {
     slug: "english-all-levels",
-    title: { en: "English, all levels", mn: "Англи хэл, бүх түвшин" },
+    title: { en: "English Languages", mn: "Англи хэл, бүх түвшин" },
     body: { en: "Every English language level, A1 to C2, in one payment, with lifetime access to each.", mn: "Англи хэлний A1-ээс C2 хүртэлх бүх түвшин нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
     cta: { en: "Get all levels", mn: "Бүх түвшинг авах" },
-    // Owner's price (2026-12-07): $30 per level, $180 separately, $150 together.
-    price: { usd: 150, mnt: 518000 },
+    // Owner's price (2026-12-08): $25 per level, $150 separately, $130 together.
+    price: { usd: 130, mnt: 450000 },
     includes: ["english-for-beginners-a1", "english-elementary-a2", "english-intermediate-b1", "english-upper-intermediate-b2", "english-advanced-c1", "english-mastery-c2"],
     image: "/images/english/london-thames.jpg",
   },
@@ -103,7 +103,7 @@ export const BUNDLES: Bundle[] = [
     title: { en: "All English courses", mn: "Англи хэлний бүх сургалт" },
     body: { en: "Every paid English course in one payment: the beginner, culture, art and history courses, with lifetime access to each.", mn: "Англи хэлний бүх төлбөртэй сургалт нэг төлбөрөөр: анхан шат, соёл, урлаг, түүхийн сургалт, тус бүрд нь хугацаагүй хандах эрхтэй." },
     cta: { en: "Get all English courses", mn: "Англи хэлний бүх сургалтыг авах" },
-    // Owner's choice (2026-12-03), like the Mongolian pack: $30 + $15 + $30 + $15 = $90 separately, $80 together.
+    // Owner's choice (2026-12-03), like the Mongolian pack: $25 + $15 + $30 + $15 = $85 separately, $80 together.
     price: { usd: 80, mnt: 276000 },
     includes: ["english-for-beginners-a1", "english-speaking-world-culture", "british-art-and-music", "story-of-english-introduction"],
     image: "/images/english/london-thames.jpg",

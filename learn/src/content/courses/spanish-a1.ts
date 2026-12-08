@@ -414,6 +414,6 @@ export const spanishA1: Course = {
     bi("Use gender, ser, estar and present-tense verbs", "Хүйс, ser, estar, одоо цагийн үйл үгийг хэрэглэх"),
     bi("Order food, shop and travel in Spain or Latin America", "Испани, Латин Америкт хоол захиалах, дэлгүүр хэсэх, аялах"),
   ],
-  price: { usd: 39, mnt: 135000 },
+  price: { usd: 25, mnt: 87000 },
   modules,
 };

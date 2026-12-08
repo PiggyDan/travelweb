@@ -276,7 +276,7 @@ export const englishA1: Course = {
     bi("Count, tell the time, shop and order food", "Тоолох, цаг хэлэх, дэлгүүр хэсэх, хоол захиалах"),
     bi("Ask the way and get by at an airport and hotel", "Зам асууж, нисэх буудал, зочид буудалд харилцах"),
   ],
-  // Owner's price (2026-12-07): $30 per English level; all levels together $150.
-  price: { usd: 30, mnt: 104000 },
+  // Owner's price (2026-12-08): $25 per English level; all levels together $130.
+  price: { usd: 25, mnt: 87000 },
   modules,
 };

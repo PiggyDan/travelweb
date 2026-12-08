@@ -409,6 +409,6 @@ export const germanA1: Course = {
     bi("Use der, die, das, sein and the verb-second rule", "der, die, das, sein болон үйл үг хоёрдугаар байрын дүрмийг хэрэглэх"),
     bi("Order food, shop and travel in Germany", "Германд хоол захиалах, дэлгүүр хэсэх, аялах"),
   ],
-  price: { usd: 39, mnt: 135000 },
+  price: { usd: 25, mnt: 87000 },
   modules,
 };

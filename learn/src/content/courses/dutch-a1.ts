@@ -382,6 +382,6 @@ export const dutchA1: Course = {
     bi("Use de, het, zijn, hebben and Dutch word order", "de, het, zijn, hebben болон голланд үгийн дарааллыг хэрэглэх"),
     bi("Order food, shop and travel in the Netherlands", "Нидерландад хоол захиалах, дэлгүүр хэсэх, аялах"),
   ],
-  price: { usd: 39, mnt: 135000 },
+  price: { usd: 25, mnt: 87000 },
   modules,
 };

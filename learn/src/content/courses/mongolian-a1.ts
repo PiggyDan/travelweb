@@ -703,7 +703,7 @@ export const mongolianA1: Course = {
     bi("Count, ask prices and handle simple shopping and food situations", "Тоолох, үнэ асуух, дэлгүүр болон хоолны энгийн нөхцөлд харилцах"),
     bi("Hold short everyday conversations while travelling in Mongolia", "Монголоор аялахдаа өдөр тутмын богино яриа өрнүүлэх"),
   ],
-  // Launch price confirmed by the owner (2026-11-30).
-  price: { usd: 40, mnt: 138000 },
+  // Owner's price (2026-12-08): $25 per Mongolian level; all levels together $130.
+  price: { usd: 25, mnt: 87000 },
   modules,
 };

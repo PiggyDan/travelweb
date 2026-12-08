@@ -248,7 +248,7 @@ def test_new_language_course_gets_its_polar_product_once(fake):
     assert len(fake.products) == 1
     product = next(iter(fake.products.values()))
     assert product["metadata"] == {"slug": KO}
-    assert product["prices"] == [{"amount_type": "fixed", "price_amount": 3900, "price_currency": "usd"}]
+    assert product["prices"] == [{"amount_type": "fixed", "price_amount": 2500, "price_currency": "usd"}]
     assert fake.checkouts["chk_1"]["body"]["products"] == [product["id"]]
     polar._found.clear()  # a fresh server instance finds the product instead of making another
     assert checkout(student("b@example.com"), KO).status_code == 200

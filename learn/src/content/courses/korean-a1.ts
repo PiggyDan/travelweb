@@ -478,6 +478,6 @@ export const koreanA1: Course = {
     bi("Order food, shop and get around Seoul", "Хоол захиалах, дэлгүүр хэсэх, Сөүлд зорчих"),
   ],
   // Owner's choice (2026-12-02): same price as the other beginner courses.
-  price: { usd: 39, mnt: 135000 },
+  price: { usd: 25, mnt: 87000 },
   modules,
 };

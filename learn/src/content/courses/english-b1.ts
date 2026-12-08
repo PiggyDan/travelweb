@@ -23,7 +23,7 @@ export const englishB1 = levelCourse({
   ],
   image: "/images/english/london-thames.jpg",
   imageAlt: bi("The Thames in London", "Лондон дахь Темза гол"),
-  // Owner's price (2026-12-07): $30 per English level; all levels together $150.
-  price: { usd: 30, mnt: 104000 },
+  // Owner's price (2026-12-08): $25 per English level; all levels together $130.
+  price: { usd: 25, mnt: 87000 },
   modules: [...englishB1Part1, ...englishB1Part2],
 });

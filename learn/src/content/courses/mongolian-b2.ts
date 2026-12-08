@@ -29,7 +29,7 @@ export const mongolianB2 = levelCourse({
   ],
   image: "/images/naadam-ceremony.jpg",
   imageAlt: bi("Naadam ceremony", "Наадмын ёслол"),
-  // Owner's price (2026-12-07): $40 per Mongolian level; all levels together $200.
-  price: { usd: 40, mnt: 138000 },
+  // Owner's price (2026-12-08): $25 per Mongolian level; all levels together $130.
+  price: { usd: 25, mnt: 87000 },
   modules: [...mongolianB2Part1, ...mongolianB2Part2],
 });

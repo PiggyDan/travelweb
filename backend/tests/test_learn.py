@@ -67,7 +67,7 @@ def test_full_payment_flow_grants_access_only_on_approval(admin):
     order = place(c)
     ref = order["reference"]
     assert order["status"] == "pendingPayment" or order["status"] == "pending_payment"
-    assert order["amount"] in ("40.00", 40, "40")
+    assert order["amount"] in ("25.00", 25, "25")
     assert order["bank"]["iban"] == "MN000000000000000000"
     assert order["bank"]["accountHolder"] is None
 
@@ -192,7 +192,7 @@ def test_mongolian_history_course_costs_15():
 def test_bundle_unlocks_every_paid_course(admin):
     c = student("bundle@example.com")
     order = c.post("/api/learn/orders", json={"courseSlug": "all-courses", "currency": "USD"})
-    assert order.status_code == 201 and order.json()["amount"] in ("100.00", 100.0)
+    assert order.status_code == 201 and order.json()["amount"] in ("80.00", 80.0)
     ref = order.json()["reference"]
     assert submit(c, ref).status_code == 200
     oid = staff_id(admin, ref)
@@ -219,10 +219,10 @@ def test_bundle_keeps_existing_enrollments(admin):
     assert len(c.get("/api/learn/me").json()["enrollments"]) == 5
 
 
-@pytest.mark.parametrize("slug,usd,mnt", [("english-for-beginners-a1", "30.00", "104000.00"),
+@pytest.mark.parametrize("slug,usd,mnt", [("english-for-beginners-a1", "25.00", "87000.00"),
                                           ("english-speaking-world-culture", "15.00", "52000.00"),
-                                          ("all-courses", "100.00", "345000.00"),
-                                          ("chinese-for-beginners-a1", "39.00", "135000.00"),
+                                          ("all-courses", "80.00", "276000.00"),
+                                          ("chinese-for-beginners-a1", "25.00", "87000.00"),
                                           ("korean-culture-and-customs", "15.00", "52000.00"),
                                           ("russian-starter", "80.00", "276000.00"),
                                           ("british-art-and-music", "30.00", "104000.00"),
@@ -231,12 +231,12 @@ def test_bundle_keeps_existing_enrollments(admin):
                                           ("story-of-english-introduction", "15.00", "52000.00"),
                                           ("mongolian-history-introduction", "15.00", "52000.00"),
                                           ("dutch-history-introduction", "15.00", "52000.00"),
-                                          ("mongolian-upper-intermediate-b2", "40.00", "138000.00"),
-                                          ("mongolian-mastery-c2", "40.00", "138000.00"),
-                                          ("mongolian-all-levels", "200.00", "692000.00"),
-                                          ("english-elementary-a2", "30.00", "104000.00"),
-                                          ("english-mastery-c2", "30.00", "104000.00"),
-                                          ("english-all-levels", "150.00", "518000.00")])
+                                          ("mongolian-upper-intermediate-b2", "25.00", "87000.00"),
+                                          ("mongolian-mastery-c2", "25.00", "87000.00"),
+                                          ("mongolian-all-levels", "130.00", "450000.00"),
+                                          ("english-elementary-a2", "25.00", "87000.00"),
+                                          ("english-mastery-c2", "25.00", "87000.00"),
+                                          ("english-all-levels", "130.00", "450000.00")])
 def test_english_and_bundle_prices_come_from_the_server(slug, usd, mnt, monkeypatch):
     c = student(f"p-{slug[:12]}@example.com")
     r = c.post("/api/learn/orders", json={"courseSlug": slug, "currency": "USD"})
