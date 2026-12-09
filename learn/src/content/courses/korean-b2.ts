@@ -3,9 +3,11 @@ import { levelCourse } from "./level-common";
 import { koreanB2Part1 } from "./korean-b2-part1";
 import { koreanB2Part2 } from "./korean-b2-part2";
 
-/* Korean — Upper intermediate B2 (around TOPIK II level 4), for Mongolian speakers. DRAFT, unpublished until reviewed by a Korean teacher. */
+/* Korean — Upper intermediate B2 (around TOPIK II level 4), for Mongolian speakers. To be checked by a Korean teacher. */
 export const koreanB2 = levelCourse({
   slug: "korean-upper-intermediate-b2",
+  // Owner's price (2026-12-08): $25 per language level; all Korean levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "korean",
   subject: "ko",
   level: "B2",

@@ -3,7 +3,7 @@ import { a2Course, mod } from "./a2-common";
 import { koreanA2Part2 } from "./korean-a2-part2";
 import { koreanA2Part3 } from "./korean-a2-part3";
 
-/* Korean — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a Korean teacher. Reading = Mongolian Cyrillic guide. */
+/* Korean — A2, for Mongolian speakers. To be checked by a Korean teacher. Reading = Mongolian Cyrillic guide. */
 
 const timeWords = lesson(
   "eoje-wa-jinanju",
@@ -194,6 +194,8 @@ const weekend = lesson(
 
 export const koreanA2 = a2Course({
   slug: "korean-elementary-a2",
+  // Owner's price (2026-12-08): $25 per language level; all Korean levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "korean",
   subject: "ko",
   language: bi("Korean", "Солонгос"),
