@@ -3,10 +3,12 @@ import { levelCourse } from "./level-common";
 import { russianB1Part1 } from "./russian-b1-part1";
 import { russianB1Part2 } from "./russian-b1-part2";
 
-/* Russian — B1 (Intermediate, ТРКИ-1 level). DRAFT, unpublished until reviewed by a Russian teacher. */
+/* Russian — B1 (Intermediate, ТРКИ-1 level). To be checked by a Russian teacher. */
 
 export const russianB1 = levelCourse({
   slug: "russian-intermediate-b1",
+  // Owner's price (2026-12-08): $25 per language level; all Russian levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "russian",
   subject: "ru",
   level: "B1",

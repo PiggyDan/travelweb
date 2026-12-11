@@ -4,7 +4,7 @@ import { russianA2Part2 } from "./russian-a2-part2";
 import { russianA2Part3 } from "./russian-a2-part3";
 
 /*
- * Russian — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a Russian teacher.
+ * Russian — A2, for Mongolian speakers. To be checked by a Russian teacher.
  * Russian is written in Cyrillic like Mongolian, so the reading column shows the stressed syllable instead.
  */
 
@@ -196,6 +196,8 @@ const weekend = lesson(
 
 export const russianA2 = a2Course({
   slug: "russian-elementary-a2",
+  // Owner's price (2026-12-08): $25 per language level; all Russian levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "russian",
   subject: "ru",
   language: bi("Russian", "Орос"),

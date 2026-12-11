@@ -39,6 +39,9 @@ import { mongolianB2 } from "./courses/mongolian-b2";
 import { mongolianC1 } from "./courses/mongolian-c1";
 import { mongolianC2 } from "./courses/mongolian-c2";
 import { russianB1 } from "./courses/russian-b1";
+import { russianB2 } from "./courses/russian-b2";
+import { russianC1 } from "./courses/russian-c1";
+import { russianC2 } from "./courses/russian-c2";
 import { koreanB2 } from "./courses/korean-b2";
 import { koreanC1 } from "./courses/korean-c1";
 import { koreanC2 } from "./courses/korean-c2";
@@ -58,7 +61,7 @@ import type { Bi, Category, CategorySlug, Course, Lesson, Module } from "./types
 export { CATEGORIES };
 
 export const COURSES: Course[] = [mongolianA1, mongolianA2, mongolianB1, mongolianB2, mongolianC1, mongolianC2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishB1, englishB2, englishC1, englishC2, englishCulture, englishHistory, englishArt,
-  chineseA1, chineseA2, chineseB1, chineseB2, chineseC1, chineseC2, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanA2, koreanB1, koreanB2, koreanC1, koreanC2, koreanCulture, koreanHistory, koreanArt, russianA1, russianA2, russianB1, russianCulture, russianHistory, russianArt,
+  chineseA1, chineseA2, chineseB1, chineseB2, chineseC1, chineseC2, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanA2, koreanB1, koreanB2, koreanC1, koreanC2, koreanCulture, koreanHistory, koreanArt, russianA1, russianA2, russianB1, russianB2, russianC1, russianC2, russianCulture, russianHistory, russianArt,
   germanA1, germanA2, germanB1, germanCulture, germanHistory, germanArt, dutchA1, dutchA2, dutchB1, dutchB2, dutchCulture, dutchHistory, dutchArt, spanishA1, spanishA2, spanishB1, spanishB2, spanishCulture, spanishHistory, spanishArt];
 
 export interface Bundle {
@@ -150,6 +153,16 @@ export const BUNDLES: Bundle[] = [
     price: { usd: 80, mnt: 276000 },
     includes: ["korean-for-beginners-a1", "korean-culture-and-customs", "korean-art", "korean-history-introduction"],
     image: "/images/korean/seoul-han-river.jpg",
+  },
+  {
+    slug: "russian-all-levels",
+    title: { en: "Russian Languages", mn: "Орос хэл, бүх түвшин" },
+    body: { en: "Every Russian language level, A1 to C2, in one payment, with lifetime access to each.", mn: "Орос хэлний A1-ээс C2 хүртэлх бүх түвшин нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
+    cta: { en: "Get all levels", mn: "Бүх түвшинг авах" },
+    // Owner's price (2026-12-08): $25 per level, $130 together (same as Korean and Chinese).
+    price: { usd: 130, mnt: 450000 },
+    includes: ["russian-for-beginners-a1", "russian-elementary-a2", "russian-intermediate-b1", "russian-upper-intermediate-b2", "russian-advanced-c1", "russian-mastery-c2"],
+    image: "/images/russian/kremlin-river.jpg",
   },
   {
     slug: "russian-starter",
