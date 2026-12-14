@@ -1176,3 +1176,580 @@ def campaign_audit(campaign_id: int, _: Staff = Depends(require("campaign.view",
     _campaign(db, campaign_id)
     rows = db.scalars(select(AuditLog).where(AuditLog.action.like("campaign.%")).order_by(AuditLog.id.desc()).limit(500))
     return [AuditOut.model_validate(r) for r in rows]
+
+
+# === Official campaign: prizes, rules, judging, winners ===========================================
+
+from app.campaign import judging  # noqa: E402
+from app.campaign.models import (  # noqa: E402
+    Assignment,
+    AssignmentStatus,
+    Consent,
+    FulfilmentStatus,
+    Judge,
+    JudgeRole,
+    Prize,
+    RulesVersion,
+    Score,
+    Winner,
+    WinnerStatus,
+)
+from app.models import AdminUser  # noqa: E402
+from app.rbac import load_staff  # noqa: E402
+
+# Statuses in which the official details (rules, prizes, eligibility) are public. ENROLLMENT_OPEN can only be
+# reached with every launch gate approved, so nothing unapproved is ever shown.
+LAUNCHED = (CampaignStatus.ENROLLMENT_OPEN, CampaignStatus.ENROLLMENT_CLOSED, CampaignStatus.LEARNING_IN_PROGRESS,
+            CampaignStatus.JUDGING, CampaignStatus.WINNER_VERIFICATION, CampaignStatus.COMPLETED)
+Body = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+LongBody = Annotated[str, StringConstraints(strip_whitespace=True, min_length=20, max_length=100_000)]
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Version = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[A-Za-z0-9._-]{1,32}$")]
+
+
+def _launched(db: Session, slug: str) -> Campaign:
+    campaign = _campaign_by_slug(db, slug)
+    if campaign.status not in LAUNCHED:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.")
+    return campaign
+
+
+class PrizePublic(ApiModel):
+    position: int
+    title_en: str
+    title_mn: str
+    description_en: str
+    description_mn: str
+    inclusions_en: str | None = None
+    inclusions_mn: str | None = None
+    exclusions_en: str | None = None
+    exclusions_mn: str | None = None
+
+
+class WinnerPublic(ApiModel):
+    position: int
+    first_name: str | None = None  # only with the winner's publicity consent
+    country_code: str
+
+
+class OfficialOut(ApiModel):
+    prizes: list[PrizePublic]
+    eligible_countries: list[str]
+    eligible_courses: list[str]
+    rules_version: str | None
+    winners: list[WinnerPublic]
+
+
+def _publicity(db: Session, entry_id: int) -> bool:
+    return bool(db.scalar(select(Consent.id).where(Consent.entry_id == entry_id, Consent.consent_type == "publicity",
+                                                   Consent.revoked_at.is_(None)).limit(1)))
+
+
+@student_router.get("/{slug}/official", response_model=OfficialOut)
+def official(slug: str, db: Session = Depends(get_db)) -> OfficialOut:
+    campaign = _launched(db, slug)
+    prizes = [PrizePublic.model_validate(p) for p in db.scalars(select(Prize).where(Prize.campaign_id == campaign.id).order_by(Prize.position))]
+    countries = sorted(db.scalars(select(CampaignCountry.country_code).where(CampaignCountry.campaign_id == campaign.id,
+                                                                             CampaignCountry.eligible.is_(True))))
+    courses = sorted(db.scalars(select(EligibleBundle.course_slug).where(EligibleBundle.campaign_id == campaign.id,
+                                                                         EligibleBundle.enabled.is_(True))))
+    winners: list[WinnerPublic] = []
+    announce = aware(campaign.winner_announcement_at)
+    if campaign.status is CampaignStatus.COMPLETED and announce and announce <= now():
+        for w in db.scalars(select(Winner).where(Winner.campaign_id == campaign.id, Winner.prize_position.is_not(None),
+                                                 Winner.status == WinnerStatus.VERIFIED).order_by(Winner.prize_position)):
+            entry = db.get(Entry, w.entry_id)
+            student = db.get(Student, entry.student_id)
+            first = (student.name or "").split()[0] if _publicity(db, entry.id) and student.name else None
+            winners.append(WinnerPublic(position=w.prize_position, first_name=first, country_code=entry.country_code))
+    return OfficialOut(prizes=prizes, eligible_countries=countries, eligible_courses=courses,
+                       rules_version=campaign.rules_version, winners=winners)
+
+
+class RulesOut(ApiModel):
+    version: str
+    effective_at: UtcDatetime | None = None
+    body_en: str
+    body_mn: str
+
+
+@student_router.get("/{slug}/rules", response_model=RulesOut)
+def official_rules(slug: str, db: Session = Depends(get_db)) -> RulesOut:
+    campaign = _launched(db, slug)
+    rules = db.scalar(select(RulesVersion).where(RulesVersion.campaign_id == campaign.id, RulesVersion.version == campaign.rules_version))
+    if rules is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.")
+    return RulesOut(version=rules.version, effective_at=campaign.rules_effective_at, body_en=rules.body_en, body_mn=rules.body_mn)
+
+
+# --- Prizes (staff) -------------------------------------------------------------------------------
+
+
+class PrizeAdmin(PrizePublic):
+    id: int
+    estimated_value: Decimal | None = None
+    currency: str
+    funding_confirmed_at: UtcDatetime | None = None
+    funding_confirmed_by: str | None = None
+    internal_notes: str | None = None
+
+
+class PrizeIn(ApiModel):
+    title_en: Title
+    title_mn: Title
+    description_en: Body
+    description_mn: Body
+    inclusions_en: Body | None = None
+    inclusions_mn: Body | None = None
+    exclusions_en: Body | None = None
+    exclusions_mn: Body | None = None
+    estimated_value: Decimal | None = Field(default=None, ge=0, le=1_000_000)
+    currency: Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")] = "USD"
+    internal_notes: Body | None = None
+
+
+def _prizes(db: Session, campaign: Campaign) -> list[PrizeAdmin]:
+    return [PrizeAdmin.model_validate(p) for p in db.scalars(select(Prize).where(Prize.campaign_id == campaign.id).order_by(Prize.position))]
+
+
+@hub_router.get("/{campaign_id}/prizes", response_model=list[PrizeAdmin])
+def list_prizes(campaign_id: int, _: Staff = Depends(require("campaign.view")), db: Session = Depends(get_db)) -> list[PrizeAdmin]:
+    return _prizes(db, _campaign(db, campaign_id))
+
+
+@hub_router.put("/{campaign_id}/prizes/{position}", response_model=list[PrizeAdmin])
+def put_prize(campaign_id: int, position: int, payload: PrizeIn, request: Request, staff: Staff = Depends(require("campaign.manage")),
+              db: Session = Depends(get_db)) -> list[PrizeAdmin]:
+    owner_only(staff)
+    campaign = _campaign(db, campaign_id)
+    if position not in judging.PRIZE_POSITIONS:
+        raise HTTPException(422, "Prize position must be 1, 2 or 3.")
+    if campaign.status in LAUNCHED:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Prizes can't change after launch.")
+    prize = db.scalar(select(Prize).where(Prize.campaign_id == campaign.id, Prize.position == position))
+    if prize is None:
+        prize = Prize(campaign_id=campaign.id, position=position, **payload.model_dump())
+        db.add(prize)
+    else:
+        for k, v in payload.model_dump().items():
+            setattr(prize, k, v)
+        # Any change to a prize needs its funding confirmed again.
+        prize.funding_confirmed_at = prize.funding_confirmed_by = None
+    audit(db, staff.user, "campaign.prize.save", f"{campaign.slug}: prize {position} saved", entity_type="campaign",
+          entity_id=campaign.id, request=request, meta={"position": position, "title": payload.title_en})
+    db.commit()
+    return _prizes(db, campaign)
+
+
+@hub_router.post("/{campaign_id}/prizes/{position}/confirm-funding", response_model=list[PrizeAdmin])
+def confirm_funding(campaign_id: int, position: int, payload: ReasonIn, request: Request,
+                    staff: Staff = Depends(require("campaign.manage")), db: Session = Depends(get_db)) -> list[PrizeAdmin]:
+    """The owner confirms the money for this prize is actually committed (notes say how)."""
+    owner_only(staff)
+    campaign = _campaign(db, campaign_id)
+    prize = db.scalar(select(Prize).where(Prize.campaign_id == campaign.id, Prize.position == position))
+    if prize is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Prize not found.")
+    prize.funding_confirmed_at, prize.funding_confirmed_by = now(), staff.user.name
+    audit(db, staff.user, "campaign.prize.funding", f"{campaign.slug}: prize {position} funding confirmed", entity_type="campaign",
+          entity_id=campaign.id, request=request, meta={"position": position, "notes": payload.reason})
+    db.commit()
+    return _prizes(db, campaign)
+
+
+# --- Official rules text (staff) ------------------------------------------------------------------
+
+
+class RulesIn(ApiModel):
+    version: Version
+    body_en: LongBody
+    body_mn: LongBody
+
+
+class RulesAdmin(RulesOut):
+    id: int
+    created_by_name: str
+    created_at: UtcDatetime
+
+
+@hub_router.get("/{campaign_id}/rules", response_model=list[RulesAdmin])
+def list_rules(campaign_id: int, _: Staff = Depends(require("campaign.view")), db: Session = Depends(get_db)) -> list[RulesAdmin]:
+    campaign = _campaign(db, campaign_id)
+    return [RulesAdmin(id=r.id, version=r.version, body_en=r.body_en, body_mn=r.body_mn, created_by_name=r.created_by_name,
+                       created_at=r.created_at, effective_at=campaign.rules_effective_at if r.version == campaign.rules_version else None)
+            for r in db.scalars(select(RulesVersion).where(RulesVersion.campaign_id == campaign.id).order_by(RulesVersion.id.desc()))]
+
+
+@hub_router.post("/{campaign_id}/rules", response_model=list[RulesAdmin], status_code=status.HTTP_201_CREATED)
+def add_rules(campaign_id: int, payload: RulesIn, request: Request, staff: Staff = Depends(require("campaign.manage")),
+              db: Session = Depends(get_db)) -> list[RulesAdmin]:
+    """Stores a rules version (insert-only). Linking it as the campaign's rules_version is a separate owner edit,
+    and the 'official_rules' gate approval is tied to that version."""
+    owner_only(staff)
+    campaign = _campaign(db, campaign_id)
+    if db.scalar(select(RulesVersion.id).where(RulesVersion.campaign_id == campaign.id, RulesVersion.version == payload.version)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "This version exists; rules are never edited in place. Add a new version.")
+    db.add(RulesVersion(campaign_id=campaign.id, version=payload.version, body_en=payload.body_en, body_mn=payload.body_mn,
+                        created_by_name=staff.user.name))
+    audit(db, staff.user, "campaign.rules.add", f"{campaign.slug}: rules version {payload.version} stored", entity_type="campaign",
+          entity_id=campaign.id, request=request, meta={"version": payload.version})
+    db.commit()
+    return list_rules(campaign_id, staff, db)
+
+
+# --- Judges (staff) -------------------------------------------------------------------------------
+
+
+class JudgeOut(ApiModel):
+    id: int
+    user_id: int
+    name: str
+    role: JudgeRole
+    coi_declared_at: UtcDatetime
+    coi_notes: str
+    appointed_by_name: str
+    appointed_at: UtcDatetime
+    removed_at: UtcDatetime | None = None
+    assigned: int
+    scored: int
+
+
+class JudgeIn(ApiModel):
+    user_id: int
+    role: JudgeRole = JudgeRole.PANEL
+    coi_declared_at: datetime  # when the judge signed the conflict-of-interest declaration
+    coi_notes: Reason  # where the signed declaration is kept, and anything declared
+
+
+def _judges(db: Session, campaign: Campaign) -> list[JudgeOut]:
+    out = []
+    for j in db.scalars(select(Judge).where(Judge.campaign_id == campaign.id).order_by(Judge.id)):
+        user = db.get(AdminUser, j.user_id)
+        counts = dict(db.execute(select(Assignment.status, func.count()).where(Assignment.judge_id == j.id).group_by(Assignment.status)).all())
+        out.append(JudgeOut(id=j.id, user_id=j.user_id, name=user.name if user else "?", role=j.role, coi_declared_at=j.coi_declared_at,
+                            coi_notes=j.coi_notes, appointed_by_name=j.appointed_by_name, appointed_at=j.appointed_at,
+                            removed_at=j.removed_at, assigned=sum(counts.values()), scored=counts.get(AssignmentStatus.SCORED, 0)))
+    return out
+
+
+@hub_router.get("/{campaign_id}/judges", response_model=list[JudgeOut])
+def list_judges(campaign_id: int, _: Staff = Depends(require("campaign.manage")), db: Session = Depends(get_db)) -> list[JudgeOut]:
+    return _judges(db, _campaign(db, campaign_id))
+
+
+@hub_router.post("/{campaign_id}/judges", response_model=list[JudgeOut], status_code=status.HTTP_201_CREATED)
+def appoint_judge(campaign_id: int, payload: JudgeIn, request: Request, staff: Staff = Depends(require("campaign.manage")),
+                  db: Session = Depends(get_db)) -> list[JudgeOut]:
+    owner_only(staff)
+    campaign = _campaign(db, campaign_id)
+    user = db.get(AdminUser, payload.user_id)
+    if user is None or load_staff(db, user).role.key != "judge":
+        raise HTTPException(422, "Appoint a staff account with the Campaign judge role (it sees no customer data).")
+    if aware(payload.coi_declared_at) > now():
+        raise HTTPException(422, "The declaration date can't be in the future.")
+    if db.scalar(select(Judge.id).where(Judge.campaign_id == campaign.id, Judge.user_id == user.id, Judge.removed_at.is_(None))):
+        raise HTTPException(status.HTTP_409_CONFLICT, "This person is already a judge.")
+    db.add(Judge(campaign_id=campaign.id, user_id=user.id, role=payload.role, coi_declared_at=payload.coi_declared_at,
+                 coi_notes=payload.coi_notes, appointed_by_name=staff.user.name))
+    audit(db, staff.user, "campaign.judge.appoint", f"{campaign.slug}: appointed {user.name} ({payload.role.value})", entity_type="campaign",
+          entity_id=campaign.id, request=request, meta={"userId": user.id, "role": payload.role.value, "coi": payload.coi_notes})
+    db.commit()
+    return _judges(db, campaign)
+
+
+@hub_router.post("/judges/{judge_id}/remove", response_model=list[JudgeOut])
+def remove_judge(judge_id: int, payload: ReasonIn, request: Request, staff: Staff = Depends(require("campaign.manage")),
+                 db: Session = Depends(get_db)) -> list[JudgeOut]:
+    owner_only(staff)
+    judge = db.get(Judge, judge_id)
+    if judge is None or judge.removed_at is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Judge not found.")
+    campaign = db.get(Campaign, judge.campaign_id)
+    judge.removed_at, judge.removed_reason = now(), payload.reason
+    # Unscored work goes to a reserve, as with a recusal.
+    for a in db.scalars(select(Assignment).where(Assignment.judge_id == judge.id, Assignment.status == AssignmentStatus.ASSIGNED)):
+        judging.recuse(db, campaign, a, f"Judge removed: {payload.reason}")
+    audit(db, staff.user, "campaign.judge.remove", f"{campaign.slug}: removed judge {judge.id}", entity_type="campaign",
+          entity_id=campaign.id, request=request, meta={"judgeId": judge.id, "reason": payload.reason})
+    db.commit()
+    return _judges(db, campaign)
+
+
+# --- Judging (staff: assignment, progress, results, tie-breaks) ---------------------------------------
+
+
+class ResultOut(ApiModel):
+    entry_id: int
+    rank: int | None = None
+    final: Decimal | None = None
+    language_accuracy: Decimal | None = None
+    pronunciation: Decimal | None = None
+    tie_break: Decimal | None = None
+    scores: int
+    pending: int
+    tied_with: list[int]
+
+
+class ResultsOut(ApiModel):
+    complete: bool
+    results: list[ResultOut]
+    unresolved_ties: list[list[int]]
+
+
+@hub_router.post("/{campaign_id}/judging/assign")
+def assign_videos(campaign_id: int, request: Request, staff: Staff = Depends(require("campaign.manage")),
+                  db: Session = Depends(get_db)) -> dict:
+    campaign = _campaign(db, campaign_id)
+    if campaign.status is not CampaignStatus.JUDGING:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Videos are assigned only while the campaign is in JUDGING.")
+    added = judging.assign_all(db, campaign)
+    audit(db, staff.user, "campaign.judging.assign", f"{campaign.slug}: {added} judging assignment(s) added", entity_type="campaign",
+          entity_id=campaign.id, request=request, meta={"added": added})
+    db.commit()
+    return {"added": added}
+
+
+@hub_router.get("/{campaign_id}/results", response_model=ResultsOut)
+def judging_results(campaign_id: int, staff: Staff = Depends(require("campaign.manage")), db: Session = Depends(get_db)) -> ResultsOut:
+    owner_only(staff)  # scores stay with the owner until winners are confirmed
+    campaign = _campaign(db, campaign_id)
+    ranked, complete = judging.results(db, campaign)
+    return ResultsOut(complete=complete, results=[ResultOut(**r.__dict__) for r in ranked],
+                      unresolved_ties=judging.unresolved_ties(ranked, len(judging.PRIZE_POSITIONS) + judging.RESERVES))
+
+
+class TieBreakIn(ApiModel):
+    entry_ids: list[int] = Field(min_length=2, max_length=20)
+
+
+@hub_router.post("/{campaign_id}/judging/tie-break")
+def tie_break(campaign_id: int, payload: TieBreakIn, request: Request, staff: Staff = Depends(require("campaign.manage")),
+              db: Session = Depends(get_db)) -> dict:
+    """Asks the reserve judge for a fresh score of each tied entry (tie-break step 3)."""
+    owner_only(staff)
+    campaign = _campaign(db, campaign_id)
+    if campaign.status is not CampaignStatus.JUDGING:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Tie-breaks happen during JUDGING.")
+    reserves = judging.live_judges(db, campaign, JudgeRole.RESERVE)
+    added = 0
+    for entry_id in payload.entry_ids:
+        sub = next((s for e, s in judging.judgeable(db, campaign) if e.id == entry_id), None)
+        if sub is None:
+            raise HTTPException(422, f"Entry {entry_id} is not being judged.")
+        judge = next((j for j in reserves if not db.scalar(select(Assignment.id).where(
+            Assignment.judge_id == j.id, Assignment.submission_id == sub.id))), None)
+        if judge is None:
+            raise HTTPException(status.HTTP_409_CONFLICT, f"No reserve judge is free to score entry {entry_id}.")
+        db.add(Assignment(campaign_id=campaign.id, judge_id=judge.id, entry_id=entry_id, submission_id=sub.id, tie_break=True))
+        added += 1
+    audit(db, staff.user, "campaign.judging.tiebreak", f"{campaign.slug}: tie-break requested for {payload.entry_ids}",
+          entity_type="campaign", entity_id=campaign.id, request=request, meta={"entries": payload.entry_ids})
+    db.commit()
+    return {"added": added}
+
+
+# --- Judge workspace (judges only see their own assignments, never identities) -------------------------
+
+
+class JudgeTask(ApiModel):
+    id: int
+    campaign_slug: str
+    status: AssignmentStatus
+    tie_break: bool
+    courses: list[str]  # language and level studied (judged against the level)
+    duration_seconds: Decimal | None = None
+    score: dict[str, Any] | None = None
+    judging_end: UtcDatetime | None = None
+
+
+def _own_judge_rows(db: Session, staff: Staff) -> list[tuple[Assignment, Judge, Campaign]]:
+    rows = db.execute(
+        select(Assignment, Judge, Campaign).join(Judge, Judge.id == Assignment.judge_id).join(Campaign, Campaign.id == Assignment.campaign_id)
+        .where(Judge.user_id == staff.user.id, Judge.removed_at.is_(None), Assignment.status != AssignmentStatus.RECUSED)
+        .order_by(Assignment.id)
+    )
+    return [(a, j, c) for a, j, c in rows]
+
+
+def _task(db: Session, a: Assignment, c: Campaign) -> JudgeTask:
+    entry = db.get(Entry, a.entry_id)
+    sub = db.get(Submission, a.submission_id)
+    snapshot = entry.requirements_snapshot or {}
+    courses = sorted({slug for slugs in (snapshot.get("bundles") or {}).values() for slug in slugs}) if entry else []
+    passed = sorted(set(db.scalars(select(Exam.course_slug).join(ExamAttempt, ExamAttempt.exam_id == Exam.id)
+                                   .where(ExamAttempt.entry_id == a.entry_id, ExamAttempt.passed.is_(True)))))
+    s = db.scalar(select(Score).where(Score.assignment_id == a.id))
+    score = None
+    if s is not None:
+        score = {k: getattr(s, k) for k in judging.WEIGHTS} | {"weighted": s.weighted, "comment": s.comment}
+    return JudgeTask(id=a.id, campaign_slug=c.slug, status=a.status, tie_break=a.tie_break, courses=passed or courses,
+                     duration_seconds=sub.duration_seconds if sub else None, score=score, judging_end=c.judging_end)
+
+
+@hub_router.get("/judge/tasks", response_model=list[JudgeTask])
+def judge_tasks(staff: Staff = Depends(require("campaign.judge")), db: Session = Depends(get_db)) -> list[JudgeTask]:
+    return [_task(db, a, c) for a, _, c in _own_judge_rows(db, staff) if c.status is CampaignStatus.JUDGING]
+
+
+def _own_task(db: Session, staff: Staff, assignment_id: int) -> tuple[Assignment, Campaign]:
+    for a, _, c in _own_judge_rows(db, staff):
+        if a.id == assignment_id:
+            if c.status is not CampaignStatus.JUDGING:
+                raise HTTPException(status.HTTP_409_CONFLICT, "Judging is not open.")
+            return a, c
+    raise HTTPException(status.HTTP_404_NOT_FOUND, "Assignment not found.")
+
+
+@hub_router.get("/judge/tasks/{assignment_id}/video")
+def judge_video(assignment_id: int, request: Request, staff: Staff = Depends(require("campaign.judge")),
+                db: Session = Depends(get_db)) -> dict:
+    a, _ = _own_task(db, staff, assignment_id)
+    sub = db.get(Submission, a.submission_id)
+    if sub is None or sub.status is not SubmissionStatus.VALID:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No viewable video.")
+    if not storage.configured():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Video storage is not configured.")
+    ttl = get_settings().campaign_view_url_ttl
+    url = storage.get_storage().view_url(sub.storage_key, ttl)
+    audit(db, staff.user, "campaign.video.view", f"Judge viewed video for assignment {a.id}", entity_type="campaign_submission",
+          entity_id=sub.id, request=request)
+    db.commit()
+    return {"url": url, "expiresIn": ttl}
+
+
+class ScoreIn(ApiModel):
+    language_accuracy: int = Field(ge=0, le=100)
+    pronunciation: int = Field(ge=0, le=100)
+    creativity: int = Field(ge=0, le=100)
+    cultural_curiosity: int = Field(ge=0, le=100)
+    comment: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] | None = None
+
+
+@hub_router.post("/judge/tasks/{assignment_id}/score", response_model=JudgeTask)
+def judge_score(assignment_id: int, payload: ScoreIn, request: Request, staff: Staff = Depends(require("campaign.judge")),
+                db: Session = Depends(get_db)) -> JudgeTask:
+    a, c = _own_task(db, staff, assignment_id)
+    at = now()
+    if c.judging_end and at > aware(c.judging_end):
+        raise HTTPException(status.HTTP_409_CONFLICT, "The judging period has ended.")
+    judging.record_score(db, a, payload.model_dump(exclude={"comment"}), payload.comment, at)
+    audit(db, staff.user, "campaign.judging.score", f"Judge scored assignment {a.id}", entity_type="campaign_assignment",
+          entity_id=a.id, request=request)  # the score itself stays out of the shared audit log
+    db.commit()
+    return _task(db, a, c)
+
+
+@hub_router.post("/judge/tasks/{assignment_id}/recuse")
+def judge_recuse(assignment_id: int, payload: ReasonIn, request: Request, staff: Staff = Depends(require("campaign.judge")),
+                 db: Session = Depends(get_db)) -> dict:
+    a, c = _own_task(db, staff, assignment_id)
+    new = judging.recuse(db, c, a, payload.reason)
+    audit(db, staff.user, "campaign.judging.recuse", f"Judge recused from assignment {a.id}", entity_type="campaign_assignment",
+          entity_id=a.id, request=request, meta={"reason": payload.reason, "reassigned": bool(new)})
+    db.commit()
+    return {"reassigned": bool(new)}
+
+
+# --- Winners and prize fulfilment (staff) ----------------------------------------------------------
+
+
+class WinnerOut(ApiModel):
+    id: int
+    entry_id: int
+    rank: int
+    prize_position: int | None = None
+    final_score: Decimal
+    status: WinnerStatus
+    student_name: str
+    student_email: str
+    country_code: str
+    publicity_consent: bool
+    contacted_at: UtcDatetime | None = None
+    response_due_at: UtcDatetime | None = None
+    verified_at: UtcDatetime | None = None
+    verified_by_name: str | None = None
+    verification_notes: str | None = None
+    fulfilment_status: FulfilmentStatus
+    fulfilment_notes: str | None = None
+
+
+def _winners(db: Session, campaign: Campaign) -> list[WinnerOut]:
+    out = []
+    for w in db.scalars(select(Winner).where(Winner.campaign_id == campaign.id).order_by(Winner.rank)):
+        entry = db.get(Entry, w.entry_id)
+        student = db.get(Student, entry.student_id)
+        out.append(WinnerOut(id=w.id, entry_id=w.entry_id, rank=w.rank, prize_position=w.prize_position, final_score=w.final_score,
+                             status=w.status, student_name=student.name, student_email=student.email, country_code=entry.country_code,
+                             publicity_consent=_publicity(db, entry.id), contacted_at=w.contacted_at, response_due_at=w.response_due_at,
+                             verified_at=w.verified_at, verified_by_name=w.verified_by_name, verification_notes=w.verification_notes,
+                             fulfilment_status=w.fulfilment_status, fulfilment_notes=w.fulfilment_notes))
+    return out
+
+
+@hub_router.get("/{campaign_id}/winners", response_model=list[WinnerOut])
+def list_winners(campaign_id: int, _: Staff = Depends(require("campaign.manage")), db: Session = Depends(get_db)) -> list[WinnerOut]:
+    return _winners(db, _campaign(db, campaign_id))
+
+
+@hub_router.post("/{campaign_id}/winners/select", response_model=list[WinnerOut])
+def choose_winners(campaign_id: int, request: Request, staff: Staff = Depends(require("campaign.manage")),
+                   db: Session = Depends(get_db)) -> list[WinnerOut]:
+    owner_only(staff)
+    campaign = _campaign(db, campaign_id)
+    if campaign.status is not CampaignStatus.WINNER_VERIFICATION:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Winners are selected in WINNER_VERIFICATION.")
+    rows = judging.select_winners(db, campaign)
+    audit(db, staff.user, "campaign.winners.select", f"{campaign.slug}: provisional winners and reserves recorded", entity_type="campaign",
+          entity_id=campaign.id, request=request, meta={"entries": [w.entry_id for w in rows]})
+    db.commit()
+    return _winners(db, campaign)
+
+
+class WinnerActionIn(ApiModel):
+    action: Literal["contact", "accept", "verify", "decline", "forfeit"]
+    notes: Reason
+    response_days: int = Field(default=14, ge=1, le=60)
+
+
+@hub_router.post("/winners/{winner_id}/action", response_model=list[WinnerOut])
+def act_on_winner(winner_id: int, payload: WinnerActionIn, request: Request, staff: Staff = Depends(require("campaign.manage")),
+                  db: Session = Depends(get_db)) -> list[WinnerOut]:
+    winner = db.get(Winner, winner_id)
+    if winner is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Winner not found.")
+    if payload.action in ("verify", "forfeit"):
+        owner_only(staff)
+    campaign = db.get(Campaign, winner.campaign_id)
+    if campaign.status is not CampaignStatus.WINNER_VERIFICATION:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Winner steps happen in WINNER_VERIFICATION.")
+    previous = winner.status
+    promoted = judging.winner_action(db, campaign, winner, payload.action, staff_name=staff.user.name, notes=payload.notes,
+                                     at=now(), response_days=payload.response_days)
+    audit(db, staff.user, "campaign.winner.action", f"{campaign.slug}: winner {winner.id} {payload.action}", entity_type="campaign_winner",
+          entity_id=winner.id, request=request,
+          meta={"previous": previous.value, "new": winner.status.value, "notes": payload.notes, "promoted": promoted.id if promoted else None})
+    db.commit()
+    return _winners(db, campaign)
+
+
+class FulfilmentIn(ApiModel):
+    status: FulfilmentStatus
+    notes: Reason
+
+
+@hub_router.post("/winners/{winner_id}/fulfilment", response_model=list[WinnerOut])
+def set_fulfilment(winner_id: int, payload: FulfilmentIn, request: Request, staff: Staff = Depends(require("campaign.manage")),
+                   db: Session = Depends(get_db)) -> list[WinnerOut]:
+    winner = db.get(Winner, winner_id)
+    if winner is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Winner not found.")
+    if winner.status is not WinnerStatus.VERIFIED:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Prizes are arranged only for verified winners.")
+    previous = winner.fulfilment_status
+    winner.fulfilment_status, winner.fulfilment_notes = payload.status, payload.notes
+    campaign = db.get(Campaign, winner.campaign_id)
+    audit(db, staff.user, "campaign.winner.fulfilment", f"{campaign.slug}: winner {winner.id} prize {payload.status.value}",
+          entity_type="campaign_winner", entity_id=winner.id, request=request,
+          meta={"previous": previous.value, "new": payload.status.value, "notes": payload.notes})
+    db.commit()
+    return _winners(db, campaign)

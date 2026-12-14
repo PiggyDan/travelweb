@@ -162,4 +162,44 @@ def blockers(db: Session, campaign: Campaign, target: CampaignStatus, now: datet
 
         if not storage.configured():
             out.append("Video storage (Cloudflare R2) is not configured.")
+        from app.campaign.judging import prizes_ready
+        from app.campaign.models import RulesVersion
+
+        if campaign.rules_version and not db.scalar(select(RulesVersion.id).where(
+                RulesVersion.campaign_id == campaign.id, RulesVersion.version == campaign.rules_version)):
+            out.append(f"The official rules text for version {campaign.rules_version} has not been entered (English and Mongolian).")
+        out += prizes_ready(db, campaign)
+
+    if target is S.JUDGING:
+        from app.campaign.judging import PANEL_SIZE, live_judges
+        from app.campaign.models import JudgeRole
+
+        if len(live_judges(db, campaign, JudgeRole.PANEL)) < PANEL_SIZE:
+            out.append(f"Fewer than {PANEL_SIZE} panel judges are appointed (each with a recorded conflict-of-interest declaration).")
+        if not live_judges(db, campaign, JudgeRole.RESERVE):
+            out.append("No reserve judge is appointed (needed for recusals and tie-breaks).")
+        if campaign.video_deadline and aware(campaign.video_deadline) > now:
+            out.append("The video deadline has not passed yet.")
+
+    if target is S.WINNER_VERIFICATION:
+        from app.campaign.judging import PRIZE_POSITIONS, RESERVES, results, unresolved_ties
+
+        ranked, complete = results(db, campaign)
+        if not complete:
+            out.append("Judging is not complete: every qualified video needs a full panel of scores.")
+        ties = unresolved_ties(ranked, len(PRIZE_POSITIONS) + RESERVES)
+        if ties:
+            out.append(f"Unresolved ties among the top places: {ties}.")
+
+    if target is S.COMPLETED:
+        from app.campaign.judging import PRIZE_POSITIONS
+        from app.campaign.models import Winner, WinnerStatus
+
+        held = {w.prize_position: w for w in db.scalars(select(Winner).where(Winner.campaign_id == campaign.id,
+                                                                            Winner.prize_position.is_not(None)))}
+        for pos in PRIZE_POSITIONS:
+            if pos not in held or held[pos].status is not WinnerStatus.VERIFIED:
+                out.append(f"Prize {pos} has no verified winner.")
+        if not campaign.winner_announcement_at:
+            out.append("The winner announcement date is not set.")
     return out

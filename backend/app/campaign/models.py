@@ -311,3 +311,150 @@ class Submission(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     uploaded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# --- Prizes, official rules, judging and winners -------------------------------------------------------
+
+
+class Prize(Base):
+    """One of the campaign's prizes, written and approved by people. Shown publicly only once the campaign
+    has launched (ENROLLMENT_OPEN or later), which itself needs the prize, budget and travel gates."""
+
+    __tablename__ = "campaign_prizes"
+    __table_args__ = (UniqueConstraint("campaign_id", "position"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(ForeignKey("campaign_campaigns.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer)  # 1, 2, 3
+    title_en: Mapped[str] = mapped_column(String(200))
+    title_mn: Mapped[str] = mapped_column(String(200))
+    description_en: Mapped[str] = mapped_column(Text)
+    description_mn: Mapped[str] = mapped_column(Text)
+    inclusions_en: Mapped[str | None] = mapped_column(Text)
+    inclusions_mn: Mapped[str | None] = mapped_column(Text)
+    exclusions_en: Mapped[str | None] = mapped_column(Text)
+    exclusions_mn: Mapped[str | None] = mapped_column(Text)
+    # Internal only (never public): planning value and whether the money is actually committed.
+    estimated_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str] = mapped_column(String(3), default="USD")
+    funding_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    funding_confirmed_by: Mapped[str | None] = mapped_column(String(120))
+    internal_notes: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class RulesVersion(Base):
+    """The full official rules text for one version. Insert-only: a change is a new version."""
+
+    __tablename__ = "campaign_rules"
+    __table_args__ = (UniqueConstraint("campaign_id", "version"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(ForeignKey("campaign_campaigns.id", ondelete="CASCADE"), index=True)
+    version: Mapped[str] = mapped_column(String(32))
+    body_en: Mapped[str] = mapped_column(Text)
+    body_mn: Mapped[str] = mapped_column(Text)
+    created_by_name: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class JudgeRole(str, enum.Enum):
+    PANEL = "PANEL"
+    RESERVE = "RESERVE"
+
+
+class Judge(Base):
+    """A real person appointed by the owner. The conflict-of-interest declaration is recorded, never assumed."""
+
+    __tablename__ = "campaign_judges"
+    __table_args__ = (Index("ix_campaign_judges_live", "campaign_id", "removed_at"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(ForeignKey("campaign_campaigns.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("admin_users.id", ondelete="RESTRICT"), index=True)
+    role: Mapped[JudgeRole] = mapped_column(_enum(JudgeRole), default=JudgeRole.PANEL)
+    coi_declared_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    coi_notes: Mapped[str] = mapped_column(Text)
+    appointed_by_name: Mapped[str] = mapped_column(String(120))
+    appointed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    removed_reason: Mapped[str | None] = mapped_column(Text)
+
+
+class AssignmentStatus(str, enum.Enum):
+    ASSIGNED = "ASSIGNED"
+    SCORED = "SCORED"
+    RECUSED = "RECUSED"
+
+
+class Assignment(Base):
+    """One judge scoring one video. Judges see only their own assignments, never the participant's identity."""
+
+    __tablename__ = "campaign_judge_assignments"
+    __table_args__ = (UniqueConstraint("judge_id", "submission_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(ForeignKey("campaign_campaigns.id", ondelete="CASCADE"), index=True)
+    judge_id: Mapped[int] = mapped_column(ForeignKey("campaign_judges.id", ondelete="CASCADE"), index=True)
+    entry_id: Mapped[int] = mapped_column(ForeignKey("campaign_entries.id", ondelete="CASCADE"), index=True)
+    submission_id: Mapped[int] = mapped_column(ForeignKey("campaign_submissions.id", ondelete="CASCADE"), index=True)
+    status: Mapped[AssignmentStatus] = mapped_column(_enum(AssignmentStatus), default=AssignmentStatus.ASSIGNED)
+    recusal_reason: Mapped[str | None] = mapped_column(Text)
+    tie_break: Mapped[bool] = mapped_column(Boolean, default=False)  # a reserve judge's fresh tie-break score
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Score(Base):
+    """A judge's final score for one assignment (0-100 per criterion). Write-once."""
+
+    __tablename__ = "campaign_scores"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    assignment_id: Mapped[int] = mapped_column(ForeignKey("campaign_judge_assignments.id", ondelete="CASCADE"), unique=True)
+    language_accuracy: Mapped[int] = mapped_column(Integer)
+    pronunciation: Mapped[int] = mapped_column(Integer)
+    creativity: Mapped[int] = mapped_column(Integer)
+    cultural_curiosity: Mapped[int] = mapped_column(Integer)
+    weighted: Mapped[Decimal] = mapped_column(Numeric(6, 2))  # computed by the server
+    comment: Mapped[str | None] = mapped_column(Text)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class WinnerStatus(str, enum.Enum):
+    PROVISIONAL = "PROVISIONAL"  # ranked, not yet contacted
+    CONTACTED = "CONTACTED"
+    ACCEPTED = "ACCEPTED"  # accepted the prize; eligibility checks pending
+    VERIFIED = "VERIFIED"  # identity, age, country and entry checked by staff
+    DECLINED = "DECLINED"
+    FORFEITED = "FORFEITED"  # no reply in time, or failed verification
+    RESERVE = "RESERVE"  # ranked alternate, used only if a winner drops out
+
+
+class FulfilmentStatus(str, enum.Enum):
+    NOT_STARTED = "NOT_STARTED"
+    ARRANGING = "ARRANGING"
+    BOOKED = "BOOKED"
+    FULFILLED = "FULFILLED"
+    CANCELLED = "CANCELLED"
+
+
+class Winner(Base):
+    __tablename__ = "campaign_winners"
+    __table_args__ = (UniqueConstraint("campaign_id", "entry_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(ForeignKey("campaign_campaigns.id", ondelete="CASCADE"), index=True)
+    entry_id: Mapped[int] = mapped_column(ForeignKey("campaign_entries.id", ondelete="RESTRICT"), index=True)
+    rank: Mapped[int] = mapped_column(Integer)  # final ranking position
+    prize_position: Mapped[int | None] = mapped_column(Integer)  # 1-3 while holding a prize, else None
+    final_score: Mapped[Decimal] = mapped_column(Numeric(6, 2))
+    status: Mapped[WinnerStatus] = mapped_column(_enum(WinnerStatus), default=WinnerStatus.PROVISIONAL)
+    contacted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    response_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verified_by_name: Mapped[str | None] = mapped_column(String(120))
+    verification_notes: Mapped[str | None] = mapped_column(Text)
+    fulfilment_status: Mapped[FulfilmentStatus] = mapped_column(_enum(FulfilmentStatus), default=FulfilmentStatus.NOT_STARTED)
+    fulfilment_notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)

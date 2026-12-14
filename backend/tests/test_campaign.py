@@ -165,6 +165,15 @@ def test_enrollment_open_is_gated(owner, monkeypatch):
     assert owner.put(f"/api/hub/campaign/{cid}/bundles/{LEVEL}", json={"enabled": True, "examCourseSlugs": [LEVEL]}).status_code == 200
     for gate in ENROLLMENT_GATES:
         assert owner.post(f"/api/hub/campaign/{cid}/gates/{gate}/approve", json={"notes": "recorded in test"}).status_code == 200
+    # The rules text and three funded prizes are data checks on top of the human gates.
+    text = " ".join(owner.get(f"/api/hub/campaign/{cid}").json()["blockers"]["ENROLLMENT_OPEN"])
+    assert "rules text for version v1" in text and "Prize 1 is not defined" in text
+    rules = {"bodyEn": "Official rules, English text for testing only.", "bodyMn": "Албан ёсны дүрэм, туршилтын текст."}
+    assert owner.post(f"/api/hub/campaign/{cid}/rules", json={"version": "v1", **rules}).status_code == 201
+    for pos in (1, 2, 3):
+        assert owner.put(f"/api/hub/campaign/{cid}/prizes/{pos}", json={
+            "titleEn": f"Prize {pos}", "titleMn": f"Шагнал {pos}", "descriptionEn": "Test", "descriptionMn": "Тест"}).status_code == 200
+        assert owner.post(f"/api/hub/campaign/{cid}/prizes/{pos}/confirm-funding", json={"reason": "test funding"}).status_code == 200
     r = owner.post(f"/api/hub/campaign/{cid}/status", json={"to": "ENROLLMENT_OPEN", "reason": "launch"})
     assert r.status_code == 409 and r.json()["detail"]["blockers"] == [
         "Enrollment activation is switched off for this deployment (CAMPAIGN_ENROLLMENT_ACTIVATION)."]
@@ -174,6 +183,8 @@ def test_enrollment_open_is_gated(owner, monkeypatch):
     monkeypatch.setattr(s, "campaign_enrollment_activation", True)
     r = owner.post(f"/api/hub/campaign/{cid}/status", json={"to": "ENROLLMENT_OPEN", "reason": "launch"})
     assert r.status_code == 409 and any("older rules version" in b for b in r.json()["detail"]["blockers"])
+    assert any("rules text for version v2" in b for b in r.json()["detail"]["blockers"])
+    owner.post(f"/api/hub/campaign/{cid}/rules", json={"version": "v2", **rules})
     for gate in ("legal_review", "official_rules", "privacy_consent"):
         owner.post(f"/api/hub/campaign/{cid}/gates/{gate}/approve", json={"notes": "re-approved for v2"})
     assert owner.post(f"/api/hub/campaign/{cid}/status", json={"to": "ENROLLMENT_OPEN", "reason": "launch"}).status_code == 200
