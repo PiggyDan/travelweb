@@ -25,6 +25,7 @@ export function buildNavigation(t: Dictionary, locale: Locale) {
   const primary: NavItem[] = [
     { label: n.destinations, href: routes.destinations },
     { label: n.tours, href: routes.tours },
+    { label: n.buildTrip, href: routes.buildTrip },
     { label: n.experiences, href: routes.experiences },
     { label: n.stays, href: routes.stays },
     { label: n.transfers, href: routes.transfers },
@@ -62,6 +63,7 @@ export function buildNavigation(t: Dictionary, locale: Locale) {
       items: [
         { label: n.stays, href: routes.stays },
         { label: n.transfers, href: routes.transfers },
+        { label: n.buildTrip, href: routes.buildTrip },
         { label: n.tripPlanner, href: routes.tripPlanner },
         { label: n.joinAsPartner, href: routes.partners },
         { label: n.operatorProfile, href: routes.partner("steppeum-tour") },

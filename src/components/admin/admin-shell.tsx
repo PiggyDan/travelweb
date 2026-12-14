@@ -7,6 +7,7 @@
 
 import {
   Activity,
+  Route,
   BarChart3,
   Bell,
   Boxes,
@@ -133,6 +134,7 @@ const NAV: NavGroup[] = [
       { href: "/admin/products", label: "Products", icon: Package, permission: "products.view" },
       { href: "/admin/prices", label: "Prices", icon: Tag, permission: "products.view" },
       { href: "/admin/catalog", label: "Tour catalogue", icon: MapIcon, permission: "products.view" },
+      { href: "/admin/journeys", label: "Custom journeys", icon: Route, permission: "journeys.view" },
       { href: "/admin/inventory", label: "Inventory", icon: Boxes, permission: "inventory.view" },
     ],
   },

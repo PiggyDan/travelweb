@@ -90,7 +90,8 @@ export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
 
           <nav aria-label={t.nav.main} className="hidden xl:block">
             <ul className="flex items-center gap-1">
-              {primary.map((item) => (
+              {/* The Journey Builder is the highlighted button on the right, so it is not repeated in the bar. */}
+              {primary.filter((item) => item.href !== routes.buildTrip).map((item) => (
                 // "For partners" is for businesses: shown in the bar only on wide screens (it stays in the
                 // mobile menu and the footer), so the traveller links fit on a 1280 px laptop.
                 <li key={item.href} className={item.href === routes.partners ? "hidden 2xl:block" : undefined}>
@@ -121,8 +122,12 @@ export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
             </span>
             <PreferencesMenu tone="light" className="hidden sm:block" />
             <div className="ml-2 hidden md:block">
-              <LocaleLink href={routes.tripPlanner} className={buttonClasses("light", "md", "whitespace-nowrap")}>
-                {t.nav.planTrip}
+              <LocaleLink
+                href={routes.buildTrip}
+                aria-current={isActive(routes.buildTrip) ? "page" : undefined}
+                className={buttonClasses("light", "md", "whitespace-nowrap")}
+              >
+                {t.nav.buildTrip}
               </LocaleLink>
             </div>
             <button

@@ -53,6 +53,7 @@ export const en = {
     journal: "Journal",
     faq: "FAQ",
     contact: "Contact",
+    buildTrip: "Build your own trip",
     planTrip: "Plan your trip",
     search: "Search",
     openMenu: "Open menu",

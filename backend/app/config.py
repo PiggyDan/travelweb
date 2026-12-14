@@ -88,6 +88,17 @@ class Settings(BaseSettings):
     # --- Tour catalogue (app/routers/tour_catalog.py) ---
     # LOCAL DEVELOPMENT ONLY: show draft tours on the public pages. Ignored whenever COOKIE_SECURE is true.
     catalog_local_preview: bool = False
+    # --- Journey Builder (app/routers/journey.py) ---
+    # Show "[DEV]" placeholder prices in the public builder. For the LOCAL preview only: leave it off in
+    # production, where placeholder prices are withheld and shown as "on request".
+    journey_dev_prices_public: bool = False
+    # Public request limits per visitor network (and per email for submissions). 429 when exceeded.
+    journey_plan_per_minute: int = 40
+    journey_submit_per_ip_per_hour: int = 6
+    journey_submit_per_email_per_hour: int = 3
+    # Self-drive is only offered once a supplier with self-drive vehicles and real rates is set up. While
+    # false the public builder offers private driver / driver + guide only, and self-drive requests get 422.
+    journey_self_drive_available: bool = False
 
     @property
     def mail_enabled(self) -> bool:

@@ -46,6 +46,7 @@ export const zh: Dictionary = {
     journal: "旅行札记",
     faq: "常见问题",
     contact: "联系我们",
+    buildTrip: "定制自己的行程",
     planTrip: "规划旅程",
     search: "搜索",
     openMenu: "打开菜单",

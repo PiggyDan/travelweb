@@ -47,6 +47,7 @@ export const ko: Dictionary = {
     journal: "여행 이야기",
     faq: "자주 묻는 질문",
     contact: "문의하기",
+    buildTrip: "나만의 여행 만들기",
     planTrip: "여행 계획하기",
     search: "검색",
     openMenu: "메뉴 열기",

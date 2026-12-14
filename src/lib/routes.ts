@@ -27,6 +27,8 @@ export const routes = {
     `/contact?tour=${slug}${departureId ? `&departure=${departureId}` : ""}`,
   faq: "/faq",
   tripPlanner: "/trip-planner",
+  /** The Journey Builder: pick places on a map, get a checked route and a quote request. */
+  buildTrip: "/build-your-trip",
   explore: "/explore",
   bookingTerms: "/booking-terms",
   privacy: "/privacy",
@@ -52,6 +54,7 @@ export const staticSitemapPaths: readonly string[] = [
   routes.home,
   routes.destinations,
   routes.tours,
+  routes.buildTrip,
   routes.experiences,
   routes.hunting,
   routes.guestHouse,

@@ -47,6 +47,7 @@ export const ru: Dictionary = {
     journal: "Журнал",
     faq: "Вопросы и ответы",
     contact: "Контакты",
+    buildTrip: "Собрать свой маршрут",
     planTrip: "Спланировать поездку",
     search: "Поиск",
     openMenu: "Открыть меню",

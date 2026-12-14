@@ -47,6 +47,7 @@ export const mn: Dictionary = {
     journal: "Нийтлэл",
     faq: "Түгээмэл асуулт",
     contact: "Холбоо барих",
+    buildTrip: "Аяллаа өөрөө бүтээх",
     planTrip: "Аялал төлөвлөх",
     search: "Хайх",
     openMenu: "Цэс нээх",

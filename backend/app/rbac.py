@@ -45,6 +45,9 @@ CATALOG: dict[str, tuple[str, ...]] = {
     # Learn & Win campaign. Status changes, launch-gate approvals and exam approvals are additionally
     # OWNER-ONLY (checked in app/routers/campaign.py), so no other role can bypass them.
     "campaign": ("view", "manage", "judge"),
+    "journeys": ("view", "edit", "manage"),  # custom journeys; manage = places, routes and planning rules
+    "suppliers": ("view", "manage"),  # suppliers, vehicles and availability
+    "pricing": ("view", "manage"),  # supplier costs, margins and rates (commercially sensitive)
     "system": ("manage",),
 }
 ALL_PERMISSIONS: frozenset[str] = frozenset(f"{c}.{a}" for c, actions in CATALOG.items() for a in actions)
@@ -90,7 +93,7 @@ ROLES: dict[str, Role] = {
                 "leads.view", "leads.create", "leads.edit", "leads.manage", "leads.export", "crm.view",
                 "orders.view", "orders.edit", "products.view", "products.edit", "inventory.view",
                 "tasks.view", "tasks.create", "tasks.edit", "chats.*", "support.view", "support.edit",
-                "reports.view", "ai.use",
+                "reports.view", "ai.use", "journeys.view", "journeys.edit", "suppliers.view",
             ),
         ),
         Role(
@@ -101,7 +104,7 @@ ROLES: dict[str, Role] = {
             _p(
                 "customers.view", "customers.create", "customers.edit", "leads.view", "leads.create", "leads.edit",
                 "crm.view", "orders.view", "products.view", "inventory.view",
-                "tasks.view", "tasks.create", "tasks.edit", "chats.view", "chats.create", "ai.use",
+                "tasks.view", "tasks.create", "tasks.edit", "chats.view", "chats.create", "ai.use", "journeys.view",
             ),
         ),
         Role(

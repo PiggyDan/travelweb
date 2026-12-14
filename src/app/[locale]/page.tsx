@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BuildTripBanner } from "@/components/home/build-trip-banner";
 import { FeaturedToursSection } from "@/components/home/featured-tours-section";
 import { TripFinder, type FinderOption } from "@/components/home/trip-finder";
 import { JournalSection } from "@/components/home/journal-section";
@@ -116,6 +117,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         title={tx("Choose how long, and how you like to travel")}
         groups={finderGroups}
         copy={{ tours: tx("tours"), tour: tx("tour"), from: tx("from"), onRequest: t.tour.catalog.requestQuote }}
+      />
+      <BuildTripBanner
+        copy={{
+          eyebrow: tx("Journey Builder"),
+          title: tx("Or build your own trip"),
+          body: tx("Choose places on the map, set the nights and travel with a private driver or a driver and guide. We check the route and send you a quote."),
+          note: tx("Sending a journey is an enquiry, not a booking. No payment is taken."),
+          cta: t.nav.buildTrip,
+        }}
       />
       <PartnersSection t={t} image={images.partners} />
       <LearnSection t={t} href={learnHref(locale)} />

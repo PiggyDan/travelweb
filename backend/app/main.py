@@ -11,7 +11,8 @@ from app.campaign import models as campaign_models  # noqa: F401  (registers the
 from app import prices  # registers catalog_prices for create_all; price routers
 from app import shop  # registers the shop_* tables for create_all; store routers
 from app.tour_catalog import models as tour_catalog_models  # noqa: F401  (registers the tc_* tables for create_all)
-from app.routers import admin, campaign, hub_ai, hub_crm, hub_ops, hub_staff, hub_learn, hub_work, learn, learn_card, marketplace, public, tour_catalog
+from app.journey import models as journey_models  # noqa: F401  (registers the jb_* tables for create_all)
+from app.routers import admin, campaign, hub_ai, hub_crm, hub_ops, hub_staff, hub_learn, hub_work, journey, learn, learn_card, marketplace, public, tour_catalog
 
 
 @asynccontextmanager
@@ -49,6 +50,8 @@ app.include_router(campaign.student_router)
 app.include_router(campaign.hub_router)
 app.include_router(tour_catalog.public_router)
 app.include_router(tour_catalog.router)
+app.include_router(journey.public_router)
+app.include_router(journey.router)
 
 
 @app.get("/api/health", tags=["meta"])

@@ -47,6 +47,7 @@ export const ja: Dictionary = {
     journal: "読みもの",
     faq: "よくある質問",
     contact: "お問い合わせ",
+    buildTrip: "自分だけの旅をつくる",
     planTrip: "旅を計画する",
     search: "検索",
     openMenu: "メニューを開く",
