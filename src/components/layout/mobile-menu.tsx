@@ -81,7 +81,7 @@ export function MobileMenu({ open, onClose, primary, secondary, isActive }: Mobi
           transition={{ duration: 0.3 }}
           className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-sky-950 text-felt-50 xl:hidden"
         >
-          <div className="flex h-20 shrink-0 items-center justify-between px-5 sm:px-8">
+          <div className="flex h-14 shrink-0 items-center justify-between pr-4 pl-2 sm:h-16 sm:pr-8 sm:pl-4">
             <Logo onClick={onClose} compact withName />
             <button
               type="button"

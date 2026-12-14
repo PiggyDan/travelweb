@@ -16,7 +16,7 @@ export async function ProductPage({ store, slug }: { store: StoreKey; slug: stri
 
   return (
     <>
-      <div className="h-[4.5rem] bg-sky-950 sm:h-20" />
+      <div className="h-14 bg-sky-950 sm:h-16" />
       <StoreBar active={store} />
       <Container className="py-12 sm:py-16">
         <nav aria-label={tx("Breadcrumb")} className="mb-8 text-sm text-charcoal-500">

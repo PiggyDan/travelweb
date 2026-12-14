@@ -85,7 +85,7 @@ export function SiteHeader({ primary, secondary }: SiteHeaderProps) {
           tone === "clear" && "bg-transparent bg-linear-to-b from-[#03060b]/50 to-transparent text-white",
         )}
       >
-        <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center justify-between gap-4 px-4 sm:h-20 sm:px-8 lg:px-12">
+        <div className="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-4 pr-4 pl-2 sm:h-16 sm:pr-8 sm:pl-4 lg:pr-12 lg:pl-5">
           <Logo compact withName />
 
           <nav aria-label={t.nav.main} className="hidden xl:block">

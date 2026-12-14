@@ -14,7 +14,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
   const shipping = await getShipping();
   return (
     <>
-      <div className="h-[4.5rem] bg-sky-950 sm:h-20" />
+      <div className="h-14 bg-sky-950 sm:h-16" />
       <StoreBar />
       <Container className="py-12 sm:py-16">
         <h1 className="mb-10 font-display text-4xl font-light text-sky-950">{tx("Checkout")}</h1>

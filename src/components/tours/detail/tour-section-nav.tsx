@@ -24,7 +24,7 @@ export function TourSectionNav({ label, items }: { label: string; items: { id: s
   }, [items]);
 
   return (
-    <nav aria-label={label} className="sticky top-[4.5rem] z-20 -mx-5 border-b border-sand-300/70 bg-felt-100/95 backdrop-blur-md sm:top-20 sm:-mx-8 lg:mx-0">
+    <nav aria-label={label} className="sticky top-14 z-20 -mx-5 border-b border-sand-300/70 bg-felt-100/95 backdrop-blur-md sm:top-16 sm:-mx-8 lg:mx-0">
       <ul className="flex gap-1 overflow-x-auto px-5 [scrollbar-width:none] sm:px-8 lg:px-0">
         {items.map((item) => (
           <li key={item.id}>

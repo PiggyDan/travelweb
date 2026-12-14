@@ -61,7 +61,7 @@ export function Logo({
         alt={withName ? "" : LOGO_ALT}
         sizes={compact ? "96px" : "160px"}
         loading="eager"
-        className={cn("block w-auto object-contain", compact ? "h-10 sm:h-12" : "h-20")}
+        className={cn("block w-auto object-contain", compact ? "h-9 sm:h-11" : "h-20")}
       />
       {withName && <Wordmark size="sm" className="sm:[&>span:first-child]:text-[1.2rem]" />}
     </LocaleLink>

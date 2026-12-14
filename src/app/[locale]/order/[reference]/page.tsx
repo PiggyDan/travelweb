@@ -32,7 +32,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/[l
 
   return (
     <>
-      <div className="h-[4.5rem] bg-sky-950 sm:h-20" />
+      <div className="h-14 bg-sky-950 sm:h-16" />
       <StoreBar />
       <Container width="narrow" className="py-12 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.18em] text-copper-600 uppercase">{tx("Order")}</p>
