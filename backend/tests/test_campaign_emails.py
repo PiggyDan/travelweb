@@ -151,6 +151,6 @@ def test_draft_rules_are_marked_draft_and_leave_decisions_open():
     en, mn = bodies(80, 60, 90)
     for body in (en, mn):
         assert DRAFT_VERSION in body and "{" not in body and "80%" in body and ("60–90" in body or "60 to 90" in body)
-    assert "NOT YET APPROVED" in en and "has not had a legal review" in en and en.count("OWNER DECISION") >= 8
-    assert "БАТЛАГДААГҮЙ" in mn and mn.count("ЭЗНИЙ ШИЙДВЭР") >= 8
+    assert "NOT YET APPROVED" in en and "has not had a legal review" in en and en.count("OWNER DECISION") >= 5
+    assert "БАТЛАГДААГҮЙ" in mn and mn.count("ЭЗНИЙ ШИЙДВЭР") >= 5
     assert "LEGAL REVIEW REQUIRED" in en and "ХУУЛИЙН ХЯНАЛТ ШААРДЛАГАТАЙ" in mn

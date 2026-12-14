@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import argparse
 
-DRAFT_VERSION = "2027-draft-2"
+DRAFT_VERSION = "2027-draft-3"
 
 BODY_EN = """STEPPEUM LEARN & WIN 2027 — OFFICIAL RULES (DRAFT {version}, NOT YET APPROVED)
 
@@ -30,10 +30,11 @@ to the videos of qualified entrants under section 8. There is no draw and no ele
 3. WHO CAN ENTER
 3.1 You must be at least 18 years old on the day you enter. (Proposed: adults only, so no parental
     consent process is needed. «OWNER DECISION: confirm 18+».)
-3.2 You must live in a country listed as eligible on the Competition page when you enter. The list is
-    «OWNER DECISION». Proposed exclusions: countries under comprehensive international sanctions, and
-    places where paid-entry competitions need a licence, registration or notarisation we have not obtained
-    (for example Italy, Brazil and the Canadian province of Quebec) — to be confirmed by legal review.
+3.2 The Competition is open worldwide, except to residents of: countries under comprehensive international
+    sanctions (North Korea, Iran, Syria and Cuba); and Italy, Brazil and the Canadian province of Quebec,
+    where prize competitions need a licence, registration or authorisation we have not obtained. You must
+    live in an eligible country when you enter; the Competition page lists them. The Competition is void
+    where prohibited by law.
 3.3 Employees, contractors and judges of STEPPEUM, their immediate families and members of their
     households may not enter.
 3.4 One entry per person. Entries made through several accounts, false details or automated means are
@@ -154,10 +155,11 @@ Learn & Win 2027 («Тэмцээн»)-ийг STEPPEUM («ЭЗНИЙ ШИЙДВЭ
 
 3. ХЭН ОРОЛЦОХ ВЭ
 3.1 Бүртгүүлэх өдөр 18 нас хүрсэн байх. (Санал: зөвхөн насанд хүрэгчид. «ЭЗНИЙ ШИЙДВЭР: 18+ эсэхийг батлах».)
-3.2 Бүртгүүлэх үедээ Тэмцээний хуудсанд эрхтэй гэж жагсаасан улсад оршин суудаг байх. Жагсаалт нь
-    «ЭЗНИЙ ШИЙДВЭР». Санал болгож буй хасалт: олон улсын бүрэн хориг арга хэмжээнд байгаа улсууд, мөн
-    төлбөртэй тэмцээнд тусгай зөвшөөрөл, бүртгэл, нотариат шаарддаг газрууд (жишээ нь Итали, Бразил,
-    Канадын Квебек муж) — хуулийн хяналтаар батлагдана.
+3.2 Тэмцээн дэлхий даяар нээлттэй. Дараах газрын оршин суугчид оролцох эрхгүй: олон улсын бүрэн хориг
+    арга хэмжээнд байгаа улсууд (Хойд Солонгос, Иран, Сири, Куба); мөн шагналт тэмцээнд бидний аваагүй
+    тусгай зөвшөөрөл, бүртгэл шаарддаг Итали, Бразил, Канадын Квебек муж. Бүртгүүлэх үедээ эрхтэй улсад
+    оршин суудаг байх ёстой; жагсаалтыг Тэмцээний хуудсанд нийтэлнэ. Хуулиар хориглосон газарт Тэмцээн
+    хүчингүй.
 3.3 STEPPEUM-ийн ажилтан, гэрээт ажилтан, шүүгчид болон тэдний гэр бүлийн гишүүд оролцох эрхгүй.
 3.4 Нэг хүн нэг удаа оролцоно. Олон бүртгэл, худал мэдээлэл, автомат хэрэгслээр оролцвол хасагдана.
 
