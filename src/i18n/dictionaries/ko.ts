@@ -358,6 +358,7 @@ export const ko: Dictionary = {
       pricesBody: "함께 여행하는 인원수에 따른 1인 요금입니다.",
       travellers: "{min}–{max}명",
       travellersOne: "{min}명",
+      travellersExact: "{min}명",
       departuresTitle: "예정된 출발일",
       departuresBody: "아래 날짜 중 하나를 선택하거나 원하는 다른 날짜를 요청하세요.",
       requestDate: "이 날짜 요청",

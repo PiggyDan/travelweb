@@ -372,6 +372,7 @@ export const en = {
       pricesBody: "Per person, by the number of travellers sharing the trip.",
       travellers: "{min}–{max} travellers",
       travellersOne: "{min} traveller",
+      travellersExact: "{min} travellers",
       departuresTitle: "Scheduled departures",
       departuresBody: "Choose one of these dates, or request any other date that suits you.",
       requestDate: "Request this date",

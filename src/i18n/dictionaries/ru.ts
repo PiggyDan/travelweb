@@ -358,6 +358,7 @@ export const ru: Dictionary = {
       pricesBody: "Цена на человека в зависимости от числа путешественников в группе.",
       travellers: "{min}–{max} путешественников",
       travellersOne: "{min} путешественник",
+      travellersExact: "{min} путешественника",
       departuresTitle: "Даты выездов",
       departuresBody: "Выберите одну из дат или запросите любую другую удобную дату.",
       requestDate: "Запросить эту дату",

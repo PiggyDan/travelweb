@@ -358,6 +358,7 @@ export const mn: Dictionary = {
       pricesBody: "Аялалд хамт оролцох хүний тооноос хамаарсан нэг хүний үнэ.",
       travellers: "{min}–{max} аялагч",
       travellersOne: "{min} аялагч",
+      travellersExact: "{min} аялагч",
       departuresTitle: "Товлосон гарах өдрүүд",
       departuresBody: "Эдгээр өдрөөс сонгох эсвэл өөрт тохирох өөр өдрийг хүсэлтээр илгээнэ үү.",
       requestDate: "Энэ өдрийг хүсэх",

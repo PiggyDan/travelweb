@@ -358,6 +358,7 @@ export const ja: Dictionary = {
       pricesBody: "ご一緒に旅行される人数に応じたお一人様料金です。",
       travellers: "{min}〜{max}名",
       travellersOne: "{min}名",
+      travellersExact: "{min}名",
       departuresTitle: "出発予定日",
       departuresBody: "以下の日程から選ぶか、ご希望の日程をリクエストしてください。",
       requestDate: "この日程をリクエスト",

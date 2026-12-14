@@ -33,7 +33,9 @@ export async function TourPriceTiers({ tour }: { tour: Tour }) {
   if (tiers.every((tier) => tier.price === null)) return null;
   const t = await getDictionary();
   const label = (min: number, max: number) =>
-    min === max ? format(t.tour.catalog.travellersOne, { min }) : format(t.tour.catalog.travellers, { min, max });
+    min === max
+      ? format(min === 1 ? t.tour.catalog.travellersOne : t.tour.catalog.travellersExact, { min })
+      : format(t.tour.catalog.travellers, { min, max });
   return (
     <TourSection id="prices" eyebrow={t.tour.catalog.pricesTitle} title={t.tour.catalog.pricesTitle}>
       <p className="-mt-4 mb-6 max-w-2xl text-charcoal-600">{t.tour.catalog.pricesBody}</p>

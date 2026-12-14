@@ -356,6 +356,7 @@ export const zh: Dictionary = {
       pricesBody: "按同行人数计算的每人价格。",
       travellers: "{min}–{max} 位旅客",
       travellersOne: "{min} 位旅客",
+      travellersExact: "{min} 位旅客",
       departuresTitle: "计划出发日期",
       departuresBody: "从以下日期中选择，或申请其他适合你的日期。",
       requestDate: "申请此日期",
