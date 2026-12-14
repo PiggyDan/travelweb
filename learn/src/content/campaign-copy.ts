@@ -6,7 +6,8 @@ import type { Bi } from "./types";
  * The coming-soon page text (eyebrow to browse) was approved by the owner on 2026-12-14. It has NOT
  * had a legal review. It is shown only once the owner approves the "announcement_wording" gate and moves
  * the campaign to ANNOUNCEMENT_ONLY (the API keeps the page a 404 until then). It makes no prize,
- * partner, budget or date promises. The tracker and entry wording below is NOT approved.
+ * partner, budget or date promises. The rest (how-to-qualify, opt-in, tracker, exam and video wording) was
+ * written on the owner's 2026-12-14 launch instruction; it has not had a legal review either.
  */
 export const CAMPAIGN_SLUG = "learn-and-win-2027";
 
@@ -77,6 +78,114 @@ export const copy = {
   examComingSoon: {
     en: "The exam and video upload open here when the learning period starts.",
     mn: "Суралцах хугацаа эхлэхэд шалгалт болон видео илгээх хэсэг энд нээгдэнэ.",
+  },
+  // How it works (shown with the announcement; the official rules decide)
+  howTitle: { en: "How to qualify", mn: "Хэрхэн тэнцэх вэ" },
+  howNote: {
+    en: "This is how the campaign is planned. The official rules, published here when entries open, are what count.",
+    mn: "Аяныг ингэж зохион байгуулахаар төлөвлөж байна. Бүртгэл нээгдэхэд энд нийтлэх албан ёсны дүрэм л хүчинтэй.",
+  },
+  how1: {
+    en: "Create a free Steppeum Learn account and enter the campaign from your dashboard while entries are open.",
+    mn: "Steppeum Learn-д үнэгүй бүртгэл үүсгээд, бүртгэл нээлттэй үед хяналтын самбараасаа аянд бүртгүүлнэ.",
+  },
+  how2: {
+    en: "Buy an eligible language course. Your payment must be verified by our team.",
+    mn: "Шаардлага хангах хэлний сургалт худалдаж авна. Таны төлбөрийг манай баг баталгаажуулна.",
+  },
+  how3: {
+    en: "Study, then pass the course's final exam online with at least {pct}%.",
+    mn: "Суралцаад, сургалтын эцсийн шалгалтыг онлайнаар дор хаяж {pct}%-иар өгнө.",
+  },
+  how4: {
+    en: "Upload a {min}–{max} second video in the language you learned, showing what you can do and what interests you about Mongolia.",
+    mn: "Сурсан хэлээрээ {min}–{max} секундын видео бичиж, чадвар болон Монголын талаар сонирхсон зүйлээ харуулна.",
+  },
+  how5: {
+    en: "A panel of judges scores the videos without seeing names. Winners are checked before any prize is awarded.",
+    mn: "Шүүгчдийн баг видеог нэр харалгүйгээр үнэлнэ. Шагнал олгохоос өмнө ялагчдыг шалгана.",
+  },
+  skillNote: {
+    en: "This is a skill competition. Winners are chosen by judges, never by chance.",
+    mn: "Энэ бол ур чадварын уралдаан. Ялагчийг шүүгчид сонгоно, азаар биш.",
+  },
+  // Opt-in
+  subscribeTitle: { en: "Get notified when entries open", mn: "Бүртгэл нээгдэхэд мэдэгдэл авах" },
+  subscribeLead: {
+    en: "Leave your email and we will send one confirmation message. You only get campaign news after you confirm.",
+    mn: "И-мэйлээ үлдээвэл бид нэг баталгаажуулах захидал илгээнэ. Баталгаажуулсны дараа л аяны мэдээ авна.",
+  },
+  email: { en: "Email address", mn: "И-мэйл хаяг" },
+  subscribeConsent: {
+    en: "Email me news about STEPPEUM Learn & Win. I can unsubscribe at any time.",
+    mn: "STEPPEUM Learn & Win-ийн мэдээг надад и-мэйлээр илгээнэ үү. Би хүссэн үедээ цуцалж болно.",
+  },
+  subscribe: { en: "Notify me", mn: "Надад мэдэгдэх" },
+  subscribeSent: {
+    en: "Thank you. Check your inbox and click the link to confirm.",
+    mn: "Баярлалаа. И-мэйлээ шалгаж, холбоос дээр дарж баталгаажуулна уу.",
+  },
+  confirmTitle: { en: "Confirm your email", mn: "И-мэйлээ баталгаажуулах" },
+  confirmButton: { en: "Yes, send me Learn & Win news", mn: "Тийм, Learn & Win-ийн мэдээ илгээнэ үү" },
+  confirmed: {
+    en: "You're on the list. We'll email you when entries open.",
+    mn: "Та жагсаалтад орлоо. Бүртгэл нээгдэхэд бид и-мэйлээр мэдэгдэнэ.",
+  },
+  unsubscribeTitle: { en: "Unsubscribe", mn: "Захиалга цуцлах" },
+  unsubscribeButton: { en: "Unsubscribe me", mn: "Захиалгаа цуцлах" },
+  unsubscribed: {
+    en: "You've been unsubscribed. You won't receive Learn & Win news.",
+    mn: "Захиалга цуцлагдлаа. Танд Learn & Win-ийн мэдээ ирэхгүй.",
+  },
+  badLink: { en: "This link is missing or no longer valid.", mn: "Энэ холбоос дутуу эсвэл хүчингүй байна." },
+  backToCampaign: { en: "Back to Learn & Win", mn: "Learn & Win руу буцах" },
+  // Launched campaign
+  open: { en: "Entries open", mn: "Бүртгэл нээлттэй" },
+  enterCta: { en: "Enter from your dashboard", mn: "Хяналтын самбараас бүртгүүлэх" },
+  prizesTitle: { en: "Prizes", mn: "Шагнал" },
+  prizePosition: { en: "Prize {n}", mn: "{n}-р шагнал" },
+  includes: { en: "Includes", mn: "Багтсан" },
+  excludes: { en: "Not included", mn: "Багтаагүй" },
+  eligibleCountries: { en: "Eligible countries", mn: "Оролцох боломжтой улс" },
+  eligibleCourses: { en: "Eligible courses", mn: "Шаардлага хангах сургалт" },
+  rulesLink: { en: "Read the official rules", mn: "Албан ёсны дүрэм унших" },
+  rulesTitle: { en: "Official rules", mn: "Албан ёсны дүрэм" },
+  rulesVersion: { en: "Version {v}", mn: "Хувилбар {v}" },
+  effective: { en: "Effective", mn: "Хүчин төгөлдөр болох" },
+  keyDates: { en: "Key dates", mn: "Гол огноо" },
+  dateEnrollEnd: { en: "Entries close", mn: "Бүртгэл хаагдах" },
+  dateLearning: { en: "Exam deadline", mn: "Шалгалтын эцсийн хугацаа" },
+  dateVideo: { en: "Video deadline", mn: "Видеоны эцсийн хугацаа" },
+  dateWinners: { en: "Winners announced", mn: "Ялагчдыг зарлах" },
+  winnersTitle: { en: "Winners", mn: "Ялагчид" },
+  winnerAnon: { en: "Winner (name not published)", mn: "Ялагч (нэрийг нийтлээгүй)" },
+  // Exam
+  startExam: { en: "Start exam", mn: "Шалгалт эхлэх" },
+  resumeExam: { en: "Continue exam", mn: "Шалгалт үргэлжлүүлэх" },
+  examTimeLeft: { en: "Submit before {time}.", mn: "{time}-аас өмнө илгээнэ үү." },
+  examSubmit: { en: "Submit answers", mn: "Хариулт илгээх" },
+  examConfirm: {
+    en: "Submit now? You can't change your answers afterwards.",
+    mn: "Одоо илгээх үү? Дараа нь хариултаа өөрчлөх боломжгүй.",
+  },
+  examUnanswered: { en: "{n} questions unanswered.", mn: "{n} асуулт хариулаагүй." },
+  examResult: { en: "Score: {score} / {max}", mn: "Оноо: {score} / {max}" },
+  examPassed: { en: "Passed", mn: "Тэнцлээ" },
+  examFailed: { en: "Not passed", mn: "Тэнцээгүй" },
+  close: { en: "Close", mn: "Хаах" },
+  // Video
+  videoChoose: { en: "Choose an MP4 or MOV video", mn: "MP4 эсвэл MOV видео сонгоно уу" },
+  videoUpload: { en: "Upload video", mn: "Видео илгээх" },
+  videoUploading: { en: "Uploading… {pct}%", mn: "Илгээж байна… {pct}%" },
+  videoChecking: { en: "Checking your video…", mn: "Видеог шалгаж байна…" },
+  videoDone: { en: "Video received and checked.", mn: "Видео хүлээн авч, шалгагдлаа." },
+  videoPrivate: {
+    en: "Your video is stored privately. Only the campaign judges and our team can view it.",
+    mn: "Таны видеог хаалттай хадгална. Зөвхөн аяны шүүгчид болон манай баг үзэх боломжтой.",
+  },
+  videoNeedsPurchase: {
+    en: "You can upload your video once your purchase is verified.",
+    mn: "Худалдан авалт баталгаажсаны дараа видео илгээх боломжтой.",
   },
 } satisfies Record<string, Bi>;
 

@@ -40,6 +40,9 @@ export interface Tracker {
   };
 }
 
+// The backend decides; these only decide which buttons to show.
+const ACTIVE = ["ENROLLMENT_OPEN", "ENROLLMENT_CLOSED", "LEARNING_IN_PROGRESS"];
+
 const ICON: Record<State, typeof Circle> = {
   not_started: Circle, in_progress: Clock, under_review: Clock, completed: CheckCircle2, rejected: XCircle, expired: XCircle,
 };
@@ -67,6 +70,9 @@ export function CampaignTracker({ initial, progress }: { initial: Tracker; progr
   const [data, setData] = useState(initial);
   const c = data.campaign;
   const when = (iso: string | null) => campaignTime(iso, c.timezone, locale) ?? t(copy.tbd, locale);
+  const active = ACTIVE.includes(c.status);
+  const paid = data.entry?.payment.state === "completed";
+  const refresh = async () => setData(await api<Tracker>(`/api/learn/campaign/${CAMPAIGN_SLUG}/me`));
 
   return (
     <div className="max-w-3xl">
@@ -97,19 +103,23 @@ export function CampaignTracker({ initial, progress }: { initial: Tracker; progr
             </Row>
             <Row title={fill(t(copy.stepExam, locale), { pct: c.examPassPercent })} step={data.entry.exam}>
               {data.entry.exam.exams.map((e) => (
-                <p key={e.courseSlug} className="mt-1 text-sm text-ink-2">
+                <div key={e.courseSlug} className="mt-1 text-sm text-ink-2">
                   {e.courseSlug} · {fill(t(copy.attempts, locale), { used: e.attemptsUsed, max: e.maxAttempts ?? "?" })}
                   {e.bestScore !== null && ` · ${fill(t(copy.best, locale), { score: e.bestScore, max: e.maxScore ?? "?" })}`}
-                </p>
+                  {active && paid && e.state !== "completed" && (e.maxAttempts === null || e.attemptsUsed < e.maxAttempts) && (
+                    <ExamSitting courseSlug={e.courseSlug} timeZone={c.timezone} onDone={refresh} />
+                  )}
+                </div>
               ))}
               <p className="mt-1 text-xs text-ink-3">{t(copy.deadline, locale)}: {when(c.learningDeadline)}</p>
             </Row>
             <Row title={fill(t(copy.stepVideo, locale), { min: c.videoMinSeconds, max: c.videoMaxSeconds })} step={data.entry.video}>
               <p className="mt-1 text-xs text-ink-3">{t(copy.deadline, locale)}: {when(c.videoDeadline)}</p>
+              {active && (paid ? <VideoUpload onDone={setData} /> : <p className="mt-2 text-sm text-ink-3">{t(copy.videoNeedsPurchase, locale)}</p>)}
             </Row>
             <Row title={t(copy.stepConsents, locale)} step={data.entry.consents} />
           </ul>
-          <p className="mt-4 text-sm text-ink-3">{t(copy.examComingSoon, locale)}</p>
+          {!active && <p className="mt-4 text-sm text-ink-3">{t(copy.examComingSoon, locale)}</p>}
         </>
       )}
     </div>
@@ -169,6 +179,175 @@ function EntryForm({ countries, onDone }: { countries: string[]; onDone: (t: Tra
       </fieldset>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <button disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-paper disabled:opacity-60">{t(copy.enter, locale)}</button>
+    </form>
+  );
+}
+
+interface Attempt {
+  id: number;
+  courseSlug: string;
+  status: string;
+  expiresAt: string;
+  questions: { id: number; prompt: string; options: string[] }[] | null;
+  score: number | null;
+  maxScore: number | null;
+  passed: boolean | null;
+}
+
+function ExamSitting({ courseSlug, timeZone, onDone }: { courseSlug: string; timeZone: string; onDone: () => Promise<void> }) {
+  const { locale } = useLocale();
+  const [attempt, setAttempt] = useState<Attempt | null>(null);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const base = `/api/learn/campaign/${CAMPAIGN_SLUG}`;
+
+  async function run(fn: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const start = () => run(async () => {
+    setAttempt(await api<Attempt>(`${base}/exams/${encodeURIComponent(courseSlug)}/attempts`, { method: "POST" }));
+    setAnswers({});
+  });
+
+  const submit = () => {
+    if (!attempt) return;
+    if (!window.confirm(t(copy.examConfirm, locale))) return;
+    void run(async () => {
+      setAttempt(await api<Attempt>(`${base}/attempts/${attempt.id}/submit`, { method: "POST", json: { answers } }));
+      await onDone();
+    });
+  };
+
+  if (!attempt) {
+    return (
+      <div className="mt-2 block">
+        <button type="button" onClick={start} disabled={busy} className="rounded-full bg-ink px-4 py-1.5 text-sm text-paper disabled:opacity-60">
+          {t(copy.startExam, locale)}
+        </button>
+        {error && <div role="alert" className="mt-1 block text-red-700">{error}</div>}
+      </div>
+    );
+  }
+
+  if (attempt.status !== "open" || !attempt.questions) {
+    return (
+      <div className="mt-2 block rounded-xl bg-paper-2 p-4">
+        <div className="block font-medium text-ink">
+          {attempt.score !== null && fill(t(copy.examResult, locale), { score: attempt.score, max: attempt.maxScore ?? "?" })}
+          {" · "}{t(attempt.passed ? copy.examPassed : copy.examFailed, locale)}
+        </div>
+        <button type="button" onClick={() => setAttempt(null)} className="mt-2 text-accent hover:underline">{t(copy.close, locale)}</button>
+      </div>
+    );
+  }
+
+  const unanswered = attempt.questions.filter((q) => answers[String(q.id)] === undefined).length;
+  return (
+    <div className="mt-3 block rounded-2xl border border-line p-5">
+      <div className="block text-sm text-ink-3">
+        {fill(t(copy.examTimeLeft, locale), { time: campaignTime(attempt.expiresAt, timeZone, locale) ?? "" })}
+      </div>
+      <ol className="mt-4 space-y-6">
+        {attempt.questions.map((q, n) => (
+          <li key={q.id}>
+            <fieldset>
+              <legend className="font-medium text-ink">{n + 1}. {q.prompt}</legend>
+              <div className="mt-2 block space-y-1.5">
+                {q.options.map((opt, i) => (
+                  <label key={i} className="flex gap-3 text-ink-2">
+                    <input type="radio" name={`q${q.id}`} checked={answers[String(q.id)] === i}
+                      onChange={() => setAnswers((cur) => ({ ...cur, [String(q.id)]: i }))} className="mt-1" />
+                    <span>{opt}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </li>
+        ))}
+      </ol>
+      {unanswered > 0 && <div className="mt-4 block text-sm text-ink-3">{fill(t(copy.examUnanswered, locale), { n: unanswered })}</div>}
+      {error && <div role="alert" className="mt-2 block text-red-700">{error}</div>}
+      <button type="button" onClick={submit} disabled={busy} className="mt-4 rounded-full bg-ink px-5 py-2.5 text-paper disabled:opacity-60">
+        {t(copy.examSubmit, locale)}
+      </button>
+    </div>
+  );
+}
+
+interface UploadTicket {
+  submissionId: number;
+  uploadUrl: string;
+  headers: Record<string, string>;
+}
+
+/** Signed, direct-to-storage upload: the file never passes through our servers, then the backend checks it. */
+function putWithProgress(url: string, file: File, headers: Record<string, string>, onProgress: (pct: number) => void) {
+  return new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`Upload failed (${xhr.status}).`)));
+    xhr.onerror = () => reject(new Error("Upload failed. Please check your connection and try again."));
+    xhr.send(file);
+  });
+}
+
+function VideoUpload({ onDone }: { onDone: (t: Tracker) => void }) {
+  const { locale } = useLocale();
+  const [file, setFile] = useState<File | null>(null);
+  const [phase, setPhase] = useState<"idle" | "uploading" | "checking" | "done">("idle");
+  const [pct, setPct] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const base = `/api/learn/campaign/${CAMPAIGN_SLUG}`;
+
+  async function upload(e: React.FormEvent) {
+    e.preventDefault();
+    if (!file) return;
+    setError(null);
+    setPct(0);
+    setPhase("uploading");
+    try {
+      const contentType = file.type || (file.name.toLowerCase().endsWith(".mov") ? "video/quicktime" : "video/mp4");
+      const ticket = await api<UploadTicket>(`${base}/video/upload-url`, {
+        method: "POST", json: { filename: file.name, contentType, size: file.size },
+      });
+      await putWithProgress(ticket.uploadUrl, file, ticket.headers, setPct);
+      setPhase("checking");
+      onDone(await api<Tracker>(`${base}/video/${ticket.submissionId}/complete`, { method: "POST" }));
+      setPhase("done");
+      setFile(null);
+    } catch (err) {
+      setError(err instanceof ApiError || err instanceof Error ? err.message : String(err));
+      setPhase("idle");
+    }
+  }
+
+  return (
+    <form onSubmit={upload} className="mt-3 space-y-3">
+      <p className="text-sm text-ink-3">{t(copy.videoPrivate, locale)}</p>
+      <label className="block text-sm text-ink-2">
+        <span>{t(copy.videoChoose, locale)}</span>
+        <input type="file" accept="video/mp4,video/quicktime,.mp4,.mov" disabled={phase === "uploading" || phase === "checking"}
+          onChange={(e) => { setFile(e.target.files?.[0] ?? null); setPhase("idle"); }} className="mt-1 block w-full text-sm" />
+      </label>
+      {phase === "uploading" && <p role="status" className="text-sm text-ink-2">{fill(t(copy.videoUploading, locale), { pct })}</p>}
+      {phase === "checking" && <p role="status" className="text-sm text-ink-2">{t(copy.videoChecking, locale)}</p>}
+      {phase === "done" && <p role="status" className="text-sm text-accent">{t(copy.videoDone, locale)}</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      <button disabled={!file || phase === "uploading" || phase === "checking"} className="rounded-full bg-ink px-4 py-1.5 text-sm text-paper disabled:opacity-60">
+        {t(copy.videoUpload, locale)}
+      </button>
     </form>
   );
 }
