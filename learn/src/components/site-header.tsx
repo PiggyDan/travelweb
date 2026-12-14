@@ -35,6 +35,7 @@ export function SiteHeader() {
     { path: "/culture", label: d.nav.culture },
     { path: "/arts", label: d.nav.arts },
     { path: "/pricing", label: d.nav.pricing },
+    { path: "/learn-and-win", label: "Learn & Win" },
   ];
   const active = (path: string) => pathname === href(locale, path) || pathname.startsWith(`${href(locale, path)}/`);
 

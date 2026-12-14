@@ -187,6 +187,20 @@ export const copy = {
     en: "You can upload your video once your purchase is verified.",
     mn: "Худалдан авалт баталгаажсаны дараа видео илгээх боломжтой.",
   },
+  prizeTeaser: {
+    en: "Three eligible winners will receive a Mongolia group-tour prize package, subject to the published official rules, travel arrangements, and final prize verification.",
+    mn: "Эрхтэй гурван ялагч Монголд аялах бүлгийн аяллын шагнал авна. Энэ нь нийтлэгдсэн албан ёсны дүрэм, аяллын зохион байгуулалт, шагналын эцсийн баталгаажуулалтаас хамаарна.",
+  },
+  prizeIncludes: {
+    en: "The package is intended to include return economy flights, accommodation, a guided group tour, selected meals, cultural experiences and a Mongolian gift package.",
+    mn: "Багцад хоёр талын эконом нислэг, байр, хөтөчтэй бүлгийн аялал, сонгосон хоол, соёлын арга хэмжээ, монгол бэлгийн багц багтахаар төлөвлөж байна.",
+  },
+  rewardTeaser: {
+    en: "Every other qualified participant gets 20% off a course in another language.",
+    mn: "Бусад эрх авсан оролцогч бүр өөр хэлний курсэд 20% хөнгөлөлт авна.",
+  },
+  plannedDates: { en: "Planned dates", mn: "Төлөвлөсөн огноо" },
+  dateEnrollStart: { en: "Entries open", mn: "Бүртгэл нээгдэх" },
 } satisfies Record<string, Bi>;
 
 export const stateLabel: Record<string, Bi> = {

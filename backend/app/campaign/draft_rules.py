@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import argparse
 
-DRAFT_VERSION = "2027-draft-1"
+DRAFT_VERSION = "2027-draft-2"
 
 BODY_EN = """STEPPEUM LEARN & WIN 2027 — OFFICIAL RULES (DRAFT {version}, NOT YET APPROVED)
 
@@ -51,9 +51,10 @@ to the videos of qualified entrants under section 8. There is no draw and no ele
     and talk about Mongolia or what you learned. It must be your own work, show you speaking, and must not
     include other people without their permission, music or images you have no right to use, or anything
     unlawful, hateful or sexual.
-4.5 All steps must be completed before the deadlines on the Competition page: enrolment closes «OWNER
-    DECISION: date»; exams close «OWNER DECISION: date»; videos close «OWNER DECISION: date». All times are
-    Ulaanbaatar time (UTC+8).
+4.5 Enrolment is open from 20 December 2026 00:00 to 4 January 2027 23:59. The learning and qualification
+    period runs until 15 February 2027: the final exam must be passed and the video uploaded by 15 February
+    2027 23:59. Judging and verification take place from 16 to 25 February 2027. All times are Ulaanbaatar
+    time (UTC+8).
 
 5. COST
 Buying an eligible course is a condition of entry. The course is a normal purchase with its normal content;
@@ -61,11 +62,16 @@ you pay nothing extra to enter. The course price is not refunded because you do 
 «LEGAL REVIEW REQUIRED: whether a purchase-required competition of skill is permitted in each eligible country.»
 
 6. PRIZES
-Three prizes are offered, one for each of the three highest-ranked qualified entrants. Each prize, what it
-includes and what it excludes, are listed on the Competition page and form part of these rules:
-  Prize 1 — «OWNER DECISION: title, inclusions, exclusions, approximate value»
-  Prize 2 — «OWNER DECISION»
-  Prize 3 — «OWNER DECISION»
+Three prizes are offered, one for each of the three highest-ranked qualified entrants. Each of the three
+winners receives one Mongolia group-tour prize package. The package is intended to include: international
+return economy-class airfare; accommodation; a guided Mongolia group tour; selected meals; selected cultural
+experiences; and a Mongolian gift package valued at USD 200. The three winners travel together on one shared
+group tour, subject to the final itinerary and supplier availability. The total value of all three prizes
+will not exceed USD 6,000. Travel dates, the itinerary and exactly what is included are confirmed in writing
+to each winner before travel. «OWNER DECISION: travel period and departure airports covered.»
+6.1 Participation reward: every qualified entrant who does not win a prize receives a 20% discount on one
+    Steppeum Learn course in a different language from the one they studied for the Competition, valid
+    «OWNER DECISION: validity period» after the winners are announced. It cannot be exchanged for cash.
 Unless the prize description says otherwise: travel must be taken within the period stated in the prize
 description; the winner is responsible for passports, visas, travel insurance and personal expenses;
 prizes cannot be exchanged for cash or transferred; we may substitute a prize of equal or greater value if
@@ -91,7 +97,7 @@ your browser is not proof of learning and is not used for qualification.
 9.2 We contact provisional winners by the email on their account. A winner must reply within 14 days
     and pass verification of identity, age, country of residence and entry. Otherwise the prize passes to
     the highest-ranked reserve.
-9.3 Winners are announced on the Competition page on «OWNER DECISION: date». We publish only the first name
+9.3 Winners are announced on the Competition page on 1 March 2027. We publish only the first name
     and country of winners who agreed to publicity; otherwise only the country.
 
 10. VIDEOS AND YOUR RIGHTS
@@ -166,8 +172,10 @@ Learn & Win 2027 («Тэмцээн»)-ийг STEPPEUM («ЭЗНИЙ ШИЙДВЭ
 4.4 Сурсан хэлээрээ Монголын тухай эсвэл юу сурснаа ярьсан {min_s}–{max_s} секундын нэг видео (MP4 эсвэл MOV)
     илгээнэ. Видео нь таны өөрийн бүтээл байх, таныг ярьж буйг харуулах; бусдыг зөвшөөрөлгүйгээр, эрхгүй
     хөгжим, зураг, хууль бус, үзэн ядалт, бэлгийн агуулга оруулж болохгүй.
-4.5 Бүх алхмыг Тэмцээний хуудсанд заасан хугацаанд гүйцэтгэнэ: бүртгэл хаагдах «ЭЗНИЙ ШИЙДВЭР»,
-    шалгалт хаагдах «ЭЗНИЙ ШИЙДВЭР», видео хаагдах «ЭЗНИЙ ШИЙДВЭР». Бүх цаг Улаанбаатарын цагаар (UTC+8).
+4.5 Бүртгэл 2026 оны 12-р сарын 20-ны 00:00-аас 2027 оны 1-р сарын 4-ний 23:59 хүртэл нээлттэй. Суралцах,
+    эрх авах хугацаа 2027 оны 2-р сарын 15 хүртэл: эцсийн шалгалтад тэнцэж, видеогоо 2027 оны 2-р сарын
+    15-ны 23:59-өөс өмнө илгээнэ. Шүүлт, шалгалт 2027 оны 2-р сарын 16-25-нд явагдана. Бүх цаг
+    Улаанбаатарын цагаар (UTC+8).
 
 5. ЗАРДАЛ
 Эрхтэй курс худалдан авах нь оролцох нөхцөл. Курс нь ердийн худалдан авалт бөгөөд оролцохын тулд нэмэлт
@@ -175,11 +183,15 @@ Learn & Win 2027 («Тэмцээн»)-ийг STEPPEUM («ЭЗНИЙ ШИЙДВЭ
 «ХУУЛИЙН ХЯНАЛТ ШААРДЛАГАТАЙ: худалдан авалт шаардсан ур чадварын тэмцээн эрхтэй улс бүрт зөвшөөрөгдөх эсэх.»
 
 6. ШАГНАЛ
-Хамгийн өндөр байр эзэлсэн гурван эрхтэй оролцогч тус бүрт нэг шагнал олгоно. Шагнал бүр, түүнд юу багтах,
-багтахгүй нь Тэмцээний хуудсанд жагсагдах ба энэ дүрмийн нэг хэсэг болно:
-  1-р шагнал — «ЭЗНИЙ ШИЙДВЭР: нэр, багтах зүйл, багтахгүй зүйл, ойролцоо үнэ цэнэ»
-  2-р шагнал — «ЭЗНИЙ ШИЙДВЭР»
-  3-р шагнал — «ЭЗНИЙ ШИЙДВЭР»
+Хамгийн өндөр байр эзэлсэн гурван эрхтэй оролцогч тус бүрт нэг шагнал олгоно. Гурван ялагч тус бүр Монголд
+аялах нэг бүлгийн аяллын шагнал авна. Шагналд багтахаар төлөвлөж буй зүйлс: олон улсын хоёр талын эконом
+ангиллын нислэг; байр; хөтөчтэй бүлгийн аялал; сонгосон хоол; сонгосон соёлын арга хэмжээ; 200 ам.долларын
+үнэ бүхий монгол бэлгийн багц. Гурван ялагч эцсийн маршрут, нийлүүлэгчийн боломжоос хамааран нэг бүлгийн
+аялалд хамт оролцоно. Гурван шагналын нийт үнэ 6,000 ам.доллараас хэтрэхгүй. Аяллын огноо, маршрут, яг юу
+багтахыг аяллаас өмнө ялагч бүрт бичгээр баталгаажуулна. «ЭЗНИЙ ШИЙДВЭР: аяллын хугацаа, хамрах нисэх буудал.»
+6.1 Оролцсоны урамшуулал: шагнал аваагүй эрх авсан оролцогч бүр Тэмцээнд суралцсанаас өөр хэлний Steppeum
+    Learn-ийн нэг курсэд 20% хөнгөлөлт авна. Ялагчдыг зарласнаас хойш «ЭЗНИЙ ШИЙДВЭР: хүчинтэй хугацаа»
+    хүчинтэй. Бэлэн мөнгөөр солихгүй.
 Шагналын тайлбарт өөрөөр заагаагүй бол: аяллыг заасан хугацаанд хийнэ; паспорт, виз, аяллын даатгал,
 хувийн зардлыг ялагч хариуцна; шагналыг бэлэн мөнгөөр солих, бусдад шилжүүлэх боломжгүй; бидний хяналтаас
 гадуурх шалтгаанаар бүрэлдэхүүн боломжгүй болбол ижил буюу илүү үнэ цэнэтэйгээр сольж болно.
@@ -201,7 +213,7 @@ Learn & Win 2027 («Тэмцээн»)-ийг STEPPEUM («ЭЗНИЙ ШИЙДВЭ
 9.1 Хамгийн өндөр байр эзэлсэн гурван эрхтэй оролцогч урьдчилсан ялагч, дараагийнх нь нөөц болно.
 9.2 Урьдчилсан ялагчтай бүртгэлийн и-мэйлээр холбогдоно. Ялагч 14 хоногийн дотор хариулж, хэн болох,
     нас, оршин суугаа улс, оролцоог шалгуулна. Эс бөгөөс шагнал хамгийн өндөр байртай нөөцөд шилжинэ.
-9.3 Ялагчдыг «ЭЗНИЙ ШИЙДВЭР: огноо»-нд Тэмцээний хуудсанд зарлана. Олон нийтэд зарлахыг зөвшөөрсөн бол
+9.3 Ялагчдыг 2027 оны 3-р сарын 1-нд Тэмцээний хуудсанд зарлана. Олон нийтэд зарлахыг зөвшөөрсөн бол
     нэр, улсыг, эс бөгөөс зөвхөн улсыг нийтэлнэ.
 
 10. ВИДЕО БА ТАНЫ ЭРХ

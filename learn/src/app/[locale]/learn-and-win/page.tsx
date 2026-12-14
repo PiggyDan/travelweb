@@ -20,6 +20,7 @@ import { resolveLocale } from "@/lib/params";
 interface PublicCampaign {
   status: string;
   timezone: string;
+  enrollmentStart: string | null;
   enrollmentEnd: string | null;
   learningDeadline: string | null;
   videoDeadline: string | null;
@@ -105,7 +106,7 @@ export default async function LearnAndWinPage({ params }: PageProps<"/[locale]/l
             </Link>
           ) : !launched && (
             <p className="mt-8 inline-block rounded-full border border-[#d9c08b]/60 px-4 py-1.5 text-sm text-[#d9c08b]">
-              {t(copy.comingSoon, locale)} · {t(copy.datesTbd, locale)}
+              {t(copy.comingSoon, locale)} · {data.enrollmentStart ? `${t(copy.dateEnrollStart, locale)}: ${when(data.enrollmentStart)}` : t(copy.datesTbd, locale)}
             </p>
           )}
         </div>
@@ -116,6 +117,26 @@ export default async function LearnAndWinPage({ params }: PageProps<"/[locale]/l
           <>
             <p className="text-lg leading-relaxed text-ink-2">{t(copy.notOpen, locale)}</p>
             <p className="mt-4 text-lg leading-relaxed text-ink-2">{t(copy.details, locale)}</p>
+            <div className="mt-10 rounded-2xl border border-line p-6">
+              <h2 className="font-display text-2xl text-ink">{t(copy.prizesTitle, locale)}</h2>
+              <p className="mt-3 leading-relaxed text-ink-2">{t(copy.prizeTeaser, locale)}</p>
+              <p className="mt-3 leading-relaxed text-ink-2">{t(copy.prizeIncludes, locale)}</p>
+              <p className="mt-3 font-medium text-ink">{t(copy.rewardTeaser, locale)}</p>
+            </div>
+            {data.enrollmentStart && (
+              <>
+                <h2 className="display mt-12 text-3xl text-ink">{t(copy.plannedDates, locale)}</h2>
+                <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {([[copy.dateEnrollStart, data.enrollmentStart], [copy.dateEnrollEnd, data.enrollmentEnd], [copy.dateVideo, data.videoDeadline],
+                    [copy.dateWinners, data.winnerAnnouncementAt]] as const).map(([label, iso]) => (
+                    <div key={label.en} className="rounded-xl bg-paper-2 p-4">
+                      <dt className="text-sm text-ink-3">{t(label, locale)}</dt>
+                      <dd className="mt-1 font-medium text-ink">{when(iso)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )}
           </>
         )}
 
