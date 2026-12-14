@@ -43,7 +43,15 @@ def send_email(to_email: str, to_name: str, subject: str, paragraphs: list[str],
     )
     try:
         with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310 (fixed https URL)
-            return 200 <= response.status < 300
+            ok = 200 <= response.status < 300
+            try:
+                message_id = str(json.loads(response.read() or b"{}").get("messageId", ""))[:120]
+            except (ValueError, OSError):
+                message_id = ""
+            # Evidence that Brevo accepted it (find the message in Brevo › Transactional › Logs by this id).
+            # Printed, so it shows in the hosting logs; only the masked address and Brevo's id, never the content.
+            print(f"Email ({body['tags'][0]}) to {_mask(to_email)}: Brevo {response.status} messageId={message_id or '-'}", flush=True)
+            return ok
     except (urllib.error.URLError, TimeoutError) as error:
         # Never log the API key, the subject or the body: sign-in codes and reset links live there.
         # Brevo's short error code (e.g. "unauthorized", "invalid_parameter") is safe and says why.
