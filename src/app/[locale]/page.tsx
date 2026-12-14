@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { FeaturedToursSection } from "@/components/home/featured-tours-section";
+import { TripFinder, type FinderOption } from "@/components/home/trip-finder";
 import { JournalSection } from "@/components/home/journal-section";
 import { LearnSection } from "@/components/home/learn-section";
 import { PartnersSection } from "@/components/home/partners-section";
@@ -10,7 +11,7 @@ import { JourneyPlanner } from "@/components/journey/journey-planner";
 import { JourneyRail } from "@/components/journey/journey-rail";
 import { JourneySky } from "@/components/journey/journey-sky";
 import { JourneyWilderness, type WildStop } from "@/components/journey/journey-wilderness";
-import { getDictionary } from "@/i18n/server";
+import { getDictionary, getTx } from "@/i18n/server";
 import { resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
 import { learnHref } from "@/lib/navigation";
@@ -18,6 +19,8 @@ import { routes } from "@/lib/routes";
 import { getExperiences, getJournalPosts, getPageImages } from "@/services/content-service";
 import { getDestinationBySlug, getDestinations } from "@/services/destination-service";
 import { getFeaturedTours, getTours } from "@/services/tour-service";
+import { durationBucket } from "@/lib/tour-filters";
+import type { DurationBucket, TourType } from "@/types/tour";
 
 /** The road out of Ulaanbaatar, nearest first. Distances are approximate road kilometres. */
 const ROAD: { key: WildStop["key"]; slug: string; km: number }[] = [
@@ -40,6 +43,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const t = await getDictionary(locale);
+  const tx = await getTx(locale);
 
   const [images, destinations, experiences, tours, featured, posts, stops] = await Promise.all([
     getPageImages(),
@@ -63,6 +67,35 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     tourSlugs: e.tourSlugs,
   }));
 
+  // "Find your trip": counts and "from" prices worked out from the tours on sale (built-in and Hub-published).
+  const minPrice = (list: typeof tours) => {
+    const prices = list.flatMap((tour) => (tour.priceFrom ? [tour.priceFrom.amount] : []));
+    return prices.length ? Math.min(...prices) : undefined;
+  };
+  const option = (key: string, label: string, detail: string, href: string, list: typeof tours): FinderOption => ({
+    key, label, detail, href, count: list.length, priceFromUsd: minPrice(list),
+  });
+  const byLength = (bucket: DurationBucket) => tours.filter((tour) => durationBucket(tour.durationDays) === bucket);
+  const byType = (type: TourType) => tours.filter((tour) => tour.type === type);
+  const finderGroups = [
+    {
+      label: tx("By length"),
+      options: [
+        option("short", tx("Up to a week"), tx("Day trips, weekends and short escapes"), "/tours?duration=short", byLength("short")),
+        option("medium", tx("8 to 12 days"), tx("Two or three regions at an easy pace"), "/tours?duration=medium", byLength("medium")),
+        option("long", tx("13 days or more"), tx("The long journeys, west to the Altai"), "/tours?duration=long", byLength("long")),
+      ],
+    },
+    {
+      label: tx("By style"),
+      options: [
+        option("private", tx("Private"), tx("Your own guide, driver and dates"), "/tours?type=private", byType("private")),
+        option("group", tx("Small group"), tx("Share the trip with a few other travellers"), "/tours?type=group", byType("group")),
+        option("custom", tx("Made to measure"), tx("Built from scratch with a planner"), "/tours?type=custom", byType("custom")),
+      ],
+    },
+  ];
+
   return (
     <>
       <JourneyRail />
@@ -77,6 +110,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <FeaturedToursSection
         tours={featured}
         copy={{ eyebrow: t.home.toursEyebrow, title: t.home.toursTitle, description: t.home.toursBody, cta: t.home.allTours }}
+      />
+      <TripFinder
+        eyebrow={tx("Find your trip")}
+        title={tx("Choose how long, and how you like to travel")}
+        groups={finderGroups}
+        copy={{ tours: tx("tours"), tour: tx("tour"), from: tx("from"), onRequest: t.tour.catalog.requestQuote }}
       />
       <PartnersSection t={t} image={images.partners} />
       <LearnSection t={t} href={learnHref(locale)} />

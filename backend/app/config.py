@@ -85,6 +85,9 @@ class Settings(BaseSettings):
     campaign_r2_bucket: str | None = None
     campaign_upload_url_ttl: int = 900  # seconds a browser has to start its PUT
     campaign_view_url_ttl: int = 300  # seconds a reviewer's signed view link works
+    # --- Tour catalogue (app/routers/tour_catalog.py) ---
+    # LOCAL DEVELOPMENT ONLY: show draft tours on the public pages. Ignored whenever COOKIE_SECURE is true.
+    catalog_local_preview: bool = False
 
     @property
     def mail_enabled(self) -> bool:

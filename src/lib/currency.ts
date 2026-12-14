@@ -64,7 +64,8 @@ export function formatMoney(amount: number, currency: string, intlLocale: string
   return new Intl.NumberFormat(intlLocale, {
     style: "currency",
     currency,
-    maximumFractionDigits: 0,
+    // USD is what is charged: show its cents when a price has them ($1,930.30); other currencies are indicative.
+    ...(currency === "USD" && amount % 1 !== 0 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 }),
     currencyDisplay: currency === "USD" && !intlLocale.startsWith("en") ? "code" : "symbol",
   }).format(amount);
 }

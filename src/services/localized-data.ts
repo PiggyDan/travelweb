@@ -34,7 +34,7 @@ const byLocale = new Map<Locale, SiteData>();
  * admin) there is no locale param, and route handlers can't read root params at all: those get
  * English, which is what they need.
  */
-async function pageLocale(): Promise<Locale> {
+export async function pageLocale(): Promise<Locale> {
   try {
     const value = await rootLocale();
     return value && isEnabledLocale(value) ? value : DEFAULT_LOCALE;
@@ -57,7 +57,7 @@ export async function siteData(locale?: Locale): Promise<SiteData> {
   return {
     ...data,
     tours: data.tours.map((tour) =>
-      prices[tour.slug] ? { ...tour, priceFrom: { ...tour.priceFrom, amount: prices[tour.slug] } } : tour,
+      prices[tour.slug] ? { ...tour, priceFrom: { currency: "USD" as const, amount: prices[tour.slug] } } : tour,
     ),
   };
 }

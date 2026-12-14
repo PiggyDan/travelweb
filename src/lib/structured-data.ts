@@ -55,7 +55,7 @@ export function tourJsonLd(tour: Tour, locale: Locale): JsonLdObject {
         description: day.description,
       })),
     },
-    offers: {
+    offers: tour.priceFrom && {
       "@type": "Offer",
       price: tour.priceFrom.amount,
       priceCurrency: tour.priceFrom.currency,

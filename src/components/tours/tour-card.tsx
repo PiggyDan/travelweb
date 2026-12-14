@@ -58,9 +58,15 @@ export async function TourCard({
 
         <div className="mt-auto flex items-end justify-between gap-4 border-t border-sand-200 pt-5">
           <p className="text-xs text-charcoal-500">
-            {t.common.from}
-            <Price usd={tour.priceFrom.amount} className="block font-display text-2xl text-sky-950" />
-            {t.common.perPerson}
+            {tour.priceFrom ? (
+              <>
+                {t.common.from}
+                <Price usd={tour.priceFrom.amount} className="block font-display text-2xl text-sky-950" />
+                {t.common.perPerson}
+              </>
+            ) : (
+              <span className="block font-display text-xl text-sky-950">{t.tour.catalog.requestQuote}</span>
+            )}
           </p>
           <span
             aria-hidden

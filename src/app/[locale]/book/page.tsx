@@ -53,7 +53,8 @@ export default async function BookPage({ params, searchParams }: PageProps<"/[lo
       slug: tour.slug,
       title: tour.title,
       partnerSlug: OPERATOR,
-      priceFromUsd: tour.priceFrom.amount,
+      priceFromUsd: tour.priceFrom?.amount,
+      priceTiers: tour.priceTiers,
       durationDays: tour.durationDays,
       maxGroup: tour.groupSize.max,
     };
@@ -62,7 +63,7 @@ export default async function BookPage({ params, searchParams }: PageProps<"/[lo
       id: d.id,
       startDate: d.startDate,
       endDate: d.endDate,
-      priceUsd: d.price.amount,
+      priceUsd: d.price?.amount,
       bookable: d.status !== "full",
     }));
     facts = [tour.regionLabel, plural(tour.durationDays, t.common.day, t.common.days)];

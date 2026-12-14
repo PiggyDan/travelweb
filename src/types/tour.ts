@@ -63,7 +63,8 @@ export interface Tour {
   regionLabel: string;
   destinationSlugs: string[];
   durationDays: number;
-  priceFrom: Money;
+  /** null = price on request (no selling price set yet). */
+  priceFrom: Money | null;
   activityLevel: ActivityLevel;
   seasons: Season[];
   groupSize: GroupSize;
@@ -77,6 +78,13 @@ export interface Tour {
   departures: TourDate[];
   faqs: FaqItem[];
   featured: boolean;
+  /** Catalogue tours (Business Hub) only. */
+  transport?: string[];
+  priceTiers?: { paxMin: number; paxMax: number; price: number | null }[];
+  /** Hub-managed tours only: the confirmed operator, or null while unconfirmed. Built-in tours leave it out. */
+  operator?: string | null;
+  /** Local preview only: an unpublished draft. Never true on the live site. */
+  draft?: boolean;
 }
 
 /** The lightweight shape returned by list endpoints and used by cards. */

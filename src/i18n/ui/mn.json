@@ -532,5 +532,21 @@
 "4x4 SUV": "4x4 жийп",
 "Car": "Суудлын машин",
 "Van or minibus": "Микроавтобус",
-"No preference": "Хамаагүй"
+"No preference": "Хамаагүй",
+"Find your trip": "Аяллаа олох",
+"Choose how long, and how you like to travel": "Хэр удаан, хэрхэн аялахаа сонгоорой",
+"By length": "Хугацаагаар",
+"By style": "Хэлбэрээр",
+"Up to a week": "Долоо хоног хүртэл",
+"Day trips, weekends and short escapes": "Нэг өдрийн аялал, амралтын өдрүүд, богино аялал",
+"8 to 12 days": "8–12 хоног",
+"Two or three regions at an easy pace": "Хоёр гурван бүс нутгийг тайван хэмнэлээр",
+"The long journeys, west to the Altai": "Баруун тийш Алтай хүрэх урт аяллууд",
+"Your own guide, driver and dates": "Өөрийн хөтөч, жолооч, өдрүүд",
+"Small group": "Жижиг бүлэг",
+"Share the trip with a few other travellers": "Цөөн аялагчтай хамт аялах",
+"Made to measure": "Захиалгаар",
+"Built from scratch with a planner": "Төлөвлөгчтэй хамт эхнээс нь бүтээнэ",
+"tour": "аялал",
+"tours": "аялал"
 }

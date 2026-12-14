@@ -11,7 +11,7 @@ export function formatPrice(money: Money): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: money.currency,
-    maximumFractionDigits: 0,
+    ...(money.amount % 1 !== 0 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 }),
   }).format(money.amount);
 }
 

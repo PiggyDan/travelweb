@@ -18,7 +18,7 @@ export interface BookableDeparture {
   id: string;
   startDate: string;
   endDate: string;
-  priceUsd: number;
+  priceUsd?: number;
   bookable: boolean;
 }
 
@@ -28,6 +28,8 @@ export interface BookableItem {
   partnerSlug?: string;
   /** Price from, per person, in USD — only for items with a published price. */
   priceFromUsd?: number;
+  /** Per-person price by group size (Hub-managed tours). When present, the estimate uses the matching tier. */
+  priceTiers?: { paxMin: number; paxMax: number; price: number | null }[];
   durationDays?: number;
   maxGroup?: number;
 }
@@ -78,7 +80,10 @@ export function BookingRequestForm({ kind, item, departures = [], rooms = [], de
   const [formError, setFormError] = useState<string | null>(null);
 
   const departure = bookable.find((d) => d.id === departureId);
-  const perPerson = departure?.priceUsd ?? item?.priceFromUsd;
+  const party = adults + children;
+  const tier = item?.priceTiers?.find((x) => party >= x.paxMin && party <= x.paxMax);
+  // Tiered tours: only the tier for this group size gives an honest estimate; none (or "on request") means no estimate.
+  const perPerson = departure?.priceUsd ?? (item?.priceTiers ? (tier?.price ?? undefined) : item?.priceFromUsd);
   const maxAdults = item?.maxGroup ?? 16;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -196,7 +201,7 @@ export function BookingRequestForm({ kind, item, departures = [], rooms = [], de
                           <input type="radio" name="departure" value={d.id} checked={departureId === d.id} onChange={() => setDepartureId(d.id)} className="accent-sky-950" />
                           <span className="font-medium text-sky-950">{formatDateRange(d.startDate, d.endDate, intlLocale)}</span>
                         </span>
-                        <Price usd={d.priceUsd} className="text-charcoal-600" />
+                        {d.priceUsd !== undefined && <Price usd={d.priceUsd} className="text-charcoal-600" />}
                       </label>
                     ))}
                     <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-sand-300 bg-white px-4 text-sm transition-colors has-checked:border-sky-950 has-checked:ring-1 has-checked:ring-sky-950 hover:border-sand-500">

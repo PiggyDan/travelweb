@@ -12,11 +12,17 @@ export async function BookingPanel({ tour }: { tour: Tour }) {
 
   return (
     <aside aria-label={t.booking.requestTitle} className="rounded-[1.75rem] bg-sky-950 p-8 text-felt-50 shadow-2xl shadow-sky-950/20">
-      <p className="eyebrow text-copper-300">{t.common.from}</p>
-      <p className="mt-2 flex items-baseline gap-2 font-display text-5xl font-light">
-        <Price usd={tour.priceFrom.amount} showBase />
-        <span className="font-sans text-sm font-normal text-sky-200">{t.common.perPerson}</span>
-      </p>
+      {tour.priceFrom ? (
+        <>
+          <p className="eyebrow text-copper-300">{t.common.from}</p>
+          <p className="mt-2 flex items-baseline gap-2 font-display text-5xl font-light">
+            <Price usd={tour.priceFrom.amount} showBase />
+            <span className="font-sans text-sm font-normal text-sky-200">{t.common.perPerson}</span>
+          </p>
+        </>
+      ) : (
+        <p className="font-display text-4xl font-light">{t.tour.catalog.requestQuote}</p>
+      )}
 
       <dl className="mt-8 space-y-4 border-t border-white/15 pt-6 text-sm">
         <div className="flex items-center justify-between gap-4">

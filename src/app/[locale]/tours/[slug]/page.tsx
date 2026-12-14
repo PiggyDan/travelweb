@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { PageHero } from "@/components/shared/page-hero";
 import { BookingPanel } from "@/components/tours/detail/booking-panel";
 import { MobileBookingBar } from "@/components/tours/detail/mobile-booking-bar";
+import { TourDraftNotice, TourPriceTiers, TourScheduledDepartures } from "@/components/tours/detail/tour-catalog";
 import { TourAccommodation } from "@/components/tours/detail/tour-accommodation";
 import { TourDepartures } from "@/components/tours/detail/tour-departures";
 import { TourFacts } from "@/components/tours/detail/tour-facts";
@@ -26,10 +27,10 @@ import { localeStaticParams, resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { breadcrumbJsonLd, faqJsonLd, tourJsonLd } from "@/lib/structured-data";
-import { getRelatedTours, getTourBySlug, getTourSlugs } from "@/services/tour-service";
+import { getBuiltInTourSlugs, getRelatedTours, getTourBySlug } from "@/services/tour-service";
 
 export async function generateStaticParams() {
-  const slugs = await getTourSlugs();
+  const slugs = await getBuiltInTourSlugs();
   return localeStaticParams().flatMap(({ locale }) => slugs.map((slug) => ({ locale, slug })));
 }
 
@@ -38,13 +39,15 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/tours/[s
   const { slug } = await params;
   const tour = await getTourBySlug(slug);
   if (!tour) return {};
-  return buildPageMetadata({
+  const metadata = buildPageMetadata({
     locale,
     path: routes.tour(tour.slug),
     title: tour.title,
     description: tour.summary,
     image: tour.heroImage,
   });
+  // Drafts only render on a local preview run; never let one be indexed.
+  return tour.draft ? { ...metadata, robots: { index: false, follow: false } } : metadata;
 }
 
 export default async function TourDetailPage({ params }: PageProps<"/[locale]/tours/[slug]">) {
@@ -60,8 +63,11 @@ export default async function TourDetailPage({ params }: PageProps<"/[locale]/to
     { name: t.nav.tours, path: routes.tours },
     { name: tour.title, path: routes.tour(tour.slug) },
   ];
+  const hasTiers = (tour.priceTiers ?? []).some((tier) => tier.price !== null);
+  const scheduled = tour.operator !== undefined && tour.departures.length > 0;
   const sections = [
     { id: "overview", label: t.tour.overview },
+    ...(hasTiers ? [{ id: "prices", label: t.tour.catalog.pricesTitle }] : []),
     { id: "itinerary", label: t.tour.itinerary },
     { id: "accommodation", label: t.tour.accommodation },
     { id: "transport", label: t.tour.transport },
@@ -92,14 +98,16 @@ export default async function TourDetailPage({ params }: PageProps<"/[locale]/to
           <div className="lg:col-span-8">
             <TourSectionNav label={t.tour.sectionNav} items={sections} />
             <div className="pt-12 sm:pt-16">
+              <TourDraftNotice tour={tour} />
               <TourOverview tour={tour} />
+              <TourPriceTiers tour={tour} />
               <TourItinerary days={tour.itinerary} />
               <TourAccommodation accommodations={tour.accommodations} />
               <TourTransport tour={tour} />
               <TourInclusions included={tour.included} excluded={tour.excluded} />
               <TourGallery images={tour.gallery} />
-              <TourDepartures tourSlug={tour.slug} />
-              <TourOperator />
+              {scheduled ? <TourScheduledDepartures tour={tour} locale={locale} /> : <TourDepartures tourSlug={tour.slug} />}
+              <TourOperator tour={tour} />
               <TourTerms />
               {tour.faqs.length > 0 && (
                 <TourSection id="faq" eyebrow={t.nav.faq} title={t.tour.faq}>

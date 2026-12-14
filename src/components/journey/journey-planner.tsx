@@ -58,7 +58,7 @@ export function JourneyPlanner({ tours, destinations, experiences }: JourneyPlan
       .filter((tour) => !destination || tour.destinationSlugs.includes(destination))
       .filter((tour) => !season || tour.seasons.includes(season))
       .filter((tour) => tour.groupSize.max >= travellers)
-      .filter((tour) => !budget || tour.priceFrom.amount <= BUDGET_CEILING[budget])
+      .filter((tour) => !budget || (tour.priceFrom !== null && tour.priceFrom.amount <= BUDGET_CEILING[budget]))
       .filter((tour) => !style || tour.type === style)
       .map((tour) => ({
         tour,
@@ -209,7 +209,7 @@ export function JourneyPlanner({ tours, destinations, experiences }: JourneyPlan
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-display text-xl">{tour.title}</span>
                           <span className="mt-1 block text-xs text-sky-300">
-                            {plural(tour.durationDays, t.common.day, t.common.days)} · {t.common.from} <Price usd={tour.priceFrom.amount} />
+                            {plural(tour.durationDays, t.common.day, t.common.days)} · {tour.priceFrom ? <>{t.common.from} <Price usd={tour.priceFrom.amount} /></> : t.tour.catalog.requestQuote}
                           </span>
                         </span>
                         <ArrowRight aria-hidden className="size-4 shrink-0 text-copper-300 transition-transform group-hover:translate-x-1" />

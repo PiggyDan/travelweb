@@ -1,5 +1,6 @@
 import { DURATION_LABELS, SEASON_LABELS, TOUR_TYPE_LABELS } from "@/lib/labels";
-import { siteData } from "./localized-data";
+import { pageLocale, siteData } from "./localized-data";
+import { catalogTour, catalogTourSummaries } from "./catalog-tours";
 import { matchesTourFilters } from "@/lib/tour-filters";
 import type { SelectOption, Season } from "@/types/common";
 import type { DurationBucket, Tour, TourFilters, TourSummary, TourType } from "@/types/tour";
@@ -31,12 +32,21 @@ function toSummary(tour: Tour): TourSummary {
   };
 }
 
+/** Built-in tours plus tours published from the Business Hub catalogue (built-in wins on a slug clash). */
+async function allSummaries(): Promise<TourSummary[]> {
+  const { tours } = await siteData();
+  const builtIn = tours.map(toSummary);
+  const taken = new Set(builtIn.map((tour) => tour.slug));
+  const managed = (await catalogTourSummaries(await pageLocale())).filter((tour) => !taken.has(tour.slug));
+  return [...builtIn, ...managed];
+}
+
 export async function getTours(filters: TourFilters = {}): Promise<TourSummary[]> {
-  const { experiences, tours } = await siteData();
+  const { experiences } = await siteData();
   const experienceTours = filters.experience
     ? (experiences.find((experience) => experience.slug === filters.experience)?.tourSlugs ?? [])
     : undefined;
-  return tours.map(toSummary).filter((tour) => matchesTourFilters(tour, filters, experienceTours));
+  return (await allSummaries()).filter((tour) => matchesTourFilters(tour, filters, experienceTours));
 }
 
 export async function getFeaturedTours(limit = 6): Promise<TourSummary[]> {
@@ -49,12 +59,17 @@ export async function getFeaturedTours(limit = 6): Promise<TourSummary[]> {
 
 export async function getTourBySlug(slug: string): Promise<Tour | null> {
   const { tours } = await siteData();
-  return tours.find((tour) => tour.slug === slug) ?? null;
+  return tours.find((tour) => tour.slug === slug) ?? (await catalogTour(slug, await pageLocale()));
+}
+
+/** Built-in tours only: prerendered at build. Hub-managed tours render on first visit, then stay cached. */
+export async function getBuiltInTourSlugs(): Promise<string[]> {
+  const { tours } = await siteData();
+  return tours.map((tour) => tour.slug);
 }
 
 export async function getTourSlugs(): Promise<string[]> {
-  const { tours } = await siteData();
-  return tours.map((tour) => tour.slug);
+  return (await allSummaries()).map((tour) => tour.slug);
 }
 
 export async function getToursByDestination(destinationSlug: string): Promise<TourSummary[]> {
@@ -63,13 +78,12 @@ export async function getToursByDestination(destinationSlug: string): Promise<To
 
 /** Tours sharing a destination with `tour`, falling back to other tours. */
 export async function getRelatedTours(tour: Tour, limit = 3): Promise<TourSummary[]> {
-  const { tours } = await siteData();
-  const others = tours.filter((candidate) => candidate.id !== tour.id);
+  const others = (await allSummaries()).filter((candidate) => candidate.slug !== tour.slug);
   const overlapping = others.filter((candidate) =>
     candidate.destinationSlugs.some((slug) => tour.destinationSlugs.includes(slug)),
   );
   const rest = others.filter((candidate) => !overlapping.includes(candidate));
-  return [...overlapping, ...rest].slice(0, limit).map(toSummary);
+  return [...overlapping, ...rest].slice(0, limit);
 }
 
 export interface TourFilterOptions {

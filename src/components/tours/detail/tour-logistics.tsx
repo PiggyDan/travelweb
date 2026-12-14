@@ -15,6 +15,24 @@ function transportFacts(tour: Tour) {
 
 export async function TourTransport({ tour }: { tour: Tour }) {
   const t = await getDictionary();
+  if (tour.transport?.length) {
+    return (
+      <TourSection id="transport" eyebrow={t.tour.transport} title={t.tour.gettingAround}>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {tour.transport.map((line) => (
+            <li key={line} className="flex gap-4 rounded-[1.25rem] border border-sand-300/80 bg-felt-50 p-6">
+              {/\b(fly|flight|flights)\b|нисэх|онгоц/i.test(line) ? (
+                <Plane aria-hidden className="size-5 shrink-0 text-copper-600" strokeWidth={1.5} />
+              ) : (
+                <Car aria-hidden className="size-5 shrink-0 text-copper-600" strokeWidth={1.5} />
+              )}
+              <p className="leading-relaxed text-charcoal-700">{line}</p>
+            </li>
+          ))}
+        </ul>
+      </TourSection>
+    );
+  }
   const { km, flights } = transportFacts(tour);
   return (
     <TourSection id="transport" eyebrow={t.tour.transport} title={t.tour.gettingAround}>
@@ -35,9 +53,23 @@ export async function TourTransport({ tour }: { tour: Tour }) {
   );
 }
 
-export async function TourOperator() {
+/**
+ * Built-in tours are run by Steppeum Tour. Hub-managed tours carry their own operator, which the owner confirms;
+ * until then the section says so instead of naming anyone.
+ */
+export async function TourOperator({ tour }: { tour?: Tour } = {}) {
   const tx = await getTx();
   const t = await getDictionary();
+  if (tour && tour.operator !== undefined) {
+    return (
+      <TourSection id="operator" eyebrow={t.tour.operator} title={t.tour.whoRunsIt}>
+        <div className="rounded-[1.5rem] bg-sand-100 p-6 sm:p-8">
+          <p className="font-display text-2xl text-sky-950">{tour.operator ?? t.tour.catalog.operatorPending}</p>
+          <p className="mt-3 max-w-xl leading-relaxed text-charcoal-600">{t.tour.catalog.operatorBody}</p>
+        </div>
+      </TourSection>
+    );
+  }
   return (
     <TourSection id="operator" eyebrow={t.tour.operator} title={t.tour.whoRunsIt}>
       <div className="flex flex-col gap-6 rounded-[1.5rem] bg-sand-100 p-6 sm:flex-row sm:items-start sm:p-8">

@@ -10,7 +10,7 @@ export async function TourFacts({ tour }: { tour: Tour }) {
   const facts = [
     { label: t.destination.location, value: tour.regionLabel, Icon: MapPin },
     { label: t.tour.duration, value: plural(tour.durationDays, t.common.day, t.common.days), Icon: CalendarDays },
-    { label: t.tour.priceFrom, value: <Price usd={tour.priceFrom.amount} />, Icon: Tag },
+    { label: t.tour.priceFrom, value: tour.priceFrom ? <Price usd={tour.priceFrom.amount} /> : t.tour.catalog.requestQuote, Icon: Tag },
     {
       label: t.tour.groupSize,
       value: `${tour.groupSize.min}–${tour.groupSize.max} · ${t.journey.planner.styles[tour.type]}`,

@@ -39,6 +39,7 @@ import {
   Users,
   X,
   type LucideIcon,
+  Map as MapIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -131,6 +132,7 @@ const NAV: NavGroup[] = [
       { href: "/admin/orders?kind=art", label: "Art requests", icon: Palette, permission: "orders.view" },
       { href: "/admin/products", label: "Products", icon: Package, permission: "products.view" },
       { href: "/admin/prices", label: "Prices", icon: Tag, permission: "products.view" },
+      { href: "/admin/catalog", label: "Tour catalogue", icon: MapIcon, permission: "products.view" },
       { href: "/admin/inventory", label: "Inventory", icon: Boxes, permission: "inventory.view" },
     ],
   },

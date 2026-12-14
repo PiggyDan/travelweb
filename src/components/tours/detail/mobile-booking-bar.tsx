@@ -16,8 +16,12 @@ export async function MobileBookingBar({ tour }: { tour: Tour }) {
       {/* Right padding keeps the button clear of the floating chat bubble. */}
       <div className="flex items-center justify-between gap-4 pr-16">
         <p className="text-xs text-charcoal-500">
-          {t.common.from}
-          <Price usd={tour.priceFrom.amount} className="block font-display text-xl leading-tight text-sky-950" />
+          {tour.priceFrom ? t.common.from : null}
+          {tour.priceFrom ? (
+            <Price usd={tour.priceFrom.amount} className="block font-display text-xl leading-tight text-sky-950" />
+          ) : (
+            <span className="block font-display text-xl leading-tight text-sky-950">{t.tour.catalog.requestQuote}</span>
+          )}
         </p>
         <ButtonLink href={routes.book({ kind: "tour", item: tour.slug })} variant="dark" size="md">
           {t.booking.requestThis}
