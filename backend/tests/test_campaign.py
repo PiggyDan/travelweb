@@ -126,9 +126,9 @@ def test_only_the_owner_moves_status_or_approves_gates(owner, administrator):
     assert administrator.post(f"/api/hub/campaign/{cid}/status", json={"to": "ANNOUNCEMENT_ONLY", "reason": "go go"}).status_code == 403
     # Without the announcement wording gate even the owner is blocked.
     r = owner.post(f"/api/hub/campaign/{cid}/status", json={"to": "ANNOUNCEMENT_ONLY", "reason": "coming soon"})
-    assert r.status_code == 409 and "announcement" in str(r.json()).lower()
+    assert r.status_code == 409 and "coming-soon page wording" in str(r.json()).lower()
     assert owner.post(f"/api/hub/campaign/{cid}/gates/announcement_wording/approve",
-                      json={"notes": "Counsel approved wording", "evidenceRef": "memo-1"}).status_code == 200
+                      json={"notes": "Owner approved the wording", "evidenceRef": "memo-1"}).status_code == 200
     assert owner.post(f"/api/hub/campaign/{cid}/status", json={"to": "ANNOUNCEMENT_ONLY", "reason": "coming soon"}).status_code == 200
     pub = TestClient(app).get("/api/learn/campaign/lw")
     assert pub.status_code == 200 and pub.json()["status"] == "ANNOUNCEMENT_ONLY" and pub.json()["enrollmentStart"] is None
