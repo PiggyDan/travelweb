@@ -706,12 +706,8 @@ def set_bundle(campaign_id: int, course_slug: str, payload: BundleIn, request: R
     if campaign.status not in (CampaignStatus.DRAFT, CampaignStatus.ANNOUNCEMENT_ONLY, CampaignStatus.SUSPENDED):
         owner_only(staff)
     check_bundle(course_slug, payload.exam_course_slugs)
-    if payload.enabled:
-        approved = set(db.scalars(select(Exam.course_slug).where(Exam.campaign_id == campaign.id, Exam.status == ExamStatus.APPROVED)))
-        missing = [c for c in payload.exam_course_slugs if c not in approved]
-        if missing:
-            raise HTTPException(status.HTTP_409_CONFLICT,
-                                f"Approve the final exam for {', '.join(missing)} before making this bundle eligible.")
+    # A bundle may be eligible before its exam is approved; the exam must be approved before the learning
+    # period (checked when moving to LEARNING_IN_PROGRESS), and an unapproved exam can never be taken.
     row = db.scalar(select(EligibleBundle).where(EligibleBundle.campaign_id == campaign.id, EligibleBundle.course_slug == course_slug))
     previous = {"enabled": row.enabled, "exams": row.exam_course_slugs} if row else None
     if row is None:

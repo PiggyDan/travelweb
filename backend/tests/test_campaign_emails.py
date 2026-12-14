@@ -154,3 +154,14 @@ def test_draft_rules_are_marked_draft_and_leave_decisions_open():
     assert "NOT YET APPROVED" in en and "has not had a legal review" in en and en.count("OWNER DECISION") >= 5
     assert "БАТЛАГДААГҮЙ" in mn and mn.count("ЭЗНИЙ ШИЙДВЭР") >= 5
     assert "LEGAL REVIEW REQUIRED" in en and "ХУУЛИЙН ХЯНАЛТ ШААРДЛАГАТАЙ" in mn
+
+
+def test_final_rules_have_no_open_markers_and_carry_the_owner_decisions():
+    from app.campaign.draft_rules import FINAL_VERSION, final_bodies
+
+    en, mn = final_bodies(80, 60, 90)
+    assert FINAL_VERSION in en and FINAL_VERSION in mn
+    for text in (en, mn):
+        assert "OWNER DECISION" not in text and "ЭЗНИЙ ШИЙДВЭР" not in text and "LEGAL REVIEW" not in text and "ХУУЛИЙН ХЯНАЛТ" not in text
+    assert "20 December 2026" in en and "1 March 2027" in en and "USD 6,000" in en and "20%" in en
+    assert "Italy, Brazil" in en and "Итали, Бразил" in mn and "DRAFT" not in en

@@ -145,7 +145,8 @@ def test_enrollment_open_is_gated(owner, monkeypatch):
     blockers = owner.get(f"/api/hub/campaign/{cid}").json()["blockers"]["ENROLLMENT_OPEN"]
     text = " ".join(blockers)
     assert "CAMPAIGN_ENROLLMENT_ACTIVATION" in text and "Legal review" in text and "Dates still to be decided" in text
-    assert "No country" in text and "No eligible course" in text and "R2" in text
+    assert "No country" in text and "No eligible course" in text
+    assert "R2" not in text and "exam" not in text  # needed only before the learning period
 
     # Configure everything and approve every gate: still blocked while the deployment kill switch is off.
     s = get_settings()
@@ -226,8 +227,14 @@ def test_bundle_rules(owner):
                      json={"enabled": False, "examCourseSlugs": [LEVEL]}).status_code == 422
     assert owner.put(f"/api/hub/campaign/{cid}/bundles/{STARTER}",
                      json={"enabled": False, "examCourseSlugs": [LEVEL]}).status_code == 422  # A2 isn't in the starter pack
+    # Eligible before its exam is approved; the learning period can't start until it is (and storage exists).
     r = owner.put(f"/api/hub/campaign/{cid}/bundles/{STARTER}", json={"enabled": True, "examCourseSlugs": ["korean-for-beginners-a1"]})
-    assert r.status_code == 409 and "Approve the final exam" in r.text
+    assert r.status_code == 200
+    with SessionLocal() as db:
+        db.get(Campaign, cid).status = CampaignStatus.ENROLLMENT_CLOSED
+        db.commit()
+    text = " ".join(owner.get(f"/api/hub/campaign/{cid}").json()["blockers"]["LEARNING_IN_PROGRESS"])
+    assert "korean-for-beginners-a1 is not approved" in text and "R2" in text and "Video storage and security tested" in text
 
 
 def test_exam_review_workflow(owner, administrator):

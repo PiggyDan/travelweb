@@ -4,7 +4,8 @@ import Link from "next/link";
 import { CourseCard } from "@/components/course-card";
 import { GallopingRider } from "@/components/galloping-rider";
 import { CategoryTiles } from "@/components/category-tiles";
-import { copy as campaignCopy } from "@/content/campaign-copy";
+import { CAMPAIGN_SLUG, copy as campaignCopy } from "@/content/campaign-copy";
+import { backendGet } from "@/lib/backend";
 import { CATEGORIES, lessonCount } from "@/content/catalog";
 import { LANGUAGE_SLUGS, isLanguageCategory } from "@/content/categories";
 import { toursUrl } from "@/content/tours";
@@ -19,7 +20,10 @@ const WHY_ICONS = [Compass, Languages, BookOpen, ScrollText];
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const d = getDictionary(locale);
-  const [courses, tours] = await Promise.all([pricedCourses(), pricedTours()]);
+  const [courses, tours, campaign] = await Promise.all([
+    pricedCourses(), pricedTours(), backendGet<{ status: string }>(`/api/learn/campaign/${CAMPAIGN_SLUG}`),
+  ]);
+  const campaignOpen = campaign.data?.status === "ENROLLMENT_OPEN";
   const featured = courses.find((c) => c.featured)!;
   const price = featured.price ? formatPrice(featured.price, locale) : null;
 
@@ -60,11 +64,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <section className="bg-[#0e1a2b] text-[#f6f1e7]">
         <Link href={href(locale, "/learn-and-win")} className="container-page flex flex-wrap items-center justify-between gap-4 py-6 hover:opacity-90">
           <span>
-            <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#d9c08b]">{t(campaignCopy.eyebrow, locale)} · {t(campaignCopy.comingSoon, locale)}</span>
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#d9c08b]">{t(campaignCopy.eyebrow, locale)} · {t(campaignOpen ? campaignCopy.open : campaignCopy.comingSoon, locale)}</span>
             <span className="mt-1 block font-display text-xl md:text-2xl">{t(campaignCopy.headline, locale)}</span>
           </span>
           <span className="inline-flex items-center gap-2 rounded-full bg-[#d9c08b] px-5 py-2.5 text-sm font-medium text-[#0e1a2b]">
-            {t(campaignCopy.subscribeTitle, locale)} <ArrowRight aria-hidden className="size-4" />
+            {t(campaignOpen ? campaignCopy.enterCta : campaignCopy.subscribeTitle, locale)} <ArrowRight aria-hidden className="size-4" />
           </span>
         </Link>
       </section>

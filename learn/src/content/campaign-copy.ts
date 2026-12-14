@@ -141,7 +141,7 @@ export const copy = {
   backToCampaign: { en: "Back to Learn & Win", mn: "Learn & Win руу буцах" },
   // Launched campaign
   open: { en: "Entries open", mn: "Бүртгэл нээлттэй" },
-  enterCta: { en: "Enter from your dashboard", mn: "Хяналтын самбараас бүртгүүлэх" },
+  enterCta: { en: "Enter now", mn: "Одоо бүртгүүлэх" },
   prizesTitle: { en: "Prizes", mn: "Шагнал" },
   prizePosition: { en: "Prize {n}", mn: "{n}-р шагнал" },
   includes: { en: "Includes", mn: "Багтсан" },

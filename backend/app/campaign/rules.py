@@ -29,12 +29,16 @@ ENROLLMENT_GATES: dict[str, str] = {
     "prize_terms": "Prize inclusions and exclusions approved",
     "travel_fulfilment": "Travel arrangements and fulfilment responsibilities clarified",
     "privacy_consent": "Privacy and consent wording approved",
-    "video_storage_tested": "Video storage and security tested",
     "payment_qualification_tests": "Payment and qualification tests passed",
     "admin_permissions_tested": "Admin permissions tested",
     "winner_verification_process": "Winner verification process documented",
 }
-GATES: dict[str, str] = {**ANNOUNCEMENT_GATES, **ENROLLMENT_GATES}
+# Needed only before the learning period: entries can open while exams and video storage are finished
+# (owner decision 2026-12-14). Nobody can take an unapproved exam or upload before storage exists.
+LEARNING_GATES: dict[str, str] = {
+    "video_storage_tested": "Video storage and security tested",
+}
+GATES: dict[str, str] = {**ANNOUNCEMENT_GATES, **ENROLLMENT_GATES, **LEARNING_GATES}
 # Approvals of these are tied to the rules version they were given for.
 VERSIONED_GATES = ("legal_review", "official_rules", "privacy_consent")
 
@@ -152,16 +156,6 @@ def blockers(db: Session, campaign: Campaign, target: CampaignStatus, now: datet
                                                                EligibleBundle.enabled.is_(True))))
         if not bundles:
             out.append("No eligible course or bundle is enabled.")
-        approved = set(db.scalars(select(Exam.course_slug).where(Exam.campaign_id == campaign.id,
-                                                                 Exam.status == ExamStatus.APPROVED)))
-        for b in bundles:
-            for slug in b.exam_course_slugs or []:
-                if slug not in approved:
-                    out.append(f"{b.course_slug}: the final exam for {slug} is not approved.")
-        from app.campaign import storage
-
-        if not storage.configured():
-            out.append("Video storage (Cloudflare R2) is not configured.")
         from app.campaign.judging import prizes_ready
         from app.campaign.models import RulesVersion
 
@@ -169,6 +163,21 @@ def blockers(db: Session, campaign: Campaign, target: CampaignStatus, now: datet
                 RulesVersion.campaign_id == campaign.id, RulesVersion.version == campaign.rules_version)):
             out.append(f"The official rules text for version {campaign.rules_version} has not been entered (English and Mongolian).")
         out += prizes_ready(db, campaign)
+
+    if target is S.LEARNING_IN_PROGRESS:
+        for key, label in LEARNING_GATES.items():
+            if not gates[key]["approved"]:
+                out.append(f"Gate not approved: {label}.")
+        approved = set(db.scalars(select(Exam.course_slug).where(Exam.campaign_id == campaign.id,
+                                                                 Exam.status == ExamStatus.APPROVED)))
+        for b in db.scalars(select(EligibleBundle).where(EligibleBundle.campaign_id == campaign.id, EligibleBundle.enabled.is_(True))):
+            for slug in b.exam_course_slugs or []:
+                if slug not in approved:
+                    out.append(f"{b.course_slug}: the final exam for {slug} is not approved.")
+        from app.campaign import storage
+
+        if not storage.configured():
+            out.append("Video storage (Cloudflare R2) is not configured.")
 
     if target is S.JUDGING:
         from app.campaign.judging import PANEL_SIZE, live_judges

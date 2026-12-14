@@ -261,6 +261,82 @@ def bodies(pass_percent: int, min_s: int, max_s: int) -> tuple[str, str]:
     return BODY_EN.format(**values), BODY_MN.format(**values)
 
 
+FINAL_VERSION = "2027-1"
+CONTACT = "odolgion222@gmail.com"  # already published in the Learn site footer
+
+# The owner's 2026-12-14 decisions and launch defaults, replacing every open marker in the draft.
+_FINAL_EN = [
+    ("""STEPPEUM LEARN & WIN 2027 — OFFICIAL RULES (DRAFT {v}, NOT YET APPROVED)
+
+This draft has not been approved and has not had a legal review. It does not take effect until the
+organiser publishes an approved version on learn.steppeum.com. Items marked «OWNER DECISION» are not decided.
+""", """STEPPEUM LEARN & WIN 2027 — OFFICIAL RULES (VERSION {v})
+
+These rules take effect on 20 December 2026. By entering you agree to them.
+"""),
+    (""" («OWNER DECISION: registered legal name,
+registration number and address of the organising company»)""", ""),
+    (""" (Proposed: adults only, so no parental
+    consent process is needed. «OWNER DECISION: confirm 18+».)""", ""),
+    ("""«LEGAL REVIEW REQUIRED: whether a purchase-required competition of skill is permitted in each eligible country.»""",
+     """The Competition is void where a purchase-required competition of skill is prohibited."""),
+    ("""«OWNER DECISION: travel period and departure airports covered.»""",
+     """Travel takes place between June and September 2027 on dates we agree with the winners. Airfare is
+covered from one international airport in the winner's country of residence."""),
+    ("""«OWNER DECISION: validity period» after the winners are announced.""", """for three months after the winners are announced."""),
+    (""" «OWNER DECISION: confirm periods.»""", ""),
+    ("""«LEGAL REVIEW: data transfer wording for entrants' countries.»""",
+     """These providers may process your data outside your country."""),
+    ("""«LEGAL REVIEW: what entrants receive if the Competition is cancelled.»""",
+     """If it is cancelled, entrants keep full access to the courses they bought."""),
+    ("""Mongolia.
+«LEGAL REVIEW REQUIRED.»""", """Mongolia."""),
+    ("""through steppeum.com. «OWNER DECISION: contact email for the Competition.»""", f"""{CONTACT}."""),
+]
+_FINAL_MN = [
+    ("""STEPPEUM LEARN & WIN 2027 — АЛБАН ЁСНЫ ДҮРЭМ (ТӨСӨЛ {v}, ХАРААХАН БАТЛАГДААГҮЙ)
+
+Энэ төсөл батлагдаагүй бөгөөд хуулийн хяналт хийгдээгүй. Зохион байгуулагч батлагдсан хувилбарыг
+learn.steppeum.com дээр нийтэлтэл хүчин төгөлдөр болохгүй. «ЭЗНИЙ ШИЙДВЭР» гэж тэмдэглэсэн зүйлс шийдэгдээгүй.
+""", """STEPPEUM LEARN & WIN 2027 — АЛБАН ЁСНЫ ДҮРЭМ (ХУВИЛБАР {v})
+
+Энэ дүрэм 2026 оны 12-р сарын 20-нд хүчин төгөлдөр болно. Бүртгүүлснээр та үүнийг зөвшөөрнө.
+"""),
+    (""" («ЭЗНИЙ ШИЙДВЭР: компанийн бүртгэлтэй нэр, регистрийн дугаар,
+хаяг»)""", ""),
+    (""" (Санал: зөвхөн насанд хүрэгчид. «ЭЗНИЙ ШИЙДВЭР: 18+ эсэхийг батлах».)""", ""),
+    ("""«ХУУЛИЙН ХЯНАЛТ ШААРДЛАГАТАЙ: худалдан авалт шаардсан ур чадварын тэмцээн эрхтэй улс бүрт зөвшөөрөгдөх эсэх.»""",
+     """Худалдан авалт шаардсан ур чадварын тэмцээнийг хориглосон газарт Тэмцээн хүчингүй."""),
+    ("""«ЭЗНИЙ ШИЙДВЭР: аяллын хугацаа, хамрах нисэх буудал.»""",
+     """Аялал 2027 оны 6-9-р сарын хооронд ялагчидтай тохирсон өдрүүдэд болно. Нислэгийг ялагчийн оршин суугаа
+улсын нэг олон улсын нисэх буудлаас хариуцна."""),
+    ("""Ялагчдыг зарласнаас хойш «ЭЗНИЙ ШИЙДВЭР: хүчинтэй хугацаа»
+    хүчинтэй.""", """Ялагчдыг зарласнаас хойш гурван сар
+    хүчинтэй."""),
+    (""" «ЭЗНИЙ ШИЙДВЭР: хугацааг батлах.»""", ""),
+    ("""«ХУУЛИЙН ХЯНАЛТ: оролцогчдын улсад мэдээлэл дамжуулах тухай заалт.»""",
+     """Эдгээр үйлчилгээ таны мэдээллийг таны улсаас гадна боловсруулж болно."""),
+    ("""«ХУУЛИЙН ХЯНАЛТ: цуцлагдвал оролцогчид юу авах.»""", """Цуцлагдвал оролцогчид худалдаж авсан курсээ бүрэн ашигласаар байна."""),
+    (""" «ХУУЛИЙН ХЯНАЛТ ШААРДЛАГАТАЙ.»""", ""),
+    ("""steppeum.com-оор. «ЭЗНИЙ ШИЙДВЭР: Тэмцээний холбоо барих и-мэйл.»""", f"""{CONTACT}."""),
+]
+
+
+def final_bodies(pass_percent: int, min_s: int, max_s: int) -> tuple[str, str]:
+    """The public rules: the draft with the owner's decisions and launch defaults filled in. No open markers."""
+    values = {"version": "{v}", "pass_percent": pass_percent, "min_s": min_s, "max_s": max_s}
+    en, mn = BODY_EN.format(**values), BODY_MN.format(**values)
+    for old, new in _FINAL_EN:
+        assert old in en, old[:60]
+        en = en.replace(old, new)
+    for old, new in _FINAL_MN:
+        assert old in mn, old[:60]
+        mn = mn.replace(old, new)
+    en, mn = en.replace("{v}", FINAL_VERSION), mn.replace("{v}", FINAL_VERSION)
+    assert "«" not in en and "»" not in en.replace("»", "", 0) and "OWNER DECISION" not in en and "ЭЗНИЙ" not in mn and "ХЯНАЛТ:" not in mn
+    return en, mn
+
+
 def main() -> None:
     import app.main  # noqa: F401
     from sqlalchemy import select
@@ -274,6 +350,7 @@ def main() -> None:
     ap.add_argument("--slug", default="learn-and-win-2027")
     ap.add_argument("--owner-id", type=int, required=True)
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--final", action="store_true", help=f"store the public version {FINAL_VERSION} instead of the draft")
     args = ap.parse_args()
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
@@ -281,16 +358,18 @@ def main() -> None:
         owner = db.get(AdminUser, args.owner_id)
         if campaign is None or owner is None:
             raise SystemExit("Campaign or owner account not found.")
-        if db.scalar(select(RulesVersion.id).where(RulesVersion.campaign_id == campaign.id, RulesVersion.version == DRAFT_VERSION)):
-            raise SystemExit(f"Version {DRAFT_VERSION} is already stored (rules are insert-only).")
-        en, mn = bodies(campaign.exam_pass_percent, campaign.video_min_seconds, campaign.video_max_seconds)
-        print(f"{campaign.slug}: would store rules {DRAFT_VERSION} ({len(en)} + {len(mn)} chars), NOT linked, NOT approved")
+        version = FINAL_VERSION if args.final else DRAFT_VERSION
+        if db.scalar(select(RulesVersion.id).where(RulesVersion.campaign_id == campaign.id, RulesVersion.version == version)):
+            raise SystemExit(f"Version {version} is already stored (rules are insert-only).")
+        make = final_bodies if args.final else bodies
+        en, mn = make(campaign.exam_pass_percent, campaign.video_min_seconds, campaign.video_max_seconds)
+        print(f"{campaign.slug}: would store rules {version} ({len(en)} + {len(mn)} chars), NOT linked, NOT approved")
         if not args.apply:
             print("dry run; add --apply")
             return
-        db.add(RulesVersion(campaign_id=campaign.id, version=DRAFT_VERSION, body_en=en, body_mn=mn, created_by_name=owner.name))
-        audit(db, owner, "campaign.rules.add", f"{campaign.slug}: draft rules {DRAFT_VERSION} stored for review (not approved)",
-              entity_type="campaign", entity_id=campaign.id, meta={"version": DRAFT_VERSION, "draft": True})
+        db.add(RulesVersion(campaign_id=campaign.id, version=version, body_en=en, body_mn=mn, created_by_name=owner.name))
+        audit(db, owner, "campaign.rules.add", f"{campaign.slug}: rules {version} stored for the owner's approval (not approved)",
+              entity_type="campaign", entity_id=campaign.id, meta={"version": version, "draft": not args.final})
         db.commit()
         print("stored; the rules_version link and gate approvals are still the owner's decision")
 
