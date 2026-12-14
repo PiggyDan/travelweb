@@ -3,8 +3,11 @@
 import { Trophy } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useHub } from "@/components/admin/admin-shell";
+import {
+  AnnouncementsSection, EntriesSection, JudgesSection, JudgingSection, PrizesSection, RulesSection, Section, WinnersSection, fmt, message, useList,
+} from "@/components/admin/learn-and-win-sections";
 import { Badge, Button, EmptyState, GlassCard, Input, PageHeader, Textarea, useToast } from "@/components/hub/ui";
-import { ApiError, api } from "@/lib/api";
+import { api } from "@/lib/api";
 
 /**
  * Business Hub › Learn & Win campaign administration.
@@ -33,25 +36,10 @@ interface Exam { id: number; courseSlug: string; title: string; status: string; 
 interface Question { id: number; prompt: string; options: string[]; correctIndex: number; points: number; active: boolean }
 interface ExamDetail extends Exam { questions: Question[] }
 interface Verification { id: number; orderReference: string; receivedAt: string; verifiedAt: string; bankTransactionRef: string; amount: string; currency: string; notes: string; verifiedByName: string; voidedAt: string | null; voidReason: string | null }
-interface EntryRow { id: number; studentName: string; studentEmail: string; countryCode: string; status: string; flagged: boolean; paymentDisputed: boolean; paymentVerifiedAt: string | null; examVerifiedAt: string | null; videoVerifiedAt: string | null }
 interface AuditRow { id: number; actorName: string | null; action: string; summary: string; createdAt: string }
 
-function message(err: unknown): string {
-  if (err instanceof ApiError) return Object.values(err.fieldErrors)[0] ?? err.message;
-  return String(err);
-}
 
-const fmt = (iso: string | null | undefined) => (iso ? new Date(iso).toISOString().replace(".000Z", "Z") : "TBD");
 
-function Section({ title, children, note }: { title: string; children: React.ReactNode; note?: string }) {
-  return (
-    <GlassCard className="p-5 sm:p-6">
-      <h2 className="text-lg font-semibold text-white">{title}</h2>
-      {note && <p className="mt-1 text-sm text-[var(--hub-text-3)]">{note}</p>}
-      <div className="mt-4">{children}</div>
-    </GlassCard>
-  );
-}
 
 async function fetchDetail(): Promise<Detail | null> {
   const list = await api<CampaignRow[]>("/hub/campaign");
@@ -100,7 +88,7 @@ export default function LearnAndWinAdmin() {
   return (
     <>
       <PageHeader eyebrow="Education" title={c.name}
-        description="Status, launch gates, eligible courses, exams and payment reconciliation. Enrollment stays closed until every gate is approved by the owner and the server's activation switch is on." />
+        description="Status, launch gates, settings, eligibility, exams, prizes, rules, payments, entries, judges, results, winners and the announcement list. Enrollment stays closed until every gate is approved by the owner and the server's activation switch is on." />
       <div className="grid gap-6">
         <Section title="Status">
           <div className="flex flex-wrap items-center gap-2">
@@ -129,8 +117,14 @@ export default function LearnAndWinAdmin() {
         <CountriesSection base={base} manage={manage} />
         <BundlesSection base={base} manage={manage} />
         <ExamsSection base={base} manage={manage} owner={owner} />
+        <PrizesSection base={base} manage={manage} owner={owner} />
+        <RulesSection base={base} manage={manage} current={c.rulesVersion} />
         {can("education.approve") && <ReconciliationSection base={base} manage={manage} />}
-        <EntriesSection base={base} />
+        <EntriesSection base={base} manage={manage} />
+        {manage && <JudgesSection base={base} manage={manage} />}
+        {manage && <JudgingSection base={base} status={c.status} />}
+        {manage && <WinnersSection base={base} status={c.status} />}
+        <AnnouncementsSection base={base} owner={owner} status={c.status} />
         {can("audit.view") && <AuditSection base={base} />}
       </div>
     </>
@@ -236,21 +230,6 @@ function SettingsSection({ detail, manage, owner, onSave }: { detail: Detail; ma
   );
 }
 
-function useList<T>(path: string): [T[], () => Promise<void>] {
-  const [rows, setRows] = useState<T[]>([]);
-  const toast = useToast();
-  const reload = useCallback(async () => {
-    try {
-      setRows(await api<T[]>(path));
-    } catch (e) {
-      toast(message(e), "critical");
-    }
-  }, [path, toast]);
-  useEffect(() => {
-    api<T[]>(path).then(setRows, (e) => toast(message(e), "critical"));
-  }, [path, toast]);
-  return [rows, reload];
-}
 
 function CountriesSection({ base, manage }: { base: string; manage: boolean }) {
   const [rows, reload] = useList<Country>(`${base}/countries`);
@@ -481,30 +460,6 @@ function ReconciliationSection({ base, manage }: { base: string; manage: boolean
   );
 }
 
-function EntriesSection({ base }: { base: string }) {
-  const [rows] = useList<EntryRow>(`${base}/entries`);
-  return (
-    <Section title="Entries">
-      {rows.length === 0 ? <p className="text-sm text-[var(--hub-text-3)]">No entries.</p> : (
-        <ul className="divide-y divide-white/10 text-sm">
-          {rows.map((e) => (
-            <li key={e.id} className="flex flex-wrap justify-between gap-2 py-2">
-              <span className="text-white">{e.studentName} · {e.studentEmail} · {e.countryCode}</span>
-              <span className="flex gap-2">
-                <Badge tone={e.status === "QUALIFIED" ? "good" : e.status === "DISQUALIFIED" ? "critical" : "neutral"}>{e.status}</Badge>
-                <Badge tone={e.paymentVerifiedAt ? "good" : "neutral"}>payment</Badge>
-                <Badge tone={e.examVerifiedAt ? "good" : "neutral"}>exam</Badge>
-                <Badge tone={e.videoVerifiedAt ? "good" : "neutral"}>video</Badge>
-                {e.flagged && <Badge tone="warn">flagged</Badge>}
-                {e.paymentDisputed && <Badge tone="critical">disputed</Badge>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Section>
-  );
-}
 
 function AuditSection({ base }: { base: string }) {
   const [rows] = useList<AuditRow>(`${base}/audit`);

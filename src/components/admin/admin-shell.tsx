@@ -34,6 +34,7 @@ import {
   ShieldOff,
   GraduationCap,
   Trophy,
+  Gavel,
   ShoppingBag,
   Sparkles,
   UserRound,
@@ -160,6 +161,7 @@ const NAV: NavGroup[] = [
     items: [
       { href: "/admin/education", label: "Course payments", icon: GraduationCap, permission: "education.view" },
       { href: "/admin/learn-and-win", label: "Learn & Win", icon: Trophy, permission: "campaign.view" },
+      { href: "/admin/judging", label: "Judging", icon: Gavel, permission: "campaign.judge" },
     ],
   },
   {
