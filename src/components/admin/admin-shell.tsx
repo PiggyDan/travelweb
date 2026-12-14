@@ -32,6 +32,7 @@ import {
   Settings,
   ShieldOff,
   GraduationCap,
+  Trophy,
   ShoppingBag,
   Sparkles,
   UserRound,
@@ -152,7 +153,10 @@ const NAV: NavGroup[] = [
   },
   {
     label: "Education",
-    items: [{ href: "/admin/education", label: "Course payments", icon: GraduationCap, permission: "education.view" }],
+    items: [
+      { href: "/admin/education", label: "Course payments", icon: GraduationCap, permission: "education.view" },
+      { href: "/admin/learn-and-win", label: "Learn & Win", icon: Trophy, permission: "campaign.view" },
+    ],
   },
   {
     label: "Company",

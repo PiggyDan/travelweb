@@ -42,6 +42,9 @@ CATALOG: dict[str, tuple[str, ...]] = {
     "audit": ("view",),
     "ai": ("use",),
     "education": ("view", "approve", "manage"),  # STEPPEUM Learn orders, payments, enrollments
+    # Learn & Win campaign. Status changes, launch-gate approvals and exam approvals are additionally
+    # OWNER-ONLY (checked in app/routers/campaign.py), so no other role can bypass them.
+    "campaign": ("view", "manage", "judge"),
     "system": ("manage",),
 }
 ALL_PERMISSIONS: frozenset[str] = frozenset(f"{c}.{a}" for c, actions in CATALOG.items() for a in actions)
@@ -117,6 +120,15 @@ ROLES: dict[str, Role] = {
             20,
             "Sees their own tasks and profile and takes part in team chat.",
             _p("tasks.view", "tasks.edit", "chats.view", "chats.create", "products.view", "ai.use"),
+        ),
+        # Learn & Win judges: nothing but judging. No account is created for anyone until the owner
+        # appoints real judges; judging screens arrive in a later phase.
+        Role(
+            "judge",
+            "Campaign judge",
+            10,
+            "Scores the campaign videos assigned to them. Sees no customer, order or staff data.",
+            _p("campaign.judge"),
         ),
     ]
 }

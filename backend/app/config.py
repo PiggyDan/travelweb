@@ -71,6 +71,21 @@ class Settings(BaseSettings):
     fx_live: bool = True
     fx_url: str = "https://www.mongolbank.mn/mn/currency-rate-movement/data"
 
+    # --- Learn & Win campaign (app/campaign/) ---
+    # Hard kill switch: while false, NO campaign can move to ENROLLMENT_OPEN, whatever is approved in the
+    # database. Set it to true only on the owner's explicit instruction to activate a campaign.
+    campaign_enrollment_activation: bool = False
+    # LOCAL DEVELOPMENT ONLY: lets the owner view a DRAFT campaign's public page and tracker. It only shows
+    # pages (entries, exams and uploads stay refused) and is ignored whenever COOKIE_SECURE is true (production).
+    campaign_local_preview: bool = False
+    # Cloudflare R2 private bucket for campaign videos. Unset = uploads impossible.
+    campaign_r2_account_id: str | None = None
+    campaign_r2_access_key_id: str | None = None
+    campaign_r2_secret_access_key: str | None = None
+    campaign_r2_bucket: str | None = None
+    campaign_upload_url_ttl: int = 900  # seconds a browser has to start its PUT
+    campaign_view_url_ttl: int = 300  # seconds a reviewer's signed view link works
+
     @property
     def mail_enabled(self) -> bool:
         return bool(self.brevo_api_key)

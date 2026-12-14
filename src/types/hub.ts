@@ -1,6 +1,6 @@
 /** Wire types for the Business Hub API (backend/app/routers/hub_*.py). camelCase, as the API sends them. */
 
-export type RoleKey = "owner" | "administrator" | "manager" | "sales" | "support" | "employee";
+export type RoleKey = "owner" | "administrator" | "manager" | "sales" | "support" | "employee" | "judge";
 export type Priority = "low" | "normal" | "high" | "urgent";
 
 export interface Person {
