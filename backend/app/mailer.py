@@ -17,21 +17,23 @@ log = logging.getLogger("steppeum.mail")
 _API = "https://api.brevo.com/v3/smtp/email"
 
 
-def send_email(to_email: str, to_name: str, subject: str, paragraphs: list[str], *, button: tuple[str, str] | None = None) -> bool:
-    """Send a plain, branded email. `paragraphs` are plain text (escaped); `button` is (label, url)."""
+def send_email(to_email: str, to_name: str, subject: str, paragraphs: list[str], *, button: tuple[str, str] | None = None,
+               footer: str | None = None, tag: str = "account") -> bool:
+    """Send a plain, branded email. `paragraphs` are plain text (escaped); `button` is (label, url); `footer`
+    replaces the default security-email footer (plain text, escaped)."""
     settings = get_settings()
     if not settings.mail_enabled:
         log.info("Email not configured; skipped an email to %s", _mask(to_email))
         return False
-    html = _render(paragraphs, button)
-    text = "\n\n".join(paragraphs + ([f"{button[0]}: {button[1]}"] if button else []))
+    html = _render(paragraphs, button, footer)
+    text = "\n\n".join(paragraphs + ([f"{button[0]}: {button[1]}"] if button else []) + ([footer] if footer else []))
     body = {
         "sender": {"email": settings.mail_from_email, "name": settings.mail_from_name},
         "to": [{"email": to_email, "name": to_name[:70] or to_email}],
         "subject": subject,
         "htmlContent": html,
         "textContent": text,
-        "tags": ["account"],
+        "tags": [tag],
     }
     request = urllib.request.Request(
         _API,
@@ -56,13 +58,16 @@ def send_email(to_email: str, to_name: str, subject: str, paragraphs: list[str],
         return False
 
 
+_SECURITY_FOOTER = "This is an automatic security email. If you didn&#x27;t expect it, please contact us through steppeum.com."
+
+
 def _mask(address: str) -> str:
     """j***@gmail.com — enough to tell accounts apart in logs without writing the address out."""
     local, _, domain = address.partition("@")
     return f"{local[:1]}***@{domain}" if domain else f"{local[:1]}*** (not an email address)"
 
 
-def _render(paragraphs: list[str], button: tuple[str, str] | None) -> str:
+def _render(paragraphs: list[str], button: tuple[str, str] | None, footer: str | None = None) -> str:
     blocks = "".join(f'<p style="margin:0 0 16px;line-height:1.55">{escape(p)}</p>' for p in paragraphs)
     if button:
         label, url = button
@@ -74,6 +79,5 @@ def _render(paragraphs: list[str], button: tuple[str, str] | None) -> str:
         '<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d2430;max-width:520px;margin:0 auto;padding:24px">'
         '<p style="font-weight:700;letter-spacing:.12em;color:#9a6a3a;margin:0 0 24px">STEPPEUM</p>'
         f"{blocks}"
-        '<p style="margin:32px 0 0;color:#6b7280;font-size:13px">This is an automatic security email. '
-        "If you didn't expect it, please contact us through steppeum.com.</p></div>"
+        f'<p style="margin:32px 0 0;color:#6b7280;font-size:13px">{escape(footer) if footer else _SECURITY_FOOTER}</p></div>'
     )

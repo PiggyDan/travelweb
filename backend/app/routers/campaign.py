@@ -14,13 +14,13 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from pydantic import Field, StringConstraints, field_validator
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
+from pydantic import EmailStr, Field, StringConstraints, field_validator
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.audit import audit, client_ip
-from app.campaign import storage
+from app.campaign import notify, storage
 from app.campaign.models import (
     Campaign,
     CampaignCountry,
@@ -194,12 +194,15 @@ def my_tracker(slug: str, student: Student = Depends(current_student), db: Sessi
 
 
 @student_router.post("/{slug}/entry", response_model=TrackerOut, status_code=status.HTTP_201_CREATED)
-def enter(slug: str, payload: EntryIn, request: Request, student: Student = Depends(current_student),
+def enter(slug: str, payload: EntryIn, request: Request, background: BackgroundTasks, student: Student = Depends(current_student),
           db: Session = Depends(get_db)) -> TrackerOut:
     campaign = _campaign_by_slug(db, slug)
     create_entry(db, campaign, student, country_code=payload.country_code, date_of_birth=payload.date_of_birth,
                  consents=set(payload.consents), ip=client_ip(request), at=now())
     db.commit()
+    background.add_task(notify.send, student.email, student.name, student.locale, notify.entry_received(
+        student.name, student.locale, pass_percent=campaign.exam_pass_percent, min_s=campaign.video_min_seconds,
+        max_s=campaign.video_max_seconds, video_deadline=aware(campaign.video_deadline)))
     return _tracker(db, campaign, student)
 
 
@@ -258,14 +261,19 @@ class AnswersIn(ApiModel):
 
 
 @student_router.post("/{slug}/attempts/{attempt_id}/submit", response_model=AttemptOut)
-def submit_exam(slug: str, attempt_id: int, payload: AnswersIn, student: Student = Depends(current_student),
-                db: Session = Depends(get_db)) -> AttemptOut:
+def submit_exam(slug: str, attempt_id: int, payload: AnswersIn, background: BackgroundTasks,
+                student: Student = Depends(current_student), db: Session = Depends(get_db)) -> AttemptOut:
     campaign = _campaign_by_slug(db, slug)
     attempt = submit_attempt(db, _own_attempt(db, campaign, student, attempt_id), payload.answers, now())
     entry = db.get(Entry, attempt.entry_id)
     evaluate_entry(db, campaign, entry)
     db.commit()
-    return _attempt_out(db, attempt)
+    out = _attempt_out(db, attempt)
+    if out.score is not None and out.max_score:
+        background.add_task(notify.send, student.email, student.name, student.locale, notify.exam_result(
+            student.name, student.locale, course=out.course_slug, score=out.score, max_score=out.max_score,
+            passed=bool(out.passed), pass_percent=campaign.exam_pass_percent))
+    return out
 
 
 # --- Video ---------------------------------------------------------------------------------------
@@ -340,7 +348,8 @@ def _discard(key: str) -> None:
 
 
 @student_router.post("/{slug}/video/{submission_id}/complete", response_model=TrackerOut)
-def video_complete(slug: str, submission_id: int, student: Student = Depends(current_student), db: Session = Depends(get_db)) -> TrackerOut:
+def video_complete(slug: str, submission_id: int, background: BackgroundTasks, student: Student = Depends(current_student),
+                   db: Session = Depends(get_db)) -> TrackerOut:
     campaign = _campaign_by_slug(db, slug)
     entry = _entry_or_404(db, campaign, student)
     sub = db.get(Submission, submission_id)
@@ -389,7 +398,10 @@ def video_complete(slug: str, submission_id: int, student: Student = Depends(cur
     db.commit()
     if problem:
         raise HTTPException(422, problem)
-    return _tracker(db, campaign, student)
+    out = _tracker(db, campaign, student)
+    background.add_task(notify.send, student.email, student.name, student.locale,
+                        notify.video_received(student.name, student.locale, qualified=bool(out.entry and out.entry.get("qualified"))))
+    return out
 
 
 # === Staff API =====================================================================================
@@ -1692,7 +1704,7 @@ def list_winners(campaign_id: int, _: Staff = Depends(require("campaign.manage")
 
 
 @hub_router.post("/{campaign_id}/winners/select", response_model=list[WinnerOut])
-def choose_winners(campaign_id: int, request: Request, staff: Staff = Depends(require("campaign.manage")),
+def choose_winners(campaign_id: int, request: Request, background: BackgroundTasks, staff: Staff = Depends(require("campaign.manage")),
                    db: Session = Depends(get_db)) -> list[WinnerOut]:
     owner_only(staff)
     campaign = _campaign(db, campaign_id)
@@ -1702,6 +1714,10 @@ def choose_winners(campaign_id: int, request: Request, staff: Staff = Depends(re
     audit(db, staff.user, "campaign.winners.select", f"{campaign.slug}: provisional winners and reserves recorded", entity_type="campaign",
           entity_id=campaign.id, request=request, meta={"entries": [w.entry_id for w in rows]})
     db.commit()
+    for w in rows:
+        if w.status is WinnerStatus.RESERVE:
+            st = db.get(Student, db.get(Entry, w.entry_id).student_id)
+            background.add_task(notify.send, st.email, st.name, st.locale, notify.reserve_notice(st.name, st.locale, rank=w.rank))
     return _winners(db, campaign)
 
 
@@ -1712,8 +1728,8 @@ class WinnerActionIn(ApiModel):
 
 
 @hub_router.post("/winners/{winner_id}/action", response_model=list[WinnerOut])
-def act_on_winner(winner_id: int, payload: WinnerActionIn, request: Request, staff: Staff = Depends(require("campaign.manage")),
-                  db: Session = Depends(get_db)) -> list[WinnerOut]:
+def act_on_winner(winner_id: int, payload: WinnerActionIn, request: Request, background: BackgroundTasks,
+                  staff: Staff = Depends(require("campaign.manage")), db: Session = Depends(get_db)) -> list[WinnerOut]:
     winner = db.get(Winner, winner_id)
     if winner is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Winner not found.")
@@ -1729,6 +1745,12 @@ def act_on_winner(winner_id: int, payload: WinnerActionIn, request: Request, sta
           entity_id=winner.id, request=request,
           meta={"previous": previous.value, "new": winner.status.value, "notes": payload.notes, "promoted": promoted.id if promoted else None})
     db.commit()
+    if payload.action == "contact" and winner.status is WinnerStatus.CONTACTED:
+        st = db.get(Student, db.get(Entry, winner.entry_id).student_id)
+        prize = db.scalar(select(Prize).where(Prize.campaign_id == campaign.id, Prize.position == winner.prize_position))
+        title = (prize.title_mn if st.locale == "mn" else prize.title_en) if prize else ""
+        background.add_task(notify.send, st.email, st.name, st.locale, notify.winner_contact(
+            st.name, st.locale, position=winner.prize_position, prize_title=title, due=aware(winner.response_due_at)))
     return _winners(db, campaign)
 
 
@@ -1753,3 +1775,139 @@ def set_fulfilment(winner_id: int, payload: FulfilmentIn, request: Request, staf
           meta={"previous": previous.value, "new": payload.status.value, "notes": payload.notes})
     db.commit()
     return _winners(db, campaign)
+
+
+# === Announcements: double opt-in subscribers and the launch email ==================================
+
+from app.campaign.models import AnnouncementSend, Subscriber  # noqa: E402
+from app.journey.ratelimit import SlidingWindow, too_many  # noqa: E402
+
+_subscribe_limiter = SlidingWindow(limit=8, window=3600)
+CONSENT_TEXT = {
+    "en": "Email me news about STEPPEUM Learn & Win. I can unsubscribe at any time.",
+    "mn": "STEPPEUM Learn & Win-ийн мэдээг надад и-мэйлээр илгээнэ үү. Би хүссэн үедээ цуцалж болно.",
+}
+
+
+class SubscribeIn(ApiModel):
+    email: EmailStr
+    locale: Literal["en", "mn"] = "en"
+    consent: Literal[True]  # the visitor ticked the box; nothing is sent without it
+
+
+class TokenIn(ApiModel):
+    token: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{20,64}$")]
+
+
+@student_router.post("/{slug}/subscribe", status_code=status.HTTP_202_ACCEPTED)
+def subscribe(slug: str, payload: SubscribeIn, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
+    """Always answers the same way, so it can't be used to learn who has subscribed."""
+    campaign = _campaign_by_slug(db, slug)
+    ip = client_ip(request)
+    wait = _subscribe_limiter.hit(ip or "unknown")
+    if wait is not None:
+        raise too_many("Too many requests. Please try again later.", wait)
+    email = str(payload.email).strip().lower()
+    row = db.scalar(select(Subscriber).where(Subscriber.campaign_id == campaign.id, Subscriber.email == email))
+    if row is not None and row.confirmed_at and not row.unsubscribed_at:
+        return {"status": "check_email"}
+    if row is None:
+        row = Subscriber(campaign_id=campaign.id, email=email)
+        db.add(row)
+    row.locale, row.token, row.created_ip = payload.locale, secrets.token_urlsafe(32), ip
+    row.consent_text, row.confirmed_at, row.unsubscribed_at, row.created_at = CONSENT_TEXT[payload.locale], None, None, now()
+    db.commit()
+    background.add_task(notify.send, email, email, payload.locale, notify.confirm_subscription(payload.locale, row.token),
+                        tag="campaign-optin")
+    return {"status": "check_email"}
+
+
+def _subscriber(db: Session, slug: str, token: str) -> Subscriber:
+    campaign = _campaign_by_slug(db, slug)
+    row = db.scalar(select(Subscriber).where(Subscriber.campaign_id == campaign.id, Subscriber.token == token))
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "This link is no longer valid.")
+    return row
+
+
+@student_router.post("/{slug}/subscribe/confirm")
+def confirm_subscribe(slug: str, payload: TokenIn, db: Session = Depends(get_db)) -> dict:
+    row = _subscriber(db, slug, payload.token)
+    if row.unsubscribed_at:
+        raise HTTPException(status.HTTP_409_CONFLICT, "You unsubscribed. Sign up again to receive news.")
+    row.confirmed_at = row.confirmed_at or now()
+    db.commit()
+    return {"status": "confirmed"}
+
+
+@student_router.post("/{slug}/subscribe/unsubscribe")
+def unsubscribe(slug: str, payload: TokenIn, db: Session = Depends(get_db)) -> dict:
+    row = _subscriber(db, slug, payload.token)
+    row.unsubscribed_at = row.unsubscribed_at or now()
+    db.commit()
+    return {"status": "unsubscribed"}
+
+
+class SubscribersOut(ApiModel):
+    pending: int
+    confirmed: int
+    unsubscribed: int
+    sends: list[dict]
+
+
+@hub_router.get("/{campaign_id}/subscribers", response_model=SubscribersOut)
+def subscriber_counts(campaign_id: int, _: Staff = Depends(require("campaign.view")), db: Session = Depends(get_db)) -> SubscribersOut:
+    campaign = _campaign(db, campaign_id)
+    rows = list(db.scalars(select(Subscriber).where(Subscriber.campaign_id == campaign.id)))
+    sends = [{"kind": s.kind, "sentBy": s.sent_by_name, "at": iso(s.created_at), "recipients": s.recipients}
+             for s in db.scalars(select(AnnouncementSend).where(AnnouncementSend.campaign_id == campaign.id))]
+    return SubscribersOut(pending=sum(1 for r in rows if not r.confirmed_at and not r.unsubscribed_at),
+                          confirmed=sum(1 for r in rows if r.confirmed_at and not r.unsubscribed_at),
+                          unsubscribed=sum(1 for r in rows if r.unsubscribed_at), sends=sends)
+
+
+class AnnounceIn(ApiModel):
+    kind: Literal["launch"] = "launch"
+    test: bool = False  # True: send only to the owner's own address, to check delivery and wording
+
+
+def _send_launch(recipients: list[tuple[str, str, str]], send_id: int) -> None:
+    from app.db import SessionLocal
+
+    ok = sum(1 for email, locale, token in recipients
+             if notify.send(email, email, locale, notify.launch_announcement(locale, token), tag="campaign-announcement"))
+    with SessionLocal() as db:
+        row = db.get(AnnouncementSend, send_id)
+        if row:
+            row.delivered_to_api = ok
+            db.commit()
+
+
+@hub_router.post("/{campaign_id}/announce")
+def announce(campaign_id: int, payload: AnnounceIn, request: Request, background: BackgroundTasks,
+             staff: Staff = Depends(require("campaign.manage")), db: Session = Depends(get_db)) -> dict:
+    """Owner only. The launch email goes once, only to confirmed subscribers, only while entries are open."""
+    owner_only(staff)
+    campaign = _campaign(db, campaign_id)
+    if payload.test:
+        sent = [notify.send(staff.user.email, staff.user.name, loc, notify.launch_announcement(loc, "preview-only-token-00000"),
+                            tag="campaign-test") for loc in ("en", "mn")]
+        audit(db, staff.user, "campaign.announce.test", f"{campaign.slug}: test announcement to the owner", entity_type="campaign",
+              entity_id=campaign.id, request=request, meta={"accepted": sent})
+        db.commit()
+        return {"test": True, "acceptedByMailService": sent}
+    if campaign.status is not CampaignStatus.ENROLLMENT_OPEN:
+        raise HTTPException(status.HTTP_409_CONFLICT, "The launch email can be sent only while entries are open.")
+    if db.scalar(select(AnnouncementSend.id).where(AnnouncementSend.campaign_id == campaign.id, AnnouncementSend.kind == payload.kind)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "The launch email has already been sent.")
+    rows = list(db.scalars(select(Subscriber).where(Subscriber.campaign_id == campaign.id, Subscriber.confirmed_at.is_not(None),
+                                                    Subscriber.unsubscribed_at.is_(None))))
+    send = AnnouncementSend(campaign_id=campaign.id, kind=payload.kind, sent_by_name=staff.user.name, recipients=len(rows))
+    db.add(send)
+    for r in rows:
+        r.last_sent_kind = payload.kind
+    audit(db, staff.user, "campaign.announce", f"{campaign.slug}: launch email to {len(rows)} confirmed subscribers",
+          entity_type="campaign", entity_id=campaign.id, request=request, meta={"kind": payload.kind, "recipients": len(rows)})
+    db.commit()
+    background.add_task(_send_launch, [(r.email, r.locale, r.token) for r in rows], send.id)
+    return {"test": False, "recipients": len(rows)}

@@ -458,3 +458,38 @@ class Winner(Base):
     fulfilment_notes: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class Subscriber(Base):
+    """Someone who asked to hear about a campaign (double opt-in). Only confirmed, not-unsubscribed rows
+    ever receive announcements; the token is used for both the confirmation and the unsubscribe link."""
+
+    __tablename__ = "campaign_subscribers"
+    __table_args__ = (UniqueConstraint("campaign_id", "email"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(ForeignKey("campaign_campaigns.id"), index=True)
+    email: Mapped[str] = mapped_column(String(254))
+    locale: Mapped[str] = mapped_column(String(5), default="en")
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    consent_text: Mapped[str] = mapped_column(String(500))
+    created_ip: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    unsubscribed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_sent_kind: Mapped[str | None] = mapped_column(String(40))  # e.g. "launch": never sent twice
+
+
+class AnnouncementSend(Base):
+    """One owner-triggered announcement email run (counts only; recipients are the subscribers)."""
+
+    __tablename__ = "campaign_announcement_sends"
+    __table_args__ = (UniqueConstraint("campaign_id", "kind"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(ForeignKey("campaign_campaigns.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(40))
+    sent_by_name: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    recipients: Mapped[int] = mapped_column(Integer, default=0)
+    delivered_to_api: Mapped[int] = mapped_column(Integer, default=0)

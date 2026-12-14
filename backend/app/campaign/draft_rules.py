@@ -1,0 +1,285 @@
+"""Draft official rules for Learn & Win 2027 (English + Mongolian), for owner and legal review.
+
+Storing a rules version never approves it: the campaign's rules_version link and the 'official_rules',
+'privacy_consent' and 'legal_review' gates are separate owner actions. Everything not decided yet is
+marked «OWNER DECISION» in the text; no date, country, value or supplier is invented here.
+
+    python -m app.campaign.draft_rules --owner-id 2            # dry run: shows what would be stored
+    python -m app.campaign.draft_rules --owner-id 2 --apply    # stores version DRAFT_VERSION (insert-only)
+"""
+
+from __future__ import annotations
+
+import argparse
+
+DRAFT_VERSION = "2027-draft-1"
+
+BODY_EN = """STEPPEUM LEARN & WIN 2027 — OFFICIAL RULES (DRAFT {version}, NOT YET APPROVED)
+
+This draft has not been approved and has not had a legal review. It does not take effect until the
+organiser publishes an approved version on learn.steppeum.com. Items marked «OWNER DECISION» are not decided.
+
+1. ORGANISER
+Learn & Win 2027 ("the Competition") is organised by STEPPEUM («OWNER DECISION: registered legal name,
+registration number and address of the organising company»), Ulaanbaatar, Mongolia ("we", "us").
+
+2. WHAT THE COMPETITION IS
+The Competition is a competition of skill. Prizes are awarded only on the scores given by a judging panel
+to the videos of qualified entrants under section 8. There is no draw and no element of chance.
+
+3. WHO CAN ENTER
+3.1 You must be at least 18 years old on the day you enter. (Proposed: adults only, so no parental
+    consent process is needed. «OWNER DECISION: confirm 18+».)
+3.2 You must live in a country listed as eligible on the Competition page when you enter. The list is
+    «OWNER DECISION». Proposed exclusions: countries under comprehensive international sanctions, and
+    places where paid-entry competitions need a licence, registration or notarisation we have not obtained
+    (for example Italy, Brazil and the Canadian province of Quebec) — to be confirmed by legal review.
+3.3 Employees, contractors and judges of STEPPEUM, their immediate families and members of their
+    households may not enter.
+3.4 One entry per person. Entries made through several accounts, false details or automated means are
+    disqualified.
+
+4. HOW TO TAKE PART
+4.1 Create a free STEPPEUM Learn account and register for the Competition on the Competition page,
+    giving your country of residence and date of birth and accepting these rules and the privacy notice.
+4.2 Buy one of the eligible courses or bundles listed on the Competition page during the enrolment
+    period. Card payments count from the time the card processor confirms them; bank transfers count from
+    the time our bank records the money as received. Refunded, charged-back or disputed payments do not count.
+4.3 Pass the final exam of the eligible course with at least {pass_percent}%. The exam is taken online, is
+    timed and has a limited number of attempts shown before you start. Answers are marked by our server.
+4.4 Upload one video of {min_s} to {max_s} seconds (MP4 or MOV) in which you speak in the language you studied
+    and talk about Mongolia or what you learned. It must be your own work, show you speaking, and must not
+    include other people without their permission, music or images you have no right to use, or anything
+    unlawful, hateful or sexual.
+4.5 All steps must be completed before the deadlines on the Competition page: enrolment closes «OWNER
+    DECISION: date»; exams close «OWNER DECISION: date»; videos close «OWNER DECISION: date». All times are
+    Ulaanbaatar time (UTC+8).
+
+5. COST
+Buying an eligible course is a condition of entry. The course is a normal purchase with its normal content;
+you pay nothing extra to enter. The course price is not refunded because you do not win.
+«LEGAL REVIEW REQUIRED: whether a purchase-required competition of skill is permitted in each eligible country.»
+
+6. PRIZES
+Three prizes are offered, one for each of the three highest-ranked qualified entrants. Each prize, what it
+includes and what it excludes, are listed on the Competition page and form part of these rules:
+  Prize 1 — «OWNER DECISION: title, inclusions, exclusions, approximate value»
+  Prize 2 — «OWNER DECISION»
+  Prize 3 — «OWNER DECISION»
+Unless the prize description says otherwise: travel must be taken within the period stated in the prize
+description; the winner is responsible for passports, visas, travel insurance and personal expenses;
+prizes cannot be exchanged for cash or transferred; we may substitute a prize of equal or greater value if
+a component becomes unavailable for reasons outside our control.
+
+7. QUALIFICATION CHECK
+An entry is "qualified" only when our records show: a verified eligible purchase in the enrolment period,
+a passed final exam, a valid video before the deadline, and the required consents. Progress reported by
+your browser is not proof of learning and is not used for qualification.
+
+8. JUDGING
+8.1 A panel of three judges and at least one reserve judge, each of whom has signed a conflict-of-interest
+    declaration, scores every qualified video. Judges do not see entrants' names, emails or other identifying
+    details beyond what appears in the video.
+8.2 Criteria (0–100 each): language accuracy for the level studied, pronunciation, creativity, and
+    cultural curiosity. The weights are shown on the Competition page before entries open.
+8.3 Scores are final once given and cannot be changed by staff. A judge with a conflict must recuse; a
+    reserve judge then scores instead.
+8.4 Ties are broken by the language accuracy score, then pronunciation, then a score from a reserve judge.
+
+9. WINNERS
+9.1 The three highest-ranked qualified entrants are provisional winners; the next ranked entrants are reserves.
+9.2 We contact provisional winners by the email on their account. A winner must reply within 14 days
+    and pass verification of identity, age, country of residence and entry. Otherwise the prize passes to
+    the highest-ranked reserve.
+9.3 Winners are announced on the Competition page on «OWNER DECISION: date». We publish only the first name
+    and country of winners who agreed to publicity; otherwise only the country.
+
+10. VIDEOS AND YOUR RIGHTS
+You keep ownership of your video. By uploading it you allow STEPPEUM to store it and show it to the judges
+and to staff who check entries, for the purposes of the Competition only. We publish or share a video
+publicly only if you separately agree to publicity, and you can withdraw that agreement at any time for
+future use.
+
+11. PRIVACY NOTICE
+11.1 We process: your account details (name, email), country of residence, date of birth, purchase and
+     payment records, exam answers and results, your video and its technical details, consents, and records
+     of judging. We use them to run the Competition, check eligibility, prevent fraud, award prizes and meet
+     legal obligations.
+11.2 Videos are kept in private storage, are never publicly linked, and are viewable only through
+     short-lived signed links by judges and authorised staff. Every view is recorded.
+11.3 Retention: videos of entrants who do not win are deleted within 90 days after the winners are
+     announced; winners' records are kept for as long as needed to arrange the prize and meet accounting
+     and legal obligations. «OWNER DECISION: confirm periods.»
+11.4 You can ask to see, correct or delete your data, or withdraw from the Competition, through
+     steppeum.com. Withdrawing ends your entry.
+11.5 Email providers and storage providers we use: Brevo (email), Cloudflare R2 (video storage), and our
+     payment processors. «LEGAL REVIEW: data transfer wording for entrants' countries.»
+
+12. FAIRNESS AND DISQUALIFICATION
+We may disqualify entries that break these rules, use another person's work, use AI or editing to fake the
+speaker's own speech, or try to interfere with the exam, the judging or other entrants. Disqualification
+decisions are recorded and can be disputed once through steppeum.com within 14 days.
+
+13. CHANGES AND CANCELLATION
+We change these rules only by publishing a new version; changes never apply retroactively against
+entrants. If the Competition must be suspended or cancelled for reasons outside our control, we announce it
+on the Competition page. «LEGAL REVIEW: what entrants receive if the Competition is cancelled.»
+
+14. LIABILITY AND LAW
+Nothing in these rules limits rights you have by law. These rules are governed by the laws of Mongolia.
+«LEGAL REVIEW REQUIRED.»
+
+15. CONTACT
+Questions about the Competition: through steppeum.com. «OWNER DECISION: contact email for the Competition.»
+"""
+
+BODY_MN = """STEPPEUM LEARN & WIN 2027 — АЛБАН ЁСНЫ ДҮРЭМ (ТӨСӨЛ {version}, ХАРААХАН БАТЛАГДААГҮЙ)
+
+Энэ төсөл батлагдаагүй бөгөөд хуулийн хяналт хийгдээгүй. Зохион байгуулагч батлагдсан хувилбарыг
+learn.steppeum.com дээр нийтэлтэл хүчин төгөлдөр болохгүй. «ЭЗНИЙ ШИЙДВЭР» гэж тэмдэглэсэн зүйлс шийдэгдээгүй.
+
+1. ЗОХИОН БАЙГУУЛАГЧ
+Learn & Win 2027 («Тэмцээн»)-ийг STEPPEUM («ЭЗНИЙ ШИЙДВЭР: компанийн бүртгэлтэй нэр, регистрийн дугаар,
+хаяг»), Улаанбаатар, Монгол Улс («бид») зохион байгуулна.
+
+2. ТЭМЦЭЭНИЙ МӨН ЧАНАР
+Энэ бол ур чадварын тэмцээн. Шагналыг зөвхөн 8-р зүйлийн дагуу шүүгчдийн зөвлөл эрх авсан оролцогчдын
+видеонд өгсөн оноогоор олгоно. Сугалаа, азын элемент байхгүй.
+
+3. ХЭН ОРОЛЦОХ ВЭ
+3.1 Бүртгүүлэх өдөр 18 нас хүрсэн байх. (Санал: зөвхөн насанд хүрэгчид. «ЭЗНИЙ ШИЙДВЭР: 18+ эсэхийг батлах».)
+3.2 Бүртгүүлэх үедээ Тэмцээний хуудсанд эрхтэй гэж жагсаасан улсад оршин суудаг байх. Жагсаалт нь
+    «ЭЗНИЙ ШИЙДВЭР». Санал болгож буй хасалт: олон улсын бүрэн хориг арга хэмжээнд байгаа улсууд, мөн
+    төлбөртэй тэмцээнд тусгай зөвшөөрөл, бүртгэл, нотариат шаарддаг газрууд (жишээ нь Итали, Бразил,
+    Канадын Квебек муж) — хуулийн хяналтаар батлагдана.
+3.3 STEPPEUM-ийн ажилтан, гэрээт ажилтан, шүүгчид болон тэдний гэр бүлийн гишүүд оролцох эрхгүй.
+3.4 Нэг хүн нэг удаа оролцоно. Олон бүртгэл, худал мэдээлэл, автомат хэрэгслээр оролцвол хасагдана.
+
+4. ХЭРХЭН ОРОЛЦОХ ВЭ
+4.1 STEPPEUM Learn-д үнэгүй бүртгэл үүсгэж, Тэмцээний хуудсанд оршин суугаа улс, төрсөн огноогоо
+    оруулан энэ дүрэм болон нууцлалын мэдэгдлийг хүлээн зөвшөөрч бүртгүүлнэ.
+4.2 Бүртгэлийн хугацаанд Тэмцээний хуудсанд жагсаасан эрхтэй курс эсвэл багцыг худалдан авна. Картын
+    төлбөрийг картын үйлчилгээ баталгаажуулсан цагаас, банкны шилжүүлгийг манай банк хүлээн авсан цагаас
+    тооцно. Буцаагдсан, маргаантай төлбөр тооцогдохгүй.
+4.3 Эрхтэй курсийн эцсийн шалгалтад {pass_percent}%-иас дээш оноо авна. Шалгалт онлайн, хугацаатай,
+    оролдлогын тоо хязгаартай; хариултыг манай сервер шалгана.
+4.4 Сурсан хэлээрээ Монголын тухай эсвэл юу сурснаа ярьсан {min_s}–{max_s} секундын нэг видео (MP4 эсвэл MOV)
+    илгээнэ. Видео нь таны өөрийн бүтээл байх, таныг ярьж буйг харуулах; бусдыг зөвшөөрөлгүйгээр, эрхгүй
+    хөгжим, зураг, хууль бус, үзэн ядалт, бэлгийн агуулга оруулж болохгүй.
+4.5 Бүх алхмыг Тэмцээний хуудсанд заасан хугацаанд гүйцэтгэнэ: бүртгэл хаагдах «ЭЗНИЙ ШИЙДВЭР»,
+    шалгалт хаагдах «ЭЗНИЙ ШИЙДВЭР», видео хаагдах «ЭЗНИЙ ШИЙДВЭР». Бүх цаг Улаанбаатарын цагаар (UTC+8).
+
+5. ЗАРДАЛ
+Эрхтэй курс худалдан авах нь оролцох нөхцөл. Курс нь ердийн худалдан авалт бөгөөд оролцохын тулд нэмэлт
+төлбөр төлөхгүй. Шагнал авахгүй бол курсийн төлбөр буцаагдахгүй.
+«ХУУЛИЙН ХЯНАЛТ ШААРДЛАГАТАЙ: худалдан авалт шаардсан ур чадварын тэмцээн эрхтэй улс бүрт зөвшөөрөгдөх эсэх.»
+
+6. ШАГНАЛ
+Хамгийн өндөр байр эзэлсэн гурван эрхтэй оролцогч тус бүрт нэг шагнал олгоно. Шагнал бүр, түүнд юу багтах,
+багтахгүй нь Тэмцээний хуудсанд жагсагдах ба энэ дүрмийн нэг хэсэг болно:
+  1-р шагнал — «ЭЗНИЙ ШИЙДВЭР: нэр, багтах зүйл, багтахгүй зүйл, ойролцоо үнэ цэнэ»
+  2-р шагнал — «ЭЗНИЙ ШИЙДВЭР»
+  3-р шагнал — «ЭЗНИЙ ШИЙДВЭР»
+Шагналын тайлбарт өөрөөр заагаагүй бол: аяллыг заасан хугацаанд хийнэ; паспорт, виз, аяллын даатгал,
+хувийн зардлыг ялагч хариуцна; шагналыг бэлэн мөнгөөр солих, бусдад шилжүүлэх боломжгүй; бидний хяналтаас
+гадуурх шалтгаанаар бүрэлдэхүүн боломжгүй болбол ижил буюу илүү үнэ цэнэтэйгээр сольж болно.
+
+7. ЭРХ АВАХ ШАЛГАЛТ
+Манай бүртгэлд: бүртгэлийн хугацаанд баталгаажсан эрхтэй худалдан авалт, тэнцсэн эцсийн шалгалт,
+хугацаандаа илгээсэн хүчинтэй видео, шаардлагатай зөвшөөрлүүд байвал л «эрх авсан» гэж тооцно. Хөтчөөс
+мэдээлсэн явц нь суралцсаны нотолгоо биш тул тооцохгүй.
+
+8. ШҮҮЛТ
+8.1 Ашиг сонирхлын зөрчилгүй гэдгээ мэдүүлж гарын үсэг зурсан гурван шүүгч, дор хаяж нэг нөөц шүүгч
+    эрх авсан бүх видеог дүгнэнэ. Шүүгчид оролцогчийн нэр, и-мэйл зэрэг мэдээллийг харахгүй.
+8.2 Шалгуур (тус бүр 0–100): сурсан түвшиндээ тохирох хэлний зөв байдал, дуудлага, бүтээлч байдал,
+    соёлын сониуч зан. Жинг бүртгэл нээгдэхээс өмнө Тэмцээний хуудсанд зарлана.
+8.3 Өгсөн оноо эцсийнх бөгөөд ажилтнууд өөрчлөх боломжгүй. Зөрчилтэй шүүгч татгалзаж, нөөц шүүгч оронд нь дүгнэнэ.
+8.4 Тэнцсэн тохиолдолд хэлний зөв байдлын оноо, дараа нь дуудлага, дараа нь нөөц шүүгчийн оноогоор шийднэ.
+
+9. ЯЛАГЧИД
+9.1 Хамгийн өндөр байр эзэлсэн гурван эрхтэй оролцогч урьдчилсан ялагч, дараагийнх нь нөөц болно.
+9.2 Урьдчилсан ялагчтай бүртгэлийн и-мэйлээр холбогдоно. Ялагч 14 хоногийн дотор хариулж, хэн болох,
+    нас, оршин суугаа улс, оролцоог шалгуулна. Эс бөгөөс шагнал хамгийн өндөр байртай нөөцөд шилжинэ.
+9.3 Ялагчдыг «ЭЗНИЙ ШИЙДВЭР: огноо»-нд Тэмцээний хуудсанд зарлана. Олон нийтэд зарлахыг зөвшөөрсөн бол
+    нэр, улсыг, эс бөгөөс зөвхөн улсыг нийтэлнэ.
+
+10. ВИДЕО БА ТАНЫ ЭРХ
+Видеоны өмчлөгч нь та хэвээр байна. Илгээснээр STEPPEUM-д видеог хадгалж, зөвхөн Тэмцээний зорилгоор
+шүүгчид болон оролцоог шалгах ажилтнуудад үзүүлэх зөвшөөрөл өгнө. Та тусад нь зөвшөөрсөн тохиолдолд л
+видеог олон нийтэд нийтэлнэ; энэ зөвшөөрлөө хүссэн үедээ цуцалж болно.
+
+11. НУУЦЛАЛЫН МЭДЭГДЭЛ
+11.1 Бид таны бүртгэлийн мэдээлэл (нэр, и-мэйл), оршин суугаа улс, төрсөн огноо, худалдан авалт ба
+     төлбөрийн бүртгэл, шалгалтын хариулт ба дүн, видео ба түүний техникийн мэдээлэл, зөвшөөрөл, шүүлтийн
+     бүртгэлийг Тэмцээнийг зохион байгуулах, эрхийг шалгах, залилангаас сэргийлэх, шагнал олгох, хуулийн
+     үүргээ биелүүлэх зорилгоор боловсруулна.
+11.2 Видеог хаалттай хадгалалтад хадгалж, олон нийтэд холбоос өгөхгүй; зөвхөн шүүгч, эрх бүхий ажилтан
+     богино хугацааны гарын үсэгтэй холбоосоор үзнэ. Үзсэн бүрийг бүртгэнэ.
+11.3 Хадгалах хугацаа: ялагч болоогүй оролцогчдын видеог ялагчдыг зарласнаас хойш 90 хоногийн дотор
+     устгана; ялагчдын мэдээллийг шагнал олгох, нягтлан бодох болон хуулийн үүрэгт шаардлагатай хугацаанд
+     хадгална. «ЭЗНИЙ ШИЙДВЭР: хугацааг батлах.»
+11.4 Та өөрийн мэдээллийг харах, засах, устгуулах, Тэмцээнээс гарах хүсэлтээ steppeum.com-оор илгээж
+     болно. Гарвал оролцоо тань дуусна.
+11.5 Бидний ашигладаг үйлчилгээ: Brevo (и-мэйл), Cloudflare R2 (видео хадгалалт), төлбөрийн үйлчилгээ
+     үзүүлэгчид. «ХУУЛИЙН ХЯНАЛТ: оролцогчдын улсад мэдээлэл дамжуулах тухай заалт.»
+
+12. ШУДАРГА БАЙДАЛ БА ХАСАЛТ
+Дүрэм зөрчсөн, бусдын бүтээл ашигласан, ярьж буй хүний яриаг хиймэл оюун ухаан, засвараар хуурамчаар
+бүтээсэн, шалгалт, шүүлт, бусад оролцогчид саад учруулахыг оролдсон оролцоог хасаж болно. Хасах шийдвэрийг
+бүртгэх бөгөөд 14 хоногийн дотор steppeum.com-оор нэг удаа гомдол гаргаж болно.
+
+13. ӨӨРЧЛӨЛТ БА ЦУЦЛАЛТ
+Дүрмийг зөвхөн шинэ хувилбар нийтлэх замаар өөрчилнө; өөрчлөлт оролцогчдын хохиролд өмнөх үйлдэлд хамаарахгүй.
+Бидний хяналтаас гадуурх шалтгаанаар Тэмцээнийг түр зогсоох, цуцлах бол Тэмцээний хуудсанд зарлана.
+«ХУУЛИЙН ХЯНАЛТ: цуцлагдвал оролцогчид юу авах.»
+
+14. ХАРИУЦЛАГА БА ХУУЛЬ
+Энэ дүрэм таны хуулиар олгогдсон эрхийг хязгаарлахгүй. Монгол Улсын хуулиар зохицуулна. «ХУУЛИЙН ХЯНАЛТ ШААРДЛАГАТАЙ.»
+
+15. ХОЛБОО БАРИХ
+Тэмцээний талаарх асуулт: steppeum.com-оор. «ЭЗНИЙ ШИЙДВЭР: Тэмцээний холбоо барих и-мэйл.»
+"""
+
+
+def bodies(pass_percent: int, min_s: int, max_s: int) -> tuple[str, str]:
+    values = {"version": DRAFT_VERSION, "pass_percent": pass_percent, "min_s": min_s, "max_s": max_s}
+    return BODY_EN.format(**values), BODY_MN.format(**values)
+
+
+def main() -> None:
+    import app.main  # noqa: F401
+    from sqlalchemy import select
+
+    from app.audit import audit
+    from app.campaign.models import Campaign, RulesVersion
+    from app.db import Base, SessionLocal, engine
+    from app.models import AdminUser
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--slug", default="learn-and-win-2027")
+    ap.add_argument("--owner-id", type=int, required=True)
+    ap.add_argument("--apply", action="store_true")
+    args = ap.parse_args()
+    Base.metadata.create_all(engine)
+    with SessionLocal() as db:
+        campaign = db.scalar(select(Campaign).where(Campaign.slug == args.slug))
+        owner = db.get(AdminUser, args.owner_id)
+        if campaign is None or owner is None:
+            raise SystemExit("Campaign or owner account not found.")
+        if db.scalar(select(RulesVersion.id).where(RulesVersion.campaign_id == campaign.id, RulesVersion.version == DRAFT_VERSION)):
+            raise SystemExit(f"Version {DRAFT_VERSION} is already stored (rules are insert-only).")
+        en, mn = bodies(campaign.exam_pass_percent, campaign.video_min_seconds, campaign.video_max_seconds)
+        print(f"{campaign.slug}: would store rules {DRAFT_VERSION} ({len(en)} + {len(mn)} chars), NOT linked, NOT approved")
+        if not args.apply:
+            print("dry run; add --apply")
+            return
+        db.add(RulesVersion(campaign_id=campaign.id, version=DRAFT_VERSION, body_en=en, body_mn=mn, created_by_name=owner.name))
+        audit(db, owner, "campaign.rules.add", f"{campaign.slug}: draft rules {DRAFT_VERSION} stored for review (not approved)",
+              entity_type="campaign", entity_id=campaign.id, meta={"version": DRAFT_VERSION, "draft": True})
+        db.commit()
+        print("stored; the rules_version link and gate approvals are still the owner's decision")
+
+
+if __name__ == "__main__":
+    main()
