@@ -163,5 +163,5 @@ def test_final_rules_have_no_open_markers_and_carry_the_owner_decisions():
     assert FINAL_VERSION in en and FINAL_VERSION in mn
     for text in (en, mn):
         assert "OWNER DECISION" not in text and "ЭЗНИЙ ШИЙДВЭР" not in text and "LEGAL REVIEW" not in text and "ХУУЛИЙН ХЯНАЛТ" not in text
-    assert "20 December 2026" in en and "1 March 2027" in en and "USD 6,000" in en and "20%" in en
+    assert "14 December 2026" in en and "20 December" not in en and "12-р сарын 20" not in mn and "1 March 2027" in en and "USD 6,000" in en and "20%" in en
     assert "Italy, Brazil" in en and "Итали, Бразил" in mn and "DRAFT" not in en

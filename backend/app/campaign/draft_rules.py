@@ -261,7 +261,7 @@ def bodies(pass_percent: int, min_s: int, max_s: int) -> tuple[str, str]:
     return BODY_EN.format(**values), BODY_MN.format(**values)
 
 
-FINAL_VERSION = "2027-1"
+FINAL_VERSION = "2027-2"  # 2027-1 said 20 Dec; owner opened entries on 14 Dec 2026
 CONTACT = "odolgion222@gmail.com"  # already published in the Learn site footer
 
 # The owner's 2026-12-14 decisions and launch defaults, replacing every open marker in the draft.
@@ -272,7 +272,7 @@ This draft has not been approved and has not had a legal review. It does not tak
 organiser publishes an approved version on learn.steppeum.com. Items marked «OWNER DECISION» are not decided.
 """, """STEPPEUM LEARN & WIN 2027 — OFFICIAL RULES (VERSION {v})
 
-These rules take effect on 20 December 2026. By entering you agree to them.
+These rules take effect on 14 December 2026. By entering you agree to them.
 """),
     (""" («OWNER DECISION: registered legal name,
 registration number and address of the organising company»)""", ""),
@@ -292,6 +292,7 @@ covered from one international airport in the winner's country of residence.""")
     ("""Mongolia.
 «LEGAL REVIEW REQUIRED.»""", """Mongolia."""),
     ("""through steppeum.com. «OWNER DECISION: contact email for the Competition.»""", f"""{CONTACT}."""),
+    ("""Enrolment is open from 20 December 2026 00:00 to""", """Enrolment is open from 14 December 2026 to"""),
 ]
 _FINAL_MN = [
     ("""STEPPEUM LEARN & WIN 2027 — АЛБАН ЁСНЫ ДҮРЭМ (ТӨСӨЛ {v}, ХАРААХАН БАТЛАГДААГҮЙ)
@@ -300,7 +301,7 @@ _FINAL_MN = [
 learn.steppeum.com дээр нийтэлтэл хүчин төгөлдөр болохгүй. «ЭЗНИЙ ШИЙДВЭР» гэж тэмдэглэсэн зүйлс шийдэгдээгүй.
 """, """STEPPEUM LEARN & WIN 2027 — АЛБАН ЁСНЫ ДҮРЭМ (ХУВИЛБАР {v})
 
-Энэ дүрэм 2026 оны 12-р сарын 20-нд хүчин төгөлдөр болно. Бүртгүүлснээр та үүнийг зөвшөөрнө.
+Энэ дүрэм 2026 оны 12-р сарын 14-нд хүчин төгөлдөр болно. Бүртгүүлснээр та үүнийг зөвшөөрнө.
 """),
     (""" («ЭЗНИЙ ШИЙДВЭР: компанийн бүртгэлтэй нэр, регистрийн дугаар,
 хаяг»)""", ""),
@@ -319,6 +320,7 @@ learn.steppeum.com дээр нийтэлтэл хүчин төгөлдөр бо�
     ("""«ХУУЛИЙН ХЯНАЛТ: цуцлагдвал оролцогчид юу авах.»""", """Цуцлагдвал оролцогчид худалдаж авсан курсээ бүрэн ашигласаар байна."""),
     (""" «ХУУЛИЙН ХЯНАЛТ ШААРДЛАГАТАЙ.»""", ""),
     ("""steppeum.com-оор. «ЭЗНИЙ ШИЙДВЭР: Тэмцээний холбоо барих и-мэйл.»""", f"""{CONTACT}."""),
+    ("""Бүртгэл 2026 оны 12-р сарын 20-ны 00:00-аас""", """Бүртгэл 2026 оны 12-р сарын 14-нөөс"""),
 ]
 
 
