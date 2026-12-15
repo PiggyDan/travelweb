@@ -183,6 +183,17 @@ export const copy = {
     en: "Your video is stored privately. Only the campaign judges and our team can view it.",
     mn: "Таны видеог хаалттай хадгална. Зөвхөн аяны шүүгчид болон манай баг үзэх боломжтой.",
   },
+  buyPack: { en: "Buy {pack} · {price}", mn: "{pack} авах · {price}" },
+  buyNote: {
+    en: "Pay by card to start your classes straight away, or by bank transfer (classes open once we confirm it).",
+    mn: "Картаар төлбөл хичээл шууд нээгдэнэ; дансаар шилжүүлбэл бид баталгаажуулсны дараа нээгдэнэ.",
+  },
+  examNotReady: {
+    en: "The final exam opens later in the campaign. Study your classes meanwhile; we will email you when it opens.",
+    mn: "Эцсийн шалгалт кампанит ажлын явцад нээгдэнэ. Энэ хооронд хичээлээ үзээрэй; нээгдэхэд бид имэйлээр мэдэгдэнэ.",
+  },
+  startClasses: { en: "Go to my classes", mn: "Миний хичээл рүү очих" },
+  seeOrders: { en: "See my orders", mn: "Миний захиалга харах" },
   videoNeedsPurchase: {
     en: "You can upload your video once your purchase is verified.",
     mn: "Худалдан авалт баталгаажсаны дараа видео илгээх боломжтой.",

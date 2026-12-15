@@ -220,6 +220,7 @@ def exam_status(db: Session, campaign: Campaign, entry: Entry, exam_courses: lis
         best = max((a for a in attempts if a.score is not None), key=lambda a: a.score * 100 / max(a.max_score or 1, 1), default=None)
         items.append({
             "courseSlug": slug, "state": state, "attemptsUsed": used, "maxAttempts": exam.max_attempts if exam else None,
+            "available": bool(exam and exam.status is ExamStatus.APPROVED),
             "passPercent": exam.pass_percent if exam else campaign.exam_pass_percent,
             "bestScore": best.score if best else None, "maxScore": best.max_score if best else None,
             "passedAt": aware(passed.submitted_at).isoformat() if passed and passed.submitted_at else None,
@@ -281,6 +282,8 @@ def evaluate_entry(db: Session, campaign: Campaign, entry: Entry, at: datetime |
         "consents": consents,
         # Informational only: lesson completion is reported by the browser and is not proof of learning.
         "progressCourses": list(granted_courses(order.course_slug)) if order else [],
+        # What this entry may buy to qualify (fixed when it entered), so the page can offer it.
+        "eligibleBundles": list(((entry.requirements_snapshot or {}).get("bundles") or {}).keys()),
     }
 
 

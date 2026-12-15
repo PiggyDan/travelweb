@@ -281,6 +281,7 @@ def test_entry_rules():
     r = c.post("/api/learn/campaign/lw/entry", json=ENTRY)
     assert r.status_code == 201, r.text
     assert r.json()["entry"]["payment"]["state"] == "not_started" and not r.json()["entry"]["qualified"]
+    assert r.json()["entry"]["eligibleBundles"] == [LEVEL]  # offered to buy on the tracker
     assert c.post("/api/learn/campaign/lw/entry", json=ENTRY).status_code == 409  # one entry per person
     with SessionLocal() as db:
         snap = db.query(Entry).one().requirements_snapshot

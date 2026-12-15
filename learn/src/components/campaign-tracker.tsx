@@ -1,10 +1,11 @@
 "use client";
 
 import { CheckCircle2, Circle, Clock, XCircle } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { CAMPAIGN_SLUG, campaignTime, copy, fill, stateLabel } from "@/content/campaign-copy";
 import { ApiError, api } from "@/lib/api";
-import { t } from "@/lib/i18n";
+import { href, t } from "@/lib/i18n";
 import { useLocale } from "./locale-provider";
 
 type State = "not_started" | "in_progress" | "completed" | "under_review" | "rejected" | "expired";
@@ -32,11 +33,12 @@ export interface Tracker {
     qualified: boolean;
     payment: Step;
     exam: Step & {
-      exams: { courseSlug: string; state: State; attemptsUsed: number; maxAttempts: number | null; bestScore: number | null; maxScore: number | null }[];
+      exams: { courseSlug: string; state: State; available?: boolean; attemptsUsed: number; maxAttempts: number | null; bestScore: number | null; maxScore: number | null }[];
     };
     video: Step;
     consents: Step;
     progressCourses: string[];
+    eligibleBundles?: string[];
   };
 }
 
@@ -65,7 +67,9 @@ function Row({ title, step, children }: { title: string; step: Step; children?: 
   );
 }
 
-export function CampaignTracker({ initial, progress }: { initial: Tracker; progress: { title: string; done: number; total: number }[] }) {
+export function CampaignTracker({ initial, progress, packs = [] }: {
+  initial: Tracker; progress: { title: string; done: number; total: number }[]; packs?: { slug: string; title: string; price: string }[];
+}) {
   const { locale } = useLocale();
   const [data, setData] = useState(initial);
   const c = data.campaign;
@@ -95,6 +99,22 @@ export function CampaignTracker({ initial, progress }: { initial: Tracker; progr
           <ul className="mt-4 rounded-2xl border border-line px-5">
             <Row title={t(copy.stepPurchase, locale)} step={data.entry.payment}>
               <p className="mt-1 text-xs text-ink-3">{t(copy.deadline, locale)}: {when(c.enrollmentEnd)}</p>
+              {paid ? (
+                <Link href={href(locale, "/my-learning")} className="btn btn-primary mt-3 inline-flex">{t(copy.startClasses, locale)}</Link>
+              ) : data.entry.payment.state === "under_review" ? (
+                <Link href={href(locale, "/orders")} className="mt-3 inline-block text-sm text-accent hover:underline">{t(copy.seeOrders, locale)} →</Link>
+              ) : c.status === "ENROLLMENT_OPEN" && packs.length > 0 && (
+                <div className="mt-3">
+                  <div className="flex flex-wrap gap-2">
+                    {packs.map((p) => (
+                      <Link key={p.slug} href={href(locale, `/checkout/${p.slug}`)} className="btn btn-primary">
+                        {fill(t(copy.buyPack, locale), { pack: p.title, price: p.price })}
+                      </Link>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-xs text-ink-3">{t(copy.buyNote, locale)}</p>
+                </div>
+              )}
             </Row>
             <Row title={t(copy.stepProgress, locale)} step={{ state: progress.length ? "in_progress" : "not_started", detail: t(copy.progressNote, locale) }}>
               {progress.map((p) => (
@@ -106,7 +126,10 @@ export function CampaignTracker({ initial, progress }: { initial: Tracker; progr
                 <div key={e.courseSlug} className="mt-1 text-sm text-ink-2">
                   {e.courseSlug} · {fill(t(copy.attempts, locale), { used: e.attemptsUsed, max: e.maxAttempts ?? "?" })}
                   {e.bestScore !== null && ` · ${fill(t(copy.best, locale), { score: e.bestScore, max: e.maxScore ?? "?" })}`}
-                  {active && paid && e.state !== "completed" && (e.maxAttempts === null || e.attemptsUsed < e.maxAttempts) && (
+                  {active && paid && e.state !== "completed" && e.available === false && (
+                    <p className="mt-1 text-sm text-ink-3">{t(copy.examNotReady, locale)}</p>
+                  )}
+                  {active && paid && e.state !== "completed" && e.available !== false && (e.maxAttempts === null || e.attemptsUsed < e.maxAttempts) && (
                     <ExamSitting courseSlug={e.courseSlug} timeZone={c.timezone} onDone={refresh} />
                   )}
                 </div>

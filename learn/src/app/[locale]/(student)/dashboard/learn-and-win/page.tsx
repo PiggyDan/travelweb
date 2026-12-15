@@ -3,6 +3,8 @@ import { CampaignTracker, type Tracker } from "@/components/campaign-tracker";
 import { CAMPAIGN_SLUG } from "@/content/campaign-copy";
 import { getCourse } from "@/content/catalog";
 import { backendGet } from "@/lib/backend";
+import { formatPrice } from "@/lib/i18n";
+import { pricedBundle, pricedCourse } from "@/lib/prices";
 import { t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
 
@@ -30,5 +32,11 @@ export default async function Page({ params }: PageProps<"/[locale]/dashboard/le
       progress.push({ title: t(course.title, locale), done, total: lessons.size });
     }
   }
-  return <CampaignTracker initial={data} progress={progress} />;
+  // The packs this entry can buy to qualify, with their current prices, for the purchase step's buttons.
+  const packs: { slug: string; title: string; price: string }[] = [];
+  for (const slug of data.entry?.eligibleBundles ?? []) {
+    const item = (await pricedBundle(slug)) ?? (await pricedCourse(slug));
+    if (item?.price) packs.push({ slug, title: t(item.title, locale), price: formatPrice(item.price, locale).primary });
+  }
+  return <CampaignTracker initial={data} progress={progress} packs={packs} />;
 }
