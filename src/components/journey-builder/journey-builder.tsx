@@ -25,6 +25,8 @@ import type {
   VehicleClass,
 } from "@/types/journey";
 import { JourneyMap } from "./journey-map";
+import { rentalPhoto } from "@/data/rental-photos";
+import type { ImageAsset } from "@/types/common";
 
 /**
  * The Journey Builder: the traveller picks places and nights in any order; the server checks how realistic
@@ -780,6 +782,31 @@ function Suggestions({ plan, w, onApply }: { plan: PlanResponse; w: Words; onApp
   );
 }
 
+/** One self-drive rental in the picker: a photo of the same model, its name, seats and the price per day. */
+function RentalCard({ name, checked, onSelect, title, detail, photo }: {
+  name: string; checked: boolean; onSelect: () => void; title: string; detail?: string; photo?: ImageAsset | null;
+}) {
+  return (
+    <label className={cn("flex cursor-pointer flex-col overflow-hidden rounded-lg border bg-white text-xs",
+      checked ? "border-copper-600 ring-1 ring-copper-600" : "border-sand-300")}>
+      <span className="relative block aspect-[16/10] bg-sand-100">
+        {photo ? (
+          <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 200px, 50vw" className="object-cover" />
+        ) : (
+          <span aria-hidden className="flex h-full items-center justify-center text-3xl text-copper-600">✦</span>
+        )}
+      </span>
+      <span className="flex gap-1.5 p-2">
+        <input type="radio" name={name} checked={checked} onChange={onSelect} className="mt-0.5 shrink-0 accent-copper-600" />
+        <span className="min-w-0">
+          <span className="block font-semibold leading-tight text-sky-950">{title}</span>
+          {detail && <span className="mt-0.5 block text-charcoal-600">{detail}</span>}
+        </span>
+      </span>
+    </label>
+  );
+}
+
 function TravelSettings({ state, w, update }: { state: Saved; w: Words; update: (p: Partial<Saved>) => void }) {
   const { tx } = w;
   const ids = { date: useId(), adults: useId(), children: useId(), vehicle: useId(), stay: useId() };
@@ -840,25 +867,25 @@ function TravelSettings({ state, w, update }: { state: Saved; w: Words; update: 
           <LocaleLink href={routes.tours} className="font-semibold text-sky-800 underline">{tx("See our guided tours")}</LocaleLink>
         </p>
       </fieldset>
+      {selfDrive && rentals.length > 0 ? (
+        <fieldset className="mt-3">
+          <legend className="text-xs text-charcoal-600">{tx("Vehicle")}</legend>
+          <div className="mt-1 grid grid-cols-2 gap-2">
+            <RentalCard name="travel-rental" checked={t.vehicleId == null}
+              onSelect={() => setTravel({ vehicleId: null, vehicleClass: "4x4", style: "self_drive_4x4" })}
+              title={tx("Choose for me (best price for my group)")} />
+            {rentals.map((r) => (
+              <RentalCard key={r.id} name="travel-rental" checked={t.vehicleId === r.id} photo={rentalPhoto(r.name)}
+                onSelect={() => setTravel({ vehicleId: r.id, vehicleClass: r.vehicleClass, style: `self_drive_${r.vehicleClass}` as TravelStyle })}
+                title={r.name}
+                detail={`${format(tx("{n} seats"), { n: r.seats })}${r.pricePerDay != null ? ` · ${format(tx("up to {price}/day"), { price: usd.format(r.pricePerDay) })}` : ""}`} />
+            ))}
+          </div>
+          <p className="mt-1.5 text-[0.6875rem] leading-5 text-charcoal-500">{tx("Photos show the same model, not our vehicle.")}</p>
+        </fieldset>
+      ) : (
       <div className="mt-3">
         <label htmlFor={ids.vehicle} className="block text-xs text-charcoal-600">{tx("Vehicle")}</label>
-        {selfDrive && rentals.length > 0 ? (
-          <select id={ids.vehicle} value={t.vehicleId ?? ""} onChange={(e) => {
-              const r = rentals.find((x) => x.id === Number(e.target.value));
-              // No choice: the cheapest 4×4 that seats everyone (the server picks it).
-              setTravel(r
-                ? { vehicleId: r.id, vehicleClass: r.vehicleClass, style: `self_drive_${r.vehicleClass}` as TravelStyle }
-                : { vehicleId: null, vehicleClass: "4x4", style: "self_drive_4x4" });
-            }}
-            className="mt-1 min-h-11 w-full rounded-lg border border-sand-300 bg-white px-2 text-sm">
-            <option value="">{tx("Choose for me (best price for my group)")}</option>
-            {rentals.map((r) => (
-              <option key={r.id} value={r.id}>
-                {`${r.name} · ${format(tx("{n} seats"), { n: r.seats })}${r.pricePerDay != null ? ` · ${format(tx("up to {price}/day"), { price: usd.format(r.pricePerDay) })}` : ""}`}
-              </option>
-            ))}
-          </select>
-        ) : (
           <select id={ids.vehicle} value={t.vehicleClass ?? ""} onChange={(e) => {
               const v = (e.target.value || null) as VehicleClass | null;
               // Self-drive needs a definite vehicle: "recommend" means a 4×4.
@@ -867,8 +894,8 @@ function TravelSettings({ state, w, update }: { state: Saved; w: Words; update: 
             className="mt-1 min-h-11 w-full rounded-lg border border-sand-300 bg-white px-2 text-sm">
             {VEHICLES.map((v) => <option key={v.value} value={v.value}>{tx(v.label)}</option>)}
           </select>
-        )}
       </div>
+      )}
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div>
           <label htmlFor={ids.stay} className="block text-xs text-charcoal-600">{tx("Accommodation")}</label>

@@ -1,5 +1,5 @@
 import "server-only";
-import { images, type ImageKey } from "@/data/images";
+import { rentalPhoto } from "@/data/rental-photos";
 import type { ImageAsset } from "@/types/common";
 
 /**
@@ -36,17 +36,6 @@ export function fleetKind(v: FleetVehicle): string {
 }
 
 /** A photo of the same model (not the actual vehicle), matched on the vehicle's name. */
-const PHOTOS: [RegExp, ImageKey][] = [
-  [/land cruiser/i, "rentalLandCruiser200"],
-  [/lexus/i, "rentalLexusLx"],
-  [/musso/i, "rentalMusso"],
-  [/alphard/i, "rentalAlphard"],
-  [/hiace/i, "rentalHiace"],
-  [/starex/i, "rentalStarex"],
-  [/bus/i, "rentalCoachBus"],
-];
-
 export function fleetPhoto(v: FleetVehicle): ImageAsset | null {
-  const key = PHOTOS.find(([re]) => re.test(v.name))?.[1];
-  return key ? images[key] : null;
+  return rentalPhoto(v.name);
 }
