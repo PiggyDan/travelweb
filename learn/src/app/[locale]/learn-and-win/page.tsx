@@ -59,9 +59,9 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/learn-an
   const title = LAUNCHED.includes(data.status) ? t(copy.eyebrow, locale) : `${t(copy.eyebrow, locale)}: ${t(copy.comingSoon, locale)}`;
   return {
     title,
-    description: t(copy.lead, locale),
+    description: t(LAUNCHED.includes(data.status) ? copy.leadLaunched : copy.lead, locale),
     alternates: { canonical: `/${locale}/learn-and-win`, languages: { en: "/en/learn-and-win", mn: "/mn/learn-and-win" } },
-    openGraph: { title, description: t(copy.lead, locale), images: ["/images/terelj-steppe.jpg"] },
+    openGraph: { title, description: t(LAUNCHED.includes(data.status) ? copy.leadLaunched : copy.lead, locale), images: ["/images/terelj-steppe.jpg"] },
   };
 }
 
@@ -99,7 +99,7 @@ export default async function LearnAndWinPage({ params }: PageProps<"/[locale]/l
         <div className="container-page py-24 text-[#f6f1e7] md:py-36">
           <p className="text-sm font-medium uppercase tracking-[0.2em] text-[#d9c08b]">{t(copy.eyebrow, locale)}</p>
           <h1 className="display mt-4 max-w-3xl text-4xl md:text-6xl">{t(copy.headline, locale)}</h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#f6f1e7]/90">{t(copy.lead, locale)}</p>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#f6f1e7]/90">{t(launched ? copy.leadLaunched : copy.lead, locale)}</p>
           {open ? (
             <Link href={href(locale, "/dashboard/learn-and-win")} className="mt-8 inline-block rounded-full bg-[#d9c08b] px-6 py-3 font-medium text-[#0e1a2b]">
               {t(copy.enterCta, locale)} →

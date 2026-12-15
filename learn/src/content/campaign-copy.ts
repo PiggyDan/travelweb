@@ -22,6 +22,10 @@ export const copy = {
     en: "We are preparing an international language-learning campaign that rewards learning achievement, creativity and cultural curiosity.",
     mn: "Бид суралцах амжилт, бүтээлч сэтгэлгээ, соёлын сониуч занг урамшуулах олон улсын хэл сурах аян бэлтгэж байна.",
   },
+  leadLaunched: {
+    en: "An international language-learning competition that rewards learning achievement, creativity and cultural curiosity. Learn a language, pass the final exam, send a short video, and three winners travel to Mongolia together.",
+    mn: "Суралцах амжилт, бүтээлч сэтгэлгээ, соёлын сониуч занг урамшуулах олон улсын хэл сурах уралдаан. Хэл сурч, төгсөлтийн шалгалтаа өгч, богино видео илгээгээрэй. Гурван ялагч хамтдаа Монголд аялна.",
+  },
   notOpen: {
     en: "The campaign is not open yet. No entries, payments or videos are being accepted, and no purchase made now counts towards it.",
     mn: "Аян хараахан нээгдээгүй байна. Одоогоор оролцох хүсэлт, төлбөр, видео хүлээн авахгүй бөгөөд одоо хийсэн худалдан авалт тооцогдохгүй.",
