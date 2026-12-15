@@ -1,6 +1,6 @@
 import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { LocaleLink } from "@/components/shared/locale-link";
-import { FacebookIcon, InstagramIcon, YouTubeIcon } from "@/components/shared/social-icons";
+import { FacebookIcon, InstagramIcon, TikTokIcon, YouTubeIcon } from "@/components/shared/social-icons";
 import { Container } from "@/components/ui/container";
 import type { NavGroup } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
@@ -12,6 +12,7 @@ import { Logo } from "./logo";
 const socialLinks = [
   { label: "Instagram", href: siteConfig.social.instagram, Icon: InstagramIcon },
   { label: "Facebook", href: siteConfig.social.facebook, Icon: FacebookIcon },
+  { label: "TikTok", href: siteConfig.social.tiktok, Icon: TikTokIcon },
   { label: "YouTube", href: siteConfig.social.youtube, Icon: YouTubeIcon },
 ];
 

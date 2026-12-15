@@ -30,6 +30,7 @@ export const siteConfig = {
   social: {
     instagram: "",
     facebook: "https://www.facebook.com/STEPPEUM",
+    tiktok: "https://www.tiktok.com/@steppeum",
     youtube: "",
   },
 } as const;
