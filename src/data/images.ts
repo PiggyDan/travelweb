@@ -494,11 +494,11 @@ export const images = {
     src: "/images/rental/land-cruiser-200.jpg",
     alt: "White Toyota Land Cruiser 200 on a city street",
     width: 1280,
-    height: 846,
+    height: 853,
     credit: {
-      author: "Dinkun Chen",
+      author: "Ethan Llamas",
       license: "CC BY-SA 4.0",
-      sourceUrl: "https://commons.wikimedia.org/wiki/File:TOYOTA_LAND_CRUISER_200_China_(2).jpg",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:2018_Toyota_Land_Cruiser_200_4.5_VX_in_White_Pearl_Crystal_Shine,_front_right.jpg",
     },
   },
   rentalLexusLx: {
