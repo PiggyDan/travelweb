@@ -121,6 +121,7 @@ def run(
     meals: bool,
     guide_language: str | None,
     activities: list[str],
+    vehicle_id: int | None = None,
     today: date | None = None,
 ) -> tuple[itinerary.PlanOut, pricing.Estimate, dict]:
     today = today or date.today()
@@ -134,6 +135,7 @@ def run(
     services = pricing.Services(
         vehicle_class=travel.vehicle_class or plan.required_vehicle, driver=travel.driver, guide=travel.guide,
         accommodation=accommodation, meals=meals, guide_language=guide_language, activities=activities,
+        vehicle_id=vehicle_id,
     )
     est = pricing.estimate(
         plan, [(p.slug, p.name, n) for p, n in stops], party, services,

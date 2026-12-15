@@ -1,10 +1,14 @@
 import { api, ApiError } from "@/lib/api";
-import type { JourneyPlace, JourneyRequestBody, PlanResponse } from "@/types/journey";
+import type { JourneyPlace, JourneyRental, JourneyRequestBody, PlanResponse } from "@/types/journey";
 
 /** Journey Builder API (backend: app/routers/journey.py). */
 
 export function fetchJourneyPlaces(signal?: AbortSignal) {
   return api<JourneyPlace[]>("/journey/places", { signal });
+}
+
+export function fetchJourneyRentals(signal?: AbortSignal) {
+  return api<JourneyRental[]>("/journey/rentals", { signal });
 }
 
 export function fetchJourneyPlan(body: JourneyRequestBody, signal?: AbortSignal) {

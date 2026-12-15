@@ -504,9 +504,10 @@ def test_self_drive_is_never_priced_with_the_driver_rate(seeded, customer, monke
     assert r.status_code == 200, r.text
     est = r.json()["estimate"]
     lines = {ln["category"]: ln for ln in est["lines"]}
-    assert lines["vehicle_day"]["status"] == "on_request" and lines["vehicle_day"]["price"] is None
+    # Priced with a self-drive rental (the owner's fleet), never with the with-driver Land Cruiser rate.
+    assert "with driver" not in lines["vehicle_day"]["description"]
+    assert lines["vehicle_day"]["description"] == "SsangYong Musso"
     assert "driver_day" not in lines
-    assert est["complete"] is False  # so the customer is asked to request a quote, not shown a wrong total
 
 
 def test_estimate_survives_the_bank_rate_being_unavailable(seeded, customer, monkeypatch):
@@ -521,3 +522,39 @@ def test_estimate_survives_the_bank_rate_being_unavailable(seeded, customer, mon
     body = customer.post("/api/journey/plan", json=journey_payload(
         stops=stops, travel={"style": "private_driver", "accommodation": "standard", "meals": True})).json()
     assert body["estimate"]["complete"] is True and body["estimate"]["total"] > 0
+
+
+def test_self_drive_rentals_are_priced_per_vehicle(seeded, customer, monkeypatch):
+    from app import fx
+    from app.config import get_settings
+    from app.main import _load_owner_rates
+
+    monkeypatch.setattr(fx, "usd_rate", lambda: (Decimal("3600"), "2026-12-15"))
+    monkeypatch.setattr(get_settings(), "journey_self_drive_available", True)
+    _load_owner_rates()
+    _load_owner_rates()
+    rentals = customer.get("/api/journey/rentals").json()
+    by_name = {r["name"]: r for r in rentals}
+    assert len(rentals) == 7 and by_name["Toyota Land Cruiser 200"]["pricePerDay"] == 190
+    assert by_name["Hyundai Starex"]["pricePerDay"] == round(400000 / 3600)
+    stops = [{"slug": "ulaanbaatar", "nights": 1}, {"slug": "terelj", "nights": 1}]
+
+    def plan(adults, **travel):
+        t = {"style": "self_drive_4x4", "accommodation": "standard", "meals": True} | travel
+        r = customer.post("/api/journey/plan", json=journey_payload(stops=stops, adults=adults, travel=t))
+        assert r.status_code == 200, r.text
+        return r.json()["estimate"]
+
+    chosen = plan(2, vehicleId=by_name["Toyota Land Cruiser 200"]["id"])
+    veh = next(ln for ln in chosen["lines"] if ln["category"] == "vehicle_day")
+    assert chosen["complete"] is True and veh["description"] == "Toyota Land Cruiser 200"
+    assert veh["price"] == 190 * veh["quantity"]
+    # No choice: the cheapest 4x4 that seats the group; a big group gets a vehicle that fits.
+    auto = next(ln for ln in plan(2)["lines"] if ln["category"] == "vehicle_day")
+    assert auto["description"] == "SsangYong Musso"
+    big = next(ln for ln in plan(12)["lines"] if ln["category"] == "vehicle_day")
+    assert big["description"] in {"Toyota Hiace", "Hyundai Starex"} and big["quantity"] == veh["quantity"]
+    # The with-driver price never uses a rental, and a rental never the with-driver price.
+    driven = customer.post("/api/journey/plan", json=journey_payload(stops=stops, adults=2, travel={
+        "style": "private_driver", "accommodation": "standard", "meals": True})).json()["estimate"]
+    assert next(ln for ln in driven["lines"] if ln["category"] == "vehicle_day")["description"].startswith("Toyota Land Cruiser (with")

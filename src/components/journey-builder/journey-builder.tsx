@@ -10,8 +10,9 @@ import type { Tx } from "@/i18n/ui";
 import { ApiError } from "@/lib/api";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { fetchJourneyPlaces, fetchJourneyPlan, submitJourney } from "@/services/journey-service";
+import { fetchJourneyPlaces, fetchJourneyPlan, fetchJourneyRentals, submitJourney } from "@/services/journey-service";
 import type {
+  JourneyRental,
   Accommodation,
   JourneyPlace,
   JourneyRequestBody,
@@ -292,7 +293,8 @@ export function JourneyBuilder({ locale }: { locale: string }) {
     switch (s.kind) {
       case "vehicle":
         if (!s.vehicleClass) return;
-        setState((st) => ({ ...st, travel: { ...st.travel, vehicleClass: s.vehicleClass } }));
+        setState((st) => ({ ...st, travel: { ...st.travel, vehicleClass: s.vehicleClass, vehicleId: null,
+          ...(isSelfDrive(st.travel.style) ? { style: `self_drive_${s.vehicleClass}` as TravelStyle } : {}) } }));
         return;
       case "style":
         setState((st) => ({ ...st, travel: { ...st.travel, style: "private_driver", driver: true } }));
@@ -783,6 +785,13 @@ function TravelSettings({ state, w, update }: { state: Saved; w: Words; update: 
   const ids = { date: useId(), adults: useId(), children: useId(), vehicle: useId(), stay: useId() };
   const t = state.travel;
   const setTravel = (patch: Partial<TravelChoice>) => update({ travel: { ...t, ...patch } });
+  const selfDrive = isSelfDrive(t.style);
+  const [rentals, setRentals] = useState<JourneyRental[]>([]);
+  useEffect(() => {
+    const ctl = new AbortController();
+    fetchJourneyRentals(ctl.signal).then(setRentals, () => setRentals([]));
+    return () => ctl.abort();
+  }, []);
   const [tomorrow] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 10));
   return (
     <Section title={tx("Dates, travellers and travel style")}>
@@ -817,8 +826,8 @@ function TravelSettings({ state, w, update }: { state: Saved; w: Words; update: 
               on ? "border-copper-600 bg-white ring-1 ring-copper-600" : "border-sand-300 bg-white/60")}>
               <input type="radio" name="travel-style" value={s.value} checked={on}
                 onChange={() => self
-                  ? setTravel({ style: `self_drive_${t.vehicleClass ?? "4x4"}` as TravelStyle, vehicleClass: t.vehicleClass ?? "4x4", driver: false, guide: false })
-                  : setTravel({ style: s.value, driver: true, guide: s.value === "driver_guide" })}
+                  ? setTravel({ style: "self_drive_4x4", vehicleClass: "4x4", vehicleId: null, driver: false, guide: false })
+                  : setTravel({ style: s.value, vehicleId: null, driver: true, guide: s.value === "driver_guide" })}
                 className="mt-0.5 accent-copper-600" />
               <span><span className="block font-semibold text-sky-950">{tx(s.label)}</span><span className="text-charcoal-600">{tx(s.hint)}</span></span>
             </label>
@@ -826,21 +835,39 @@ function TravelSettings({ state, w, update }: { state: Saved; w: Words; update: 
           })}
         </div>
         <p className="mt-2 text-[0.6875rem] leading-5 text-charcoal-500">
-          {isSelfDrive(t.style) && <>{tx("Self-drive rental is priced by a planner for your dates; we reply with a quote.")}{" "}</>}
+          {selfDrive && <>{tx("Rental prices are per day, the most a vehicle costs; a planner confirms the price for your dates. Fuel is added from the route distance.")}{" "}</>}
           {tx("Prefer a set itinerary with a guide?")}{" "}
           <LocaleLink href={routes.tours} className="font-semibold text-sky-800 underline">{tx("See our guided tours")}</LocaleLink>
         </p>
       </fieldset>
       <div className="mt-3">
         <label htmlFor={ids.vehicle} className="block text-xs text-charcoal-600">{tx("Vehicle")}</label>
-        <select id={ids.vehicle} value={t.vehicleClass ?? ""} onChange={(e) => {
-            const v = (e.target.value || null) as VehicleClass | null;
-            // Self-drive needs a definite vehicle: "recommend" means a 4×4.
-            setTravel(isSelfDrive(t.style) ? { vehicleClass: v ?? "4x4", style: `self_drive_${v ?? "4x4"}` as TravelStyle } : { vehicleClass: v });
-          }}
-          className="mt-1 min-h-11 w-full rounded-lg border border-sand-300 bg-white px-2 text-sm">
-          {VEHICLES.map((v) => <option key={v.value} value={v.value}>{tx(v.label)}</option>)}
-        </select>
+        {selfDrive && rentals.length > 0 ? (
+          <select id={ids.vehicle} value={t.vehicleId ?? ""} onChange={(e) => {
+              const r = rentals.find((x) => x.id === Number(e.target.value));
+              // No choice: the cheapest 4×4 that seats everyone (the server picks it).
+              setTravel(r
+                ? { vehicleId: r.id, vehicleClass: r.vehicleClass, style: `self_drive_${r.vehicleClass}` as TravelStyle }
+                : { vehicleId: null, vehicleClass: "4x4", style: "self_drive_4x4" });
+            }}
+            className="mt-1 min-h-11 w-full rounded-lg border border-sand-300 bg-white px-2 text-sm">
+            <option value="">{tx("Choose for me (best price for my group)")}</option>
+            {rentals.map((r) => (
+              <option key={r.id} value={r.id}>
+                {`${r.name} · ${format(tx("{n} seats"), { n: r.seats })}${r.pricePerDay != null ? ` · ${format(tx("up to {price}/day"), { price: usd.format(r.pricePerDay) })}` : ""}`}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <select id={ids.vehicle} value={t.vehicleClass ?? ""} onChange={(e) => {
+              const v = (e.target.value || null) as VehicleClass | null;
+              // Self-drive needs a definite vehicle: "recommend" means a 4×4.
+              setTravel(selfDrive ? { vehicleClass: v ?? "4x4", style: `self_drive_${v ?? "4x4"}` as TravelStyle } : { vehicleClass: v });
+            }}
+            className="mt-1 min-h-11 w-full rounded-lg border border-sand-300 bg-white px-2 text-sm">
+            {VEHICLES.map((v) => <option key={v.value} value={v.value}>{tx(v.label)}</option>)}
+          </select>
+        )}
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div>

@@ -720,9 +720,12 @@
 "Camping (priced by a planner)": "Майхан (үнийг төлөвлөгч гаргана)",
 "Self-drive": "Өөрөө жолоодох",
 "Rent a vehicle and drive yourself": "Машин түрээслээд өөрөө жолоодох",
-"Self-drive rental is priced by a planner for your dates; we reply with a quote.": "Өөрөө жолоодох түрээсийн үнийг төлөвлөгч таны огноонд тааруулж гаргана; бид үнийн санал илгээнэ.",
 "Prefer a set itinerary with a guide?": "Хөтөчтэй бэлэн маршрут сонирхож байна уу?",
 "Estimated total so far": "Одоогийн тооцоолсон дүн",
 "A planner adds:": "Төлөвлөгч нэмж тооцно:",
-"Rental prices vary by vehicle and dates, so a planner quotes them for you. Everything else is an automatic estimate.": "Түрээсийн үнэ машин болон огнооноос хамаардаг тул төлөвлөгч танд үнийн санал гаргана. Бусад нь автомат тооцоо."
+"Rental prices vary by vehicle and dates, so a planner quotes them for you. Everything else is an automatic estimate.": "Түрээсийн үнэ машин болон огнооноос хамаардаг тул төлөвлөгч танд үнийн санал гаргана. Бусад нь автомат тооцоо.",
+"Rental prices are per day, the most a vehicle costs; a planner confirms the price for your dates. Fuel is added from the route distance.": "Түрээсийн үнэ өдрөөр, машины хамгийн дээд үнэ; таны огнооны үнийг төлөвлөгч баталгаажуулна. Шатахууныг маршрутын зайгаар нэмж тооцно.",
+"Choose for me (best price for my group)": "Надад сонгож өгөх (бүлэгт тохирох хамгийн хямд)",
+"{n} seats": "{n} суудал",
+"up to {price}/day": "өдөрт {price} хүртэл"
 }

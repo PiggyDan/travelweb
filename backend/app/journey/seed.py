@@ -151,6 +151,42 @@ def load_owner_rates(db: Session) -> dict:
     return {"loaded": True, "vehicles": 2, "rates": 10, "dev_data_removed": sum(purged.values())}
 
 
+RENTAL_SUPPLIER = "Steppeum self-drive rentals"
+# (name, class for route suitability, seats, L/100 km, price per day, currency). The owner's maximum daily
+# prices (15 Dec 2026); a planner confirms the actual price for the dates.
+RENTAL_FLEET = [
+    ("Toyota Land Cruiser 200", "4x4", 8, 16.0, "190", "USD"),
+    ("Lexus LX 470 / 570", "4x4", 8, 16.0, "175", "USD"),
+    ("SsangYong Musso", "4x4", 5, 11.0, "150", "USD"),
+    ("Toyota Alphard", "car", 7, 11.0, "300000", "MNT"),
+    ("Toyota Hiace", "car", 15, 12.0, "300000", "MNT"),
+    ("Hyundai Starex", "car", 12, 11.0, "400000", "MNT"),
+    ("Bus (25-45 seats)", "car", 45, 25.0, "500000", "MNT"),
+]
+
+
+def load_self_drive_fleet(db: Session) -> dict:
+    """The owner's self-drive rental vehicles and their daily prices. Loaded once; never overwrites edits."""
+    if db.scalar(select(JbSupplier).where(JbSupplier.name == RENTAL_SUPPLIER)) is not None:
+        return {"loaded": False}
+    today = date.today()
+    sup = JbSupplier(name=RENTAL_SUPPLIER, kind=SupplierKind.vehicle_rental, is_dev_data=False,
+                     notes="Owner's self-drive fleet, maximum daily prices (15 Dec 2026).")
+    db.add(sup)
+    db.flush()
+    for name, cls, seats, l100, amount, currency in RENTAL_FLEET:
+        v = JbVehicle(supplier_id=sup.id, name=name, vehicle_class=cls, seats=seats, fuel_l_per_100km=l100,
+                      self_drive_allowed=True, with_driver=False, is_dev_data=False, notes="Self-drive rental.")
+        db.add(v)
+        db.flush()
+        db.add(JbRate(supplier_id=sup.id, vehicle_id=v.id, category="vehicle_day", item_code="*",
+                      description=f"{name}, self-drive, per day", cost_amount=Decimal(amount),
+                      sell_amount=Decimal(amount), currency=currency, status=RateStatus.estimate,
+                      verified_at=today, is_dev_data=False, notes="Owner's maximum daily price, 15 Dec 2026."))
+    db.flush()
+    return {"loaded": True, "vehicles": len(RENTAL_FLEET)}
+
+
 def load_dev_data(db: Session) -> None:
     if db.scalar(select(JbSupplier).where(JbSupplier.is_dev_data.is_(True))) is not None:
         return

@@ -31,12 +31,14 @@ async def lifespan(_: FastAPI):
 
 def _load_owner_rates() -> None:
     """The owner's standard Journey Builder prices, if not loaded yet. Never blocks start-up."""
-    from app.journey.seed import load_owner_rates
+    from app.journey.seed import load_owner_rates, load_self_drive_fleet
 
     try:
         with SessionLocal() as db:
             if load_owner_rates(db)["loaded"]:
                 log.info("Loaded the owner's standard journey prices")
+            if load_self_drive_fleet(db)["loaded"]:
+                log.info("Loaded the owner's self-drive fleet")
             db.commit()
     except Exception:  # noqa: BLE001
         log.exception("Could not load the owner's standard journey prices")

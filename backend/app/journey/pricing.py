@@ -114,6 +114,7 @@ class Services:
     meals: bool = False
     guide_language: str | None = None
     activities: list[str] = field(default_factory=list)  # activity item codes
+    vehicle_id: int | None = None  # self-drive: the rental vehicle the traveller chose
 
 
 @dataclass
@@ -371,6 +372,30 @@ def price_line(
 # --- the estimate -----------------------------------------------------------------------------------
 
 
+def self_drive_vehicle(vehicles: list[VehicleIn], rates: list[RateIn], services: Services, people: int,
+                       settings: PricingSettings) -> VehicleIn | None:
+    """The rental vehicle to price for self-drive: the chosen one, else the cheapest of the requested class
+    that seats everyone (then of any class, then the largest). None when there is no priced rental."""
+    priced: dict[int, Decimal] = {}
+    for r in rates:
+        if r.active and r.category == "vehicle_day" and r.vehicle_id is not None:
+            usd = to_usd(r.sell_amount if r.sell_amount is not None else r.cost_amount, r.currency, settings)
+            if usd is not None:
+                priced[r.vehicle_id] = min(usd, priced.get(r.vehicle_id, usd))
+    rentals = [v for v in vehicles if v.active and v.self_drive_allowed and v.id in priced]
+    if not rentals:
+        return None
+    chosen = next((v for v in rentals if v.id == services.vehicle_id), None)
+    if chosen:
+        return chosen
+    fits = [v for v in rentals if v.seats >= people]
+    same_class = [v for v in fits if v.vehicle_class == services.vehicle_class]
+    pool = same_class or fits
+    if not pool:
+        return max(rentals, key=lambda v: v.seats)
+    return min(pool, key=lambda v: (priced[v.id], v.seats))
+
+
 def vehicles_needed(passengers: int, seats: int, driver: bool) -> int:
     usable = seats - 1 if driver else seats  # the self-drive customer sits in the driver's seat
     return max(1, math.ceil(passengers / max(1, usable)))
@@ -399,19 +424,31 @@ def estimate(
     lines: list[Line] = []
     expired = 0
 
-    # Self-drive never takes a rate that belongs to a with-driver-only vehicle (that price includes a driver).
-    with_driver_only = {v.id for v in vehicles if not v.self_drive_allowed}
-    usable = rates if services.driver else [r for r in rates if r.vehicle_id not in with_driver_only]
+    # A rate tied to a vehicle only prices the travel style that vehicle is for: a with-driver price includes
+    # the driver, a self-drive rental price does not.
+    by_id = {v.id: v for v in vehicles}
 
-    def pick(category: str, codes: list[str], *, m: int | None = month, group: int = people, span=(start, end)):
+    def fits_style(r: RateIn) -> bool:
+        v = by_id.get(r.vehicle_id) if r.vehicle_id is not None else None
+        return v is None or (v.with_driver if services.driver else v.self_drive_allowed)
+
+    usable = [r for r in rates if fits_style(r)]
+
+    # Self-drive: one specific rental vehicle, the traveller's choice, else the cheapest that seats the group.
+    rental = self_drive_vehicle(vehicles, rates, services, people, settings) if not services.driver else None
+    vehicle_pool = [r for r in usable if r.vehicle_id == rental.id] if rental else usable
+
+    def pick(category: str, codes: list[str], *, m: int | None = month, group: int = people, span=(start, end),
+             pool: list[RateIn] | None = None):
         nonlocal expired
-        r, skipped = select_rate(usable, category, codes, month=m, group=group, today=today,
+        r, skipped = select_rate(pool if pool is not None else usable, category, codes, month=m, group=group, today=today,
                                  availability=availability, span=span)
         expired += skipped.count("expired")
         return r
 
     # Vehicles: how many, from the seats of the fleet for this class.
-    fleet = [v for v in vehicles if v.active and v.vehicle_class == cls and (v.with_driver if services.driver else v.self_drive_allowed)]
+    fleet = [rental] if rental else [
+        v for v in vehicles if v.active and v.vehicle_class == cls and (v.with_driver if services.driver else v.self_drive_allowed)]
     passengers = people + (1 if services.guide else 0)
     seats = max((v.seats for v in fleet), default=None)
     if seats is None:
@@ -422,7 +459,7 @@ def estimate(
 
     style = "with driver" if services.driver else "self-drive"
     q_veh = days * (n_vehicles or 1)
-    veh_rate = pick("vehicle_day", [cls, "*"])
+    veh_rate = pick("vehicle_day", [cls, "*"], pool=vehicle_pool)
     # Name the actual vehicle when the rate is for one (e.g. "Land Cruiser with driver"), else the class.
     rated_vehicle = next((v for v in vehicles if veh_rate and veh_rate.vehicle_id == v.id), None)
     veh_label = (rated_vehicle.name if rated_vehicle and rated_vehicle.name else

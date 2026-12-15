@@ -38,9 +38,20 @@ export interface Stop {
   nights: number;
 }
 
+/** A self-drive rental vehicle with its estimated price per day (backend: GET /api/journey/rentals). */
+export interface JourneyRental {
+  id: number;
+  name: string;
+  vehicleClass: VehicleClass;
+  seats: number;
+  pricePerDay: number | null;
+}
+
 export interface TravelChoice {
   style: TravelStyle;
   vehicleClass: VehicleClass | null;
+  /** Self-drive: the rental vehicle chosen (null: the cheapest that seats the group). */
+  vehicleId?: number | null;
   driver: boolean;
   guide: boolean;
   accommodation: Accommodation;

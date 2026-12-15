@@ -108,6 +108,7 @@ class StopRequest(ApiModel):
 class TravelRequest(ApiModel):
     style: Literal["self_drive_car", "self_drive_suv", "self_drive_4x4", "private_driver", "driver_guide", "custom"]
     vehicle_class: Literal["car", "suv", "4x4"] | None = None
+    vehicle_id: int | None = Field(default=None, ge=1)  # self-drive: a rental from /api/journey/rentals
     driver: bool | None = None
     guide: bool | None = None
     guide_language: Annotated[str, StringConstraints(pattern=r"^[a-z]{2}$")] | None = None
@@ -155,6 +156,33 @@ def list_places(db: Session = Depends(get_db)) -> list[PlaceOut]:
     return [_place_out(p) for p in rows]
 
 
+class RentalOut(ApiModel):
+    id: int
+    name: str
+    vehicle_class: str
+    seats: int
+    price_per_day: int | None  # US dollars, rounded; None when it can't be converted right now
+
+
+@public_router.get("/rentals", response_model=list[RentalOut])
+def list_rentals(db: Session = Depends(get_db)) -> list[RentalOut]:
+    """Self-drive rental vehicles with their estimated price per day (for the builder's vehicle list)."""
+    settings, _ = service.pricing_settings(db)
+    rates = {r.vehicle_id: r for r in db.scalars(select(JbRate).where(
+        JbRate.active.is_(True), JbRate.category == "vehicle_day", JbRate.vehicle_id.is_not(None),
+        JbRate.is_dev_data.is_(False)))}
+    out = []
+    for v in db.scalars(select(JbVehicle).where(JbVehicle.active.is_(True), JbVehicle.self_drive_allowed.is_(True),
+                                               JbVehicle.is_dev_data.is_(False))):
+        r = rates.get(v.id)
+        if r is None:
+            continue
+        usd = pricing.to_usd(r.sell_amount if r.sell_amount is not None else r.cost_amount, r.currency, settings)
+        out.append(RentalOut(id=v.id, name=v.name, vehicle_class=str(v.vehicle_class), seats=v.seats,
+                             price_per_day=round(usd) if usd is not None else None))
+    return sorted(out, key=lambda x: (x.price_per_day is None, x.price_per_day or 0, x.seats))
+
+
 def _resolve(db: Session, req: JourneyRequest) -> tuple[list[tuple[JbPlace, int]], itinerary.Travel]:
     slugs = {s.slug for s in req.stops}
     places = {p.slug: p for p in db.scalars(select(JbPlace).where(JbPlace.slug.in_(slugs), JbPlace.published.is_(True)))}
@@ -178,6 +206,7 @@ def _compute(db: Session, req: JourneyRequest):
     plan, est, fx_info = service.run(
         db, stops, travel, party, start=req.start_date, accommodation=req.travel.accommodation,
         meals=req.travel.meals, guide_language=req.travel.guide_language, activities=req.travel.activities,
+        vehicle_id=req.travel.vehicle_id,
     )
     if plan.total_days > MAX_DAYS:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Journeys can be up to {MAX_DAYS} days.")
