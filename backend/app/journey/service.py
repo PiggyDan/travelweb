@@ -9,10 +9,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import fx
+from app.config import get_settings
 from app.journey import itinerary, pricing
 from app.journey.models import JbAvailability, JbLeg, JbPlace, JbRate, JbSetting, JbVehicle
 
 PLANNING, PRICING = "planning", "pricing"
+# ₮ per $1 used only when the Bank of Mongolia's rate can't be fetched (its rate was ~3,600 in Nov-Dec 2026).
+FALLBACK_MNT_PER_USD = 3600.0
 
 
 def get_setting(db: Session, key: str) -> JbSetting | None:
@@ -37,6 +40,10 @@ def pricing_settings(db: Session) -> tuple[pricing.PricingSettings, dict]:
         if live:
             settings.fx_per_usd["MNT"] = float(live[0])
             fx_info["MNT"] = {"rate": float(live[0]), "source": f"Bank of Mongolia, {live[1]}"}
+        elif get_settings().fx_live:
+            # The bank's rate is unavailable right now: estimates use an approximate rate rather than vanish.
+            settings.fx_per_usd["MNT"] = FALLBACK_MNT_PER_USD
+            fx_info["MNT"] = {"rate": FALLBACK_MNT_PER_USD, "source": "approximate (Bank of Mongolia rate unavailable)"}
     return settings, fx_info
 
 

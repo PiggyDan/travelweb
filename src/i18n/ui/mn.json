@@ -722,6 +722,7 @@
 "Rent a vehicle and drive yourself": "Машин түрээслээд өөрөө жолоодох",
 "Self-drive rental is priced by a planner for your dates; we reply with a quote.": "Өөрөө жолоодох түрээсийн үнийг төлөвлөгч таны огноонд тааруулж гаргана; бид үнийн санал илгээнэ.",
 "Prefer a set itinerary with a guide?": "Хөтөчтэй бэлэн маршрут сонирхож байна уу?",
-"Estimated total, without the vehicle rental": "Тооцоолсон нийт дүн, машины түрээсгүйгээр",
-"+ vehicle rental and fuel: rental prices vary by vehicle and dates, so a planner quotes them for you. Everything else is an automatic estimate.": "+ машины түрээс ба шатахуун: түрээсийн үнэ машин болон огнооноос хамаардаг тул төлөвлөгч танд үнийн санал гаргана. Бусад нь автомат тооцоо."
+"Estimated total so far": "Одоогийн тооцоолсон дүн",
+"A planner adds:": "Төлөвлөгч нэмж тооцно:",
+"Rental prices vary by vehicle and dates, so a planner quotes them for you. Everything else is an automatic estimate.": "Түрээсийн үнэ машин болон огнооноос хамаардаг тул төлөвлөгч танд үнийн санал гаргана. Бусад нь автомат тооцоо."
 }

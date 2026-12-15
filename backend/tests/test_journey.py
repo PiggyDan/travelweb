@@ -507,3 +507,17 @@ def test_self_drive_is_never_priced_with_the_driver_rate(seeded, customer, monke
     assert lines["vehicle_day"]["status"] == "on_request" and lines["vehicle_day"]["price"] is None
     assert "driver_day" not in lines
     assert est["complete"] is False  # so the customer is asked to request a quote, not shown a wrong total
+
+
+def test_estimate_survives_the_bank_rate_being_unavailable(seeded, customer, monkeypatch):
+    from app import fx
+    from app.config import get_settings
+    from app.main import _load_owner_rates
+
+    monkeypatch.setattr(get_settings(), "fx_live", True)
+    monkeypatch.setattr(fx, "usd_rate", lambda: None)  # Bank of Mongolia down
+    _load_owner_rates()
+    stops = [{"slug": "ulaanbaatar", "nights": 1}, {"slug": "terelj", "nights": 1}]
+    body = customer.post("/api/journey/plan", json=journey_payload(
+        stops=stops, travel={"style": "private_driver", "accommodation": "standard", "meals": True})).json()
+    assert body["estimate"]["complete"] is True and body["estimate"]["total"] > 0
