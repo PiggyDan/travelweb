@@ -4,7 +4,7 @@
  * `url` is the canonical domain used for SEO (canonical tags, hreflang, sitemap, robots,
  * Open Graph and JSON-LD). It can be overridden with NEXT_PUBLIC_SITE_URL, e.g. for staging.
  *
- * PLACEHOLDERS: the social URLs below are not real yet.
+ * Social URLs: an empty string means "no account yet"; the footer and JSON-LD skip it.
  */
 export const siteConfig = {
   name: "Steppeum Tour",
@@ -28,8 +28,8 @@ export const siteConfig = {
     hours: "Mon – Sat, 09:00 – 18:00 (UTC+8)",
   },
   social: {
-    instagram: "https://www.instagram.com/",
-    facebook: "https://www.facebook.com/",
-    youtube: "https://www.youtube.com/",
+    instagram: "",
+    facebook: "https://www.facebook.com/STEPPEUM",
+    youtube: "",
   },
 } as const;

@@ -31,7 +31,7 @@ export function organizationJsonLd(locale: Locale): JsonLdObject {
     },
     areaServed: { "@type": "Country", name: "Mongolia" },
     // Only real profile URLs: a bare network homepage (a placeholder) would misidentify the business.
-    sameAs: Object.values(siteConfig.social).filter((url) => new URL(url).pathname.length > 1),
+    sameAs: Object.values(siteConfig.social).filter((url) => url.length > 0),
   };
 }
 

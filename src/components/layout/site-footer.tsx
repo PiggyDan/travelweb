@@ -63,7 +63,7 @@ export async function SiteFooter({ groups }: { groups: readonly NavGroup[] }) {
 
         <div className="mt-20 flex flex-col gap-6 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
           <ul className="flex items-center gap-2">
-            {socialLinks.map(({ label, href, Icon }) => (
+            {socialLinks.filter(({ href }) => href.length > 0).map(({ label, href, Icon }) => (
               <li key={label}>
                 <a
                   href={href}
