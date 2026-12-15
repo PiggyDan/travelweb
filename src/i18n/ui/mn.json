@@ -727,5 +727,14 @@
 "Rental prices are per day, the most a vehicle costs; a planner confirms the price for your dates. Fuel is added from the route distance.": "Түрээсийн үнэ өдрөөр, машины хамгийн дээд үнэ; таны огнооны үнийг төлөвлөгч баталгаажуулна. Шатахууныг маршрутын зайгаар нэмж тооцно.",
 "Choose for me (best price for my group)": "Надад сонгож өгөх (бүлэгт тохирох хамгийн хямд)",
 "{n} seats": "{n} суудал",
-"up to {price}/day": "өдөрт {price} хүртэл"
+"up to {price}/day": "өдөрт {price} хүртэл",
+"4×4 SUV": "4×4 жийп",
+"Bus": "Автобус",
+"Minibus": "Микроавтобус",
+"Minivan": "Миниван",
+"up to": "хүртэл",
+"per day": "өдөрт",
+"Prices are per day and the most a vehicle costs; we confirm the exact price for your dates. Fuel is not included.": "Үнэ өдрөөр, машины хамгийн дээд үнэ; таны огнооны яг үнийг бид баталгаажуулна. Шатахуун ороогүй.",
+"Plan a road trip with a rental": "Түрээсийн машинаар аялал төлөвлөх",
+"Request a vehicle": "Машин захиалах хүсэлт"
 }
