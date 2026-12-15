@@ -1,9 +1,10 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from app.config import DEV_SECRET_KEY, get_settings
-from app.db import Base, engine
+from app.db import Base, SessionLocal, engine
 from app import hub_models  # noqa: F401  (registers the hub tables for create_all)
 from app import auth_models  # noqa: F401  (registers the auth_* tables for create_all)
 from app import learn_models  # noqa: F401  (registers the learn_* tables for create_all)
@@ -23,8 +24,25 @@ async def lifespan(_: FastAPI):
     # Creates missing tables on start-up. Introduce Alembic migrations before
     # changing columns on a database that already holds real data.
     Base.metadata.create_all(engine)
+    if settings.journey_owner_rates_autoload:
+        _load_owner_rates()
     yield
 
+
+def _load_owner_rates() -> None:
+    """The owner's standard Journey Builder prices, if not loaded yet. Never blocks start-up."""
+    from app.journey.seed import load_owner_rates
+
+    try:
+        with SessionLocal() as db:
+            if load_owner_rates(db)["loaded"]:
+                log.info("Loaded the owner's standard journey prices")
+            db.commit()
+    except Exception:  # noqa: BLE001
+        log.exception("Could not load the owner's standard journey prices")
+
+
+log = logging.getLogger(__name__)
 
 app = FastAPI(title="Eternal Sky Tour API", version="1.0.0", lifespan=lifespan)
 

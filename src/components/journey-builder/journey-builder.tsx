@@ -36,12 +36,14 @@ import { JourneyMap } from "./journey-map";
 
 const STORAGE_KEY = "steppeum-journey-v1";
 const REGIONS: Record<string, string> = { central: "Central", gobi: "Gobi", north: "North", west: "West", east: "East" };
-/** Only the styles a supplier actually offers today. Self-drive returns when a self-drive fleet and rates exist. */
+/** How the traveller wants to travel. Self-drive is one choice; its vehicle comes from the Vehicle list. */
 const STYLES: { value: TravelStyle; label: string; hint: string }[] = [
   { value: "private_driver", label: "Private driver", hint: "A local driver and vehicle" },
   { value: "driver_guide", label: "Driver and guide", hint: "Driver plus an English-speaking guide" },
+  { value: "self_drive_4x4", label: "Self-drive", hint: "Rent a vehicle and drive yourself" },
 ];
-const OFFERED = new Set<TravelStyle>(STYLES.map((s) => s.value));
+const isSelfDrive = (s: TravelStyle) => s.startsWith("self_drive");
+const OFFERED = new Set<TravelStyle>(["private_driver", "driver_guide", "self_drive_car", "self_drive_suv", "self_drive_4x4"]);
 const VEHICLES: { value: VehicleClass | ""; label: string }[] = [
   { value: "", label: "Recommend for my route" },
   { value: "car", label: "Regular car" },
@@ -806,25 +808,36 @@ function TravelSettings({ state, w, update }: { state: Saved; w: Words; update: 
       </div>
       <fieldset className="mt-4">
         <legend className="text-xs text-charcoal-600">{tx("How do you want to travel?")}</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {STYLES.map((s) => (
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          {STYLES.map((s) => {
+            const self = isSelfDrive(s.value);
+            const on = self ? isSelfDrive(t.style) : t.style === s.value;
+            return (
             <label key={s.value} className={cn("flex cursor-pointer gap-2 rounded-lg border p-2.5 text-xs",
-              t.style === s.value ? "border-copper-600 bg-white ring-1 ring-copper-600" : "border-sand-300 bg-white/60")}>
-              <input type="radio" name="travel-style" value={s.value} checked={t.style === s.value}
-                onChange={() => setTravel({ style: s.value, driver: true, guide: s.value === "driver_guide" })}
+              on ? "border-copper-600 bg-white ring-1 ring-copper-600" : "border-sand-300 bg-white/60")}>
+              <input type="radio" name="travel-style" value={s.value} checked={on}
+                onChange={() => self
+                  ? setTravel({ style: `self_drive_${t.vehicleClass ?? "4x4"}` as TravelStyle, vehicleClass: t.vehicleClass ?? "4x4", driver: false, guide: false })
+                  : setTravel({ style: s.value, driver: true, guide: s.value === "driver_guide" })}
                 className="mt-0.5 accent-copper-600" />
               <span><span className="block font-semibold text-sky-950">{tx(s.label)}</span><span className="text-charcoal-600">{tx(s.hint)}</span></span>
             </label>
-          ))}
+            );
+          })}
         </div>
         <p className="mt-2 text-[0.6875rem] leading-5 text-charcoal-500">
-          {tx("Self-drive isn't offered in the builder yet. Prefer a set itinerary with a guide?")}{" "}
+          {isSelfDrive(t.style) && <>{tx("Self-drive rental is priced by a planner for your dates; we reply with a quote.")}{" "}</>}
+          {tx("Prefer a set itinerary with a guide?")}{" "}
           <LocaleLink href={routes.tours} className="font-semibold text-sky-800 underline">{tx("See our guided tours")}</LocaleLink>
         </p>
       </fieldset>
       <div className="mt-3">
         <label htmlFor={ids.vehicle} className="block text-xs text-charcoal-600">{tx("Vehicle")}</label>
-        <select id={ids.vehicle} value={t.vehicleClass ?? ""} onChange={(e) => setTravel({ vehicleClass: (e.target.value || null) as VehicleClass | null })}
+        <select id={ids.vehicle} value={t.vehicleClass ?? ""} onChange={(e) => {
+            const v = (e.target.value || null) as VehicleClass | null;
+            // Self-drive needs a definite vehicle: "recommend" means a 4×4.
+            setTravel(isSelfDrive(t.style) ? { vehicleClass: v ?? "4x4", style: `self_drive_${v ?? "4x4"}` as TravelStyle } : { vehicleClass: v });
+          }}
           className="mt-1 min-h-11 w-full rounded-lg border border-sand-300 bg-white px-2 text-sm">
           {VEHICLES.map((v) => <option key={v.value} value={v.value}>{tx(v.label)}</option>)}
         </select>

@@ -96,9 +96,12 @@ class Settings(BaseSettings):
     journey_plan_per_minute: int = 40
     journey_submit_per_ip_per_hour: int = 6
     journey_submit_per_email_per_hour: int = 3
-    # Self-drive is only offered once a supplier with self-drive vehicles and real rates is set up. While
-    # false the public builder offers private driver / driver + guide only, and self-drive requests get 422.
-    journey_self_drive_available: bool = False
+    # Self-drive in the public builder (owner asked for it, 15 Dec 2026). Until self-drive rates are entered
+    # the vehicle is priced on request, never with the with-driver rate. False: self-drive requests get 422.
+    journey_self_drive_available: bool = True
+    # Load the owner's standard prices (app.journey.seed.load_owner_rates) at start-up if they are missing.
+    # Runs once: it never changes rates that already exist.
+    journey_owner_rates_autoload: bool = True
 
     @property
     def mail_enabled(self) -> bool:

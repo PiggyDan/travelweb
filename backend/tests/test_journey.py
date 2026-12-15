@@ -484,3 +484,25 @@ def test_owner_rates_give_customers_an_estimated_total(seeded, team, as_, custom
     assert own_stay["complete"] is True
     assert not any(ln["category"] == "accommodation_night" for ln in own_stay["lines"])
     assert own_stay["total"] < two["total"]
+
+
+def test_self_drive_is_never_priced_with_the_driver_rate(seeded, customer, monkeypatch):
+    from app import fx
+    from app.config import get_settings
+    from app.main import _load_owner_rates
+
+    monkeypatch.setattr(fx, "usd_rate", lambda: (Decimal("3600"), "2026-12-15"))
+    monkeypatch.setattr(get_settings(), "journey_self_drive_available", True)
+    _load_owner_rates()  # what start-up does in production
+    _load_owner_rates()  # and again on the next start: nothing changes
+    with SessionLocal() as db:
+        assert db.query(JbRate).filter(JbRate.description.like("Land Cruiser%")).count() == 1
+    stops = [{"slug": "ulaanbaatar", "nights": 1}, {"slug": "terelj", "nights": 1}]
+    r = customer.post("/api/journey/plan", json=journey_payload(
+        stops=stops, travel={"style": "self_drive_4x4", "accommodation": "standard", "meals": True}))
+    assert r.status_code == 200, r.text
+    est = r.json()["estimate"]
+    lines = {ln["category"]: ln for ln in est["lines"]}
+    assert lines["vehicle_day"]["status"] == "on_request" and lines["vehicle_day"]["price"] is None
+    assert "driver_day" not in lines
+    assert est["complete"] is False  # so the customer is asked to request a quote, not shown a wrong total

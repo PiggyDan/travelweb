@@ -12,6 +12,9 @@ os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-for-hs256"
 os.environ["ASSISTANT_ENABLED"] = "false"
 # Tests never call the Bank of Mongolia; the exchange-rate tests switch it on with a fake rate.
 os.environ["FX_LIVE"] = "false"
+# Tests load journey prices themselves, and test the self-drive switch from off.
+os.environ["JOURNEY_OWNER_RATES_AUTOLOAD"] = "false"
+os.environ["JOURNEY_SELF_DRIVE_AVAILABLE"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
 

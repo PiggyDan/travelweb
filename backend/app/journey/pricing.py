@@ -398,9 +398,13 @@ def estimate(
     lines: list[Line] = []
     expired = 0
 
+    # Self-drive never takes a rate that belongs to a with-driver-only vehicle (that price includes a driver).
+    with_driver_only = {v.id for v in vehicles if not v.self_drive_allowed}
+    usable = rates if services.driver else [r for r in rates if r.vehicle_id not in with_driver_only]
+
     def pick(category: str, codes: list[str], *, m: int | None = month, group: int = people, span=(start, end)):
         nonlocal expired
-        r, skipped = select_rate(rates, category, codes, month=m, group=group, today=today,
+        r, skipped = select_rate(usable, category, codes, month=m, group=group, today=today,
                                  availability=availability, span=span)
         expired += skipped.count("expired")
         return r
