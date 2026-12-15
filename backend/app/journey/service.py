@@ -86,7 +86,7 @@ def vehicles_in(db: Session) -> list[pricing.VehicleIn]:
         pricing.VehicleIn(
             id=v.id, supplier_id=v.supplier_id, vehicle_class=str(v.vehicle_class), seats=v.seats,
             fuel_l_per_100km=v.fuel_l_per_100km, self_drive_allowed=v.self_drive_allowed, with_driver=v.with_driver,
-            is_dev_data=v.is_dev_data, active=v.active,
+            is_dev_data=v.is_dev_data, active=v.active, name=v.name,
         )
         for v in db.scalars(select(JbVehicle).where(JbVehicle.active.is_(True)))
     ]

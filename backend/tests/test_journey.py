@@ -469,6 +469,7 @@ def test_owner_rates_give_customers_an_estimated_total(seeded, team, as_, custom
     lines = {ln["category"]: ln for ln in two["lines"]}
     days = lines["vehicle_day"]["quantity"]
     assert lines["vehicle_day"]["price"] == 150 * days  # Land Cruiser for 1-3
+    assert lines["vehicle_day"]["description"].startswith("Toyota Land Cruiser")
     assert lines["driver_day"]["price"] == 0  # included in the vehicle price
     ub = next(ln for ln in two["lines"] if ln["description"].startswith("Accommodation: Ulaanbaatar"))
     assert abs(ub["price"] - 350000 / 3600) < 1  # one room for two (customer prices are whole dollars)

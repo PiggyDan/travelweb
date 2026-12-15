@@ -63,6 +63,7 @@ class VehicleIn:
     with_driver: bool = True
     is_dev_data: bool = False
     active: bool = True
+    name: str = ""
 
 
 @dataclass
@@ -422,7 +423,11 @@ def estimate(
     style = "with driver" if services.driver else "self-drive"
     q_veh = days * (n_vehicles or 1)
     veh_rate = pick("vehicle_day", [cls, "*"])
-    lines.append(price_line("vehicle_day", f"{cls.upper() if cls != '4x4' else '4×4'} vehicle ({style})",
+    # Name the actual vehicle when the rate is for one (e.g. "Land Cruiser with driver"), else the class.
+    rated_vehicle = next((v for v in vehicles if veh_rate and veh_rate.vehicle_id == v.id), None)
+    veh_label = (rated_vehicle.name if rated_vehicle and rated_vehicle.name else
+                 f"{cls.upper() if cls != '4x4' else '4×4'} vehicle ({style})")
+    lines.append(price_line("vehicle_day", veh_label,
                             q_veh, "vehicle-day", veh_rate, settings,
                             note=None if n_vehicles else "Vehicle count assumed 1."))
 
