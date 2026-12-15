@@ -945,6 +945,11 @@ function Estimate({ plan, w }: { plan: PlanResponse; w: Words }) {
   const e = plan.estimate;
   const priced = e.complete && e.total > 0;
   const allConfirmed = priced && e.lines.every((l) => l.status === "confirmed");
+  // Self-drive: rental prices vary, so the vehicle (and its fuel) is quoted by a planner. Everything else
+  // that has a price is shown as a clearly labelled partial estimate.
+  const quoted = e.lines.filter((l) => l.price == null);
+  const rentalOnly = !priced && plan.travel.selfDrive && e.total > 0 && quoted.length > 0 &&
+    quoted.every((l) => l.category === "vehicle_day" || l.category === "fuel_litre");
   return (
     <Section title={tx("Price")}>
       {e.devData && (
@@ -965,6 +970,19 @@ function Estimate({ plan, w }: { plan: PlanResponse; w: Words }) {
             {allConfirmed
               ? tx("Prices from our suppliers' current rates. Availability is confirmed by a planner before anything is booked.")
               : tx("An automatic estimate, not a confirmed price. A planner confirms availability and the final price.")}
+          </p>
+        </div>
+      ) : rentalOnly ? (
+        <div className="rounded-xl bg-sand-100 px-4 py-3">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="text-[0.625rem] uppercase tracking-[0.14em] text-charcoal-600">{tx("Estimated total, without the vehicle rental")}</p>
+              {e.perPerson != null && <p className="text-xs text-charcoal-600">≈ {usd.format(e.perPerson)} {tx("per person")}</p>}
+            </div>
+            <p className="font-display text-2xl text-sky-950">{usd.format(e.total)}</p>
+          </div>
+          <p className="mt-2 text-xs text-charcoal-600">
+            {tx("+ vehicle rental and fuel: rental prices vary by vehicle and dates, so a planner quotes them for you. Everything else is an automatic estimate.")}
           </p>
         </div>
       ) : (
