@@ -109,7 +109,7 @@ class Services:
     vehicle_class: str  # the class actually priced (chosen, else the plan's required class)
     driver: bool
     guide: bool
-    accommodation: str = "standard"  # level code: camping / standard / comfort ...
+    accommodation: str = "standard"  # level code: camping / standard / comfort ..., or "none"
     meals: bool = False
     guide_language: str | None = None
     activities: list[str] = field(default_factory=list)  # activity item codes
@@ -417,12 +417,15 @@ def estimate(
 
     style = "with driver" if services.driver else "self-drive"
     q_veh = days * (n_vehicles or 1)
+    veh_rate = pick("vehicle_day", [cls, "*"])
     lines.append(price_line("vehicle_day", f"{cls.upper() if cls != '4x4' else '4×4'} vehicle ({style})",
-                            q_veh, "vehicle-day", pick("vehicle_day", [cls, "*"]), settings,
+                            q_veh, "vehicle-day", veh_rate, settings,
                             note=None if n_vehicles else "Vehicle count assumed 1."))
 
-    # Fuel: distance × consumption × fuel price, only when the distance is known.
-    consumption = next((v.fuel_l_per_100km for v in fleet if v.fuel_l_per_100km), None)
+    # Fuel: distance × consumption × fuel price, only when the distance is known. The consumption of the
+    # vehicle the rate is for, if the rate names one, else the first in the fleet.
+    rated = next((v for v in vehicles if veh_rate and veh_rate.vehicle_id == v.id and v.fuel_l_per_100km), None)
+    consumption = rated.fuel_l_per_100km if rated else next((v.fuel_l_per_100km for v in fleet if v.fuel_l_per_100km), None)
     if plan.total_km and consumption:
         litres = round(plan.total_km * consumption / 100 * (n_vehicles or 1), 1)
         lines.append(price_line("fuel_litre", "Fuel (estimated from route distance)", litres, "litre",
@@ -449,8 +452,9 @@ def estimate(
     # Accommodation: per stop, priced for the month of arrival there.
     rooms = max(1, math.ceil(people / 2))
     level = f"level:{services.accommodation}"
+    lodging = services.accommodation != "none"  # "none": the traveller arranges their own
     for slug, name, n in stops:
-        if n <= 0:
+        if n <= 0 or not lodging:
             continue
         arrive = next((d for d in plan.days if d.place_slug == slug and d.date), None)
         m = date.fromisoformat(arrive.date).month if arrive and arrive.date else month
@@ -460,7 +464,7 @@ def estimate(
                                 n * rooms, "room-night", pick("accommodation_night", [slug, level, "*"], m=m,
                                                               span=(stay_start, stay_end)), settings))
     en_route = sum(1 for d in plan.days if d.kind == "en_route")
-    if en_route:
+    if en_route and lodging:
         lines.append(price_line("accommodation_night", "Accommodation en route (to be arranged)", en_route * rooms,
                                 "room-night", pick("accommodation_night", ["en-route", level]), settings))
 

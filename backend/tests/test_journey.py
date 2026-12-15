@@ -444,3 +444,43 @@ def test_submission_emails_customer_and_owner(seeded, customer, monkeypatch, loc
     assert ref in to_owner[0][1] and "ada@example.com" in to_owner[0][2] and "+976 1234" in to_owner[0][2]
     for _, _, body in sent:
         assert "cost" not in body.lower() and "margin" not in body.lower() and "[DEV]" not in body
+
+
+def test_owner_rates_give_customers_an_estimated_total(seeded, team, as_, customer, monkeypatch):  # noqa: F811
+    from app import fx
+
+    monkeypatch.setattr(fx, "usd_rate", lambda: (Decimal("3600"), "2026-12-15"))
+    assert as_("manager").post("/api/admin/journey/owner-rates/load").status_code == 403
+    owner = as_("owner")
+    r = owner.post("/api/admin/journey/owner-rates/load")
+    assert r.status_code == 200 and r.json()["loaded"] is True, r.text
+    assert owner.post("/api/admin/journey/owner-rates/load").json() == {"loaded": False}  # once only
+
+    stops = [{"slug": "ulaanbaatar", "nights": 1}, {"slug": "terelj", "nights": 1}]
+
+    def plan(adults, **travel):
+        t = {"style": "private_driver", "accommodation": "standard", "meals": True} | travel
+        body = customer.post("/api/journey/plan", json=journey_payload(stops=stops, adults=adults, travel=t))
+        assert body.status_code == 200, body.text
+        return body.json()["estimate"]
+
+    two = plan(2)
+    assert two["complete"] is True and two["devData"] is False and two["total"] > 0
+    lines = {ln["category"]: ln for ln in two["lines"]}
+    days = lines["vehicle_day"]["quantity"]
+    assert lines["vehicle_day"]["price"] == 150 * days  # Land Cruiser for 1-3
+    assert lines["driver_day"]["price"] == 0  # included in the vehicle price
+    ub = next(ln for ln in two["lines"] if ln["description"].startswith("Accommodation: Ulaanbaatar"))
+    assert abs(ub["price"] - 350000 / 3600) < 1  # one room for two (customer prices are whole dollars)
+    assert abs(lines["meal_person_day"]["price"] - 2 * days * 60000 / 3600) < 1
+
+    four = {ln["category"]: ln for ln in plan(4)["lines"]}
+    assert four["vehicle_day"]["price"] == 120 * days  # Delica / Starex for 4+
+
+    guided = {ln["category"]: ln for ln in plan(2, style="driver_guide")["lines"]}
+    assert guided["guide_day"]["price"] == 225 * days
+
+    own_stay = plan(2, accommodation="none")
+    assert own_stay["complete"] is True
+    assert not any(ln["category"] == "accommodation_night" for ln in own_stay["lines"])
+    assert own_stay["total"] < two["total"]

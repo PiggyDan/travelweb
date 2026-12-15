@@ -1,6 +1,7 @@
 """Load Journey Builder data.
 
     python -m app.journey.seed             # places + calculated legs (never overwrites staff edits)
+    python -m app.journey.seed --owner-rates  # also the owner's standard prices (once; never overwrites)
     python -m app.journey.seed --dev-data  # also clearly-labelled DEVELOPMENT suppliers, vehicles, rates, settings
 
 Places are research drafts: always `unverified`, never `bookable`. Legs only ever fill the `calc_*`
@@ -87,6 +88,69 @@ def ensure_real_suppliers(db: Session) -> None:
         db.flush()
 
 
+OWNER_SUPPLIER = "Steppeum standard rates"
+
+
+def load_owner_rates(db: Session) -> dict:
+    """The owner's standard selling prices (given 15 Dec 2026), so the Journey Builder can show estimates.
+
+    Every figure is an `estimate` selling price (sell = cost, no margin added). Loaded once: if the supplier
+    already exists nothing is changed, so later edits in the admin are never overwritten.
+      - Vehicle with driver, per day: Land Cruiser $150 for 1-3 travellers, Delica/Starex $120 for 4+.
+        Driver, and driver/guide food and lodging, are included in the vehicle and guide prices.
+      - Fuel 4,500 MNT per litre (consumption ~15 L/100 km Land Cruiser, ~12 L/100 km Delica).
+      - English-speaking guide $225 per day (owner range $200-250).
+      - Ulaanbaatar hotel 350,000 MNT per room-night; ger camp 200,000 MNT per person-night
+        (entered per room of two: 400,000 MNT).
+      - Meals 60,000 MNT per person per day (owner range 50,000-70,000).
+    """
+    if db.scalar(select(JbSupplier).where(JbSupplier.name == OWNER_SUPPLIER)) is not None:
+        return {"loaded": False}
+    purged = purge_dev_data(db)  # placeholder prices would otherwise compete with the real ones
+    today = date.today()
+    sup = JbSupplier(name=OWNER_SUPPLIER, kind=SupplierKind.other, is_dev_data=False,
+                     notes="Owner's standard selling prices (15 Dec 2026). Edit or replace with supplier quotations.")
+    db.add(sup)
+    db.flush()
+    lc = JbVehicle(supplier_id=sup.id, name="Toyota Land Cruiser (with driver)", vehicle_class="4x4", seats=5,
+                   fuel_l_per_100km=15.0, self_drive_allowed=False, with_driver=True, is_dev_data=False,
+                   notes="For 1-3 travellers.")
+    delica = JbVehicle(supplier_id=sup.id, name="Mitsubishi Delica / Hyundai Starex (with driver)", vehicle_class="4x4",
+                       seats=8, fuel_l_per_100km=12.0, self_drive_allowed=False, with_driver=True, is_dev_data=False,
+                       notes="For 4 or more travellers.")
+    db.add_all([lc, delica])
+    db.flush()
+
+    def rate(category: str, code: str, desc: str, amount: str, currency: str = "USD", **kw) -> None:
+        db.add(JbRate(supplier_id=sup.id, category=category, item_code=code, description=desc,
+                      cost_amount=Decimal(amount), sell_amount=Decimal(amount), currency=currency,
+                      status=RateStatus.estimate, verified_at=today, is_dev_data=False,
+                      notes="Owner's standard price, 15 Dec 2026.", **kw))
+
+    rate("vehicle_day", "*", "Land Cruiser with driver, per day", "150", group_max=3, vehicle_id=lc.id)
+    rate("vehicle_day", "*", "Delica / Starex with driver, per day", "120", group_min=4, vehicle_id=delica.id)
+    rate("fuel_litre", "*", "Fuel per litre", "4500", "MNT")
+    rate("driver_day", "*", "Driver (included in the vehicle price)", "0")
+    rate("guide_day", "*", "English-speaking guide, per day", "225")
+    rate("crew_night", "*", "Driver and guide food and lodging (included)", "0")
+    rate("accommodation_night", "ulaanbaatar", "Ulaanbaatar hotel, per room", "350000", "MNT")
+    rate("accommodation_night", "level:standard", "Ger camp, per ger for two (200,000 MNT per person)", "400000", "MNT")
+    rate("accommodation_night", "en-route", "Ger camp en route, per ger for two", "400000", "MNT")
+    rate("meal_person_day", "*", "Meals per person per day", "60000", "MNT")
+
+    # A margin of 0: these figures are already selling prices. MNT converts at the Bank of Mongolia's
+    # official rate (fetched live), unless an override is set in the pricing settings.
+    setting = db.get(JbSetting, "pricing")
+    if setting is None or setting.is_dev_data:
+        if setting is not None:
+            db.delete(setting)
+            db.flush()
+        db.add(JbSetting(key="pricing", is_dev_data=False, updated_by="owner rates",
+                         value={"default_margin_percent": 0, "category_margins": {}, "quote_valid_days": 14}))
+    db.flush()
+    return {"loaded": True, "vehicles": 2, "rates": 10, "dev_data_removed": sum(purged.values())}
+
+
 def load_dev_data(db: Session) -> None:
     if db.scalar(select(JbSupplier).where(JbSupplier.is_dev_data.is_(True))) is not None:
         return
@@ -161,6 +225,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dev-data", action="store_true")
     ap.add_argument("--purge-dev-data", action="store_true")
+    ap.add_argument("--owner-rates", action="store_true")
     args = ap.parse_args()
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
@@ -170,6 +235,8 @@ def main() -> None:
             print("places added:", load_places(db))
             print("legs loaded:", load_legs(db))
             ensure_real_suppliers(db)
+            if args.owner_rates:
+                print("owner rates:", load_owner_rates(db))
             if args.dev_data:
                 load_dev_data(db)
                 print("development data loaded (flagged is_dev_data)")

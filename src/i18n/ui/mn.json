@@ -713,5 +713,9 @@
 "{from} → {to} crosses remote country with limited mobile coverage; carry a satellite communicator and tell someone your plan.": "{from} → {to}: гар утасны сүлжээ муутай алслагдсан нутгаар дайрна; хиймэл дагуулын холбоо авч явж, төлөвлөгөөгөө хэн нэгэнд хэлээрэй.",
 "{from} → {to}: about {km} km without a recorded fuel stop; carry extra fuel.": "{from} → {to}: ойролцоогоор {km} км шатахуун түгээх станцгүй; нөөц шатахуун авч явна уу.",
 "{place}: we suggest at least {nights} night(s).": "{place}: хамгийн багадаа {nights} хоног санал болгож байна.",
-"{place} is usually visited in other months; check conditions with a planner.": "{place}-д ихэвчлэн өөр саруудад очдог; нөхцөлийг төлөвлөгчөөс лавлана уу."
+"{place} is usually visited in other months; check conditions with a planner.": "{place}-д ихэвчлэн өөр саруудад очдог; нөхцөлийг төлөвлөгчөөс лавлана уу.",
+"Included: hotel in Ulaanbaatar, ger camps elsewhere": "Багтсан: Улаанбаатарт зочид буудал, бусад газарт гэр бааз",
+"Not included: I'll arrange my own": "Багтаагүй: би өөрөө зохион байгуулна",
+"Comfort (priced by a planner)": "Тав тухтай (үнийг төлөвлөгч гаргана)",
+"Camping (priced by a planner)": "Майхан (үнийг төлөвлөгч гаргана)"
 }

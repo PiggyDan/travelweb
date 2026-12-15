@@ -2,7 +2,7 @@
 
 export type TravelStyle = "self_drive_car" | "self_drive_suv" | "self_drive_4x4" | "private_driver" | "driver_guide" | "custom";
 export type VehicleClass = "car" | "suv" | "4x4";
-export type Accommodation = "camping" | "standard" | "comfort";
+export type Accommodation = "camping" | "standard" | "comfort" | "none";
 
 export interface JourneyPlace {
   slug: string;

@@ -636,6 +636,12 @@ function SettingsTab() {
       toast(e instanceof ApiError ? Object.values(e.fieldErrors)[0] ?? e.message : "Check the JSON", "critical");
     }
   }
+  async function loadOwnerRates() {
+    if (!window.confirm("Load the owner's standard prices (vehicles, guide, fuel, hotel, ger camp, meals)? This also removes DEV sample data. It runs once and never overwrites rates you have edited.")) return;
+    const r = await api<{ loaded: boolean }>(`${BASE}/owner-rates/load`, { method: "POST" });
+    toast(r.loaded ? "Standard prices loaded: the Journey Builder now shows estimates" : "Standard prices were already loaded");
+    load();
+  }
   async function purge() {
     if (!window.confirm("Remove all DEV suppliers, vehicles, rates, availability and settings? Real data is kept.")) return;
     const r = await api<Record<string, number>>(`${BASE}/dev-data/purge`, { method: "POST" });
@@ -663,6 +669,16 @@ function SettingsTab() {
           </p>
           <Textarea aria-label="Pricing settings JSON" rows={14} value={pricing} onChange={(e) => setPricing(e.target.value)} className="font-mono text-xs" />
           {can("pricing.manage") && <Button className="mt-3" variant="primary" onClick={() => save("pricing", pricing)}>Save pricing settings</Button>}
+        </GlassCard>
+      )}
+      {isOwner && (
+        <GlassCard className="p-5 lg:col-span-2">
+          <h2 className="mb-2 text-sm font-semibold text-white">Standard prices</h2>
+          <p className="mb-3 text-xs text-[var(--hub-text-3)]">
+            Land Cruiser $150/day (1–3 travellers), Delica/Starex $120/day (4+), driver included; fuel 4,500 MNT/L; guide $225/day;
+            Ulaanbaatar hotel 350,000 MNT/room; ger camp 200,000 MNT/person; meals 60,000 MNT/person/day. Loaded once; edit them afterwards under Rates.
+          </p>
+          <Button variant="primary" onClick={loadOwnerRates}>Load standard prices</Button>
         </GlassCard>
       )}
       {isOwner && (

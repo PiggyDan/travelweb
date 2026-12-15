@@ -52,7 +52,7 @@ from app.journey.models import (
     Verification,
     VehicleClass,
 )
-from app.journey.seed import purge_dev_data
+from app.journey.seed import load_owner_rates, purge_dev_data
 from app.models import Sender, TripPlan
 from app.rbac import Staff, require
 from app.schemas import ApiModel
@@ -111,7 +111,7 @@ class TravelRequest(ApiModel):
     driver: bool | None = None
     guide: bool | None = None
     guide_language: Annotated[str, StringConstraints(pattern=r"^[a-z]{2}$")] | None = None
-    accommodation: Literal["camping", "standard", "comfort"] = "standard"
+    accommodation: Literal["camping", "standard", "comfort", "none"] = "standard"
     meals: bool = False
     activities: list[Code] = Field(default_factory=list, max_length=20)
 
@@ -1045,6 +1045,19 @@ def update_line(journey_id: int, line_id: int, payload: LinePatch, request: Requ
               entity_type="jb_quote_line", entity_id=ln.id, request=request)
     db.commit()
     return _journey_detail(j, staff)
+
+
+@router.post("/owner-rates/load")
+def owner_rates(request: Request, staff: Staff = Depends(require("pricing.manage")), db: Session = Depends(get_db)) -> dict:
+    """Load the owner's standard prices once (never overwrites rates already loaded or edited)."""
+    if not staff.is_owner:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only the owner can load the standard rates.")
+    result = load_owner_rates(db)
+    if result["loaded"]:
+        audit(db, staff.user, "journey.rates.owner_load", f"{staff.user.name} loaded the owner's standard rates",
+              entity_type="jb_setting", entity_id="pricing", request=request, meta=result)
+    db.commit()
+    return result
 
 
 @router.post("/dev-data/purge")

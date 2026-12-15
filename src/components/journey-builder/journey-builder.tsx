@@ -833,9 +833,10 @@ function TravelSettings({ state, w, update }: { state: Saved; w: Words; update: 
           <label htmlFor={ids.stay} className="block text-xs text-charcoal-600">{tx("Accommodation")}</label>
           <select id={ids.stay} value={t.accommodation} onChange={(e) => setTravel({ accommodation: e.target.value as Accommodation })}
             className="mt-1 min-h-11 w-full rounded-lg border border-sand-300 bg-white px-2 text-sm">
-            <option value="camping">{tx("Camping")}</option>
-            <option value="standard">{tx("Standard (ger camps, guesthouses)")}</option>
-            <option value="comfort">{tx("Comfort")}</option>
+            <option value="standard">{tx("Included: hotel in Ulaanbaatar, ger camps elsewhere")}</option>
+            <option value="none">{tx("Not included: I'll arrange my own")}</option>
+            <option value="comfort">{tx("Comfort (priced by a planner)")}</option>
+            <option value="camping">{tx("Camping (priced by a planner)")}</option>
           </select>
         </div>
         <label className="flex min-h-11 items-end gap-2 pb-2 text-sm">
@@ -969,7 +970,7 @@ function Estimate({ plan, w }: { plan: PlanResponse; w: Words }) {
                 <span className="block text-charcoal-800">{lineLabel(l, w)}</span>
                 <span className="text-charcoal-500">{tx(LINE_STATUS[l.status])}</span>
               </span>
-              <span className="shrink-0 font-semibold text-sky-950">{l.price != null ? usd.format(l.price) : "—"}</span>
+              <span className="shrink-0 font-semibold text-sky-950">{l.price == null ? "—" : l.price === 0 ? tx("Included") : usd.format(l.price)}</span>
             </li>
           ))}
         </ul>
