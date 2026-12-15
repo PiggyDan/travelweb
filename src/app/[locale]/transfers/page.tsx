@@ -1,5 +1,6 @@
 import { CarFront, Info, PlaneLanding, Wrench } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { BookingRequestForm } from "@/components/booking/booking-request-form";
 import { RentalRequestForm } from "@/components/forms/rental-request-form";
 import { LocaleLink } from "@/components/shared/locale-link";
@@ -15,7 +16,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { firstParam } from "@/lib/utils";
 import { getPageImages } from "@/services/content-service";
-import { fleetKind, rentalFleet } from "@/services/rental-fleet";
+import { fleetKind, fleetPhoto, rentalFleet } from "@/services/rental-fleet";
 
 const ROUTES = ["airport-city", "city-airport", "city-terelj"] as const;
 const RENTAL_INTRO =
@@ -161,10 +162,26 @@ export default async function TransfersPage({ params, searchParams }: PageProps<
           ) : fleet.length ? (
             <>
               <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {fleet.map((v) => (
-                  <li key={v.id} className="flex flex-col rounded-[1.5rem] bg-felt-50 p-6 ring-1 ring-sand-200">
-                    <CarFront aria-hidden className="size-6 text-copper-600" strokeWidth={1.5} />
-                    <p className="mt-4 font-display text-xl text-sky-950">{v.name}</p>
+                {fleet.map((v) => {
+                  const photo = fleetPhoto(v);
+                  return (
+                  <li key={v.id} className="flex flex-col overflow-hidden rounded-[1.5rem] bg-felt-50 ring-1 ring-sand-200">
+                    {photo ? (
+                      <figure className="relative aspect-[16/10] bg-sand-100">
+                        <Image src={photo.src} alt={tx(photo.alt)} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                        <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pt-6 pb-1.5 text-[0.625rem] leading-tight text-white/90">
+                          {tx("Same model shown, not our vehicle.")}{" "}
+                          {photo.credit && (
+                            <a href={photo.credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                              {photo.credit.author}, {photo.credit.license}
+                            </a>
+                          )}
+                        </figcaption>
+                      </figure>
+                    ) : null}
+                    <div className="flex flex-1 flex-col p-6">
+                    {!photo && <CarFront aria-hidden className="size-6 text-copper-600" strokeWidth={1.5} />}
+                    <p className={photo ? "font-display text-xl text-sky-950" : "mt-4 font-display text-xl text-sky-950"}>{v.name}</p>
                     <p className="mt-1 text-sm text-charcoal-600">
                       {tx(fleetKind(v))} · {v.seats} {tx("seats")}
                     </p>
@@ -173,8 +190,10 @@ export default async function TransfersPage({ params, searchParams }: PageProps<
                       <span className="font-display text-2xl text-sky-950">{usd.format(v.pricePerDay ?? 0)}</span>{" "}
                       <span className="text-sm text-charcoal-600">{tx("per day")}</span>
                     </p>
+                    </div>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
               <p className="mt-5 max-w-3xl text-sm text-charcoal-600">
                 {tx("Prices are per day and the most a vehicle costs; we confirm the exact price for your dates. Fuel is not included.")}{" "}

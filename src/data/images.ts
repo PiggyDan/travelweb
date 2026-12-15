@@ -488,6 +488,85 @@ export const images = {
       sourceUrl: "https://commons.wikimedia.org/wiki/File:Government_Palace,_Ulaanbaator.jpg",
     },
   },
+  // Self-drive rental: photos of the same models from Wikimedia Commons, not Steppeum's own vehicles
+  // (the page says so). Replace each with a real photo of the vehicle when there is one.
+  rentalLandCruiser200: {
+    src: "/images/rental/land-cruiser-200.jpg",
+    alt: "White Toyota Land Cruiser 200 on a city street",
+    width: 1280,
+    height: 846,
+    credit: {
+      author: "Dinkun Chen",
+      license: "CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:TOYOTA_LAND_CRUISER_200_China_(2).jpg",
+    },
+  },
+  rentalLexusLx: {
+    src: "/images/rental/lexus-lx.jpg",
+    alt: "Black Lexus LX 570 parked on a street",
+    width: 1280,
+    height: 711,
+    credit: {
+      author: "Alexander Migl",
+      license: "CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Lexus_LX_570_(URJ201W)_IMG_4913.jpg",
+    },
+  },
+  rentalMusso: {
+    src: "/images/rental/ssangyong-musso.jpg",
+    alt: "White SsangYong Musso pick-up parked by a building",
+    width: 1280,
+    height: 721,
+    credit: {
+      author: "RL GNZLZ from Chile",
+      license: "CC BY-SA 2.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Ssangyong_Musso_Limited_2023_(53107103384).jpg",
+    },
+  },
+  rentalAlphard: {
+    src: "/images/rental/toyota-alphard.jpg",
+    alt: "Silver Toyota Alphard minivan on a wet road",
+    width: 1280,
+    height: 631,
+    credit: {
+      author: "TTTNIS",
+      license: "CC0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:2018-2023_Toyota_Alphard_X.jpg",
+    },
+  },
+  rentalHiace: {
+    src: "/images/rental/toyota-hiace.jpg",
+    alt: "White Toyota Hiace van parked on gravel",
+    width: 1280,
+    height: 960,
+    credit: {
+      author: "Captainmorlypogi1959",
+      license: "CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Toyota_Hiace_GL_Grandia_2015.jpg",
+    },
+  },
+  rentalStarex: {
+    src: "/images/rental/hyundai-starex.jpg",
+    alt: "Black Hyundai Grand Starex van in the snow",
+    width: 1280,
+    height: 894,
+    credit: {
+      author: "Throwawayacc222",
+      license: "CC0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:2011_Hyundai_Grand_Starex_2.5_VGT_AT_HVX_VIP_Pack_black_front.jpg",
+    },
+  },
+  rentalCoachBus: {
+    src: "/images/rental/coach-bus.jpg",
+    alt: "Red Hyundai Universe coach bus at a bus stop",
+    width: 1280,
+    height: 960,
+    credit: {
+      author: "Damian B Oh",
+      license: "CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Hyundai_Universe_FL_Red.jpg",
+    },
+  },
 } as const satisfies Record<string, ImageAsset>;
 
 export type ImageKey = keyof typeof images;
