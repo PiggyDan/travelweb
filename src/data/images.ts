@@ -513,14 +513,14 @@ export const images = {
     },
   },
   rentalMusso: {
-    src: "/images/rental/ssangyong-musso.jpg",
-    alt: "Silver first-generation SsangYong Musso SUV with a bull bar",
+    src: "/images/rental/ssangyong-musso-sports.jpg",
+    alt: "White SsangYong Musso Sports pick-up from the early 2000s with a bull bar",
     width: 1280,
-    height: 961,
+    height: 813,
     credit: {
-      author: "OSX",
-      license: "Public domain",
-      sourceUrl: "https://commons.wikimedia.org/wiki/File:1997_SsangYong_Musso_602EL_wagon_(2015-05-29)_01.jpg",
+      author: "Benespit",
+      license: "CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:0_SsangYong_Musso_Sports_1.jpg",
     },
   },
   rentalAlphard: {
