@@ -26,6 +26,7 @@ async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
     if settings.journey_owner_rates_autoload:
         _load_owner_rates()
+    _refresh_tour_photos()
     yield
 
 
@@ -42,6 +43,18 @@ def _load_owner_rates() -> None:
             db.commit()
     except Exception:  # noqa: BLE001
         log.exception("Could not load the owner's standard journey prices")
+
+
+def _refresh_tour_photos() -> None:
+    """Newer photos for catalogue tours that still show their original ones. Never blocks start-up."""
+    from app.tour_catalog.seed import refresh_photos
+
+    try:
+        with SessionLocal() as db:
+            if n := refresh_photos(db):
+                log.info("Updated the photos of %d catalogue tours", n)
+    except Exception:  # noqa: BLE001
+        log.exception("Could not update the catalogue tour photos")
 
 
 log = logging.getLogger(__name__)

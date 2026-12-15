@@ -52,7 +52,7 @@ export const tours: Tour[] = [
     seasons: ["spring", "summer", "autumn"],
     groupSize: { min: 2, max: 12 },
     heroImage: images.gobiDunes,
-    gallery: [images.gobiCamelCaravan, images.gobiDuneHikers, images.gobiGerCamp, images.gobiDuneRidge, images.gobiCamelsGrazing, images.gobiDuneSea],
+    gallery: [images.gobiCamelCaravan, images.flamingCliffs, images.yolynAm, images.gobiDuneHikers, images.gobiGerCamp, images.yolynAmYak, images.gobiDuneRidge],
     highlights: [
       "Two nights at Khongoryn Els — sunrise and sunset on the dunes",
       "Camel ride with a herding family who have lived here for generations",
@@ -104,7 +104,7 @@ export const tours: Tour[] = [
     seasons: ["summer", "autumn"],
     groupSize: { min: 1, max: 8 },
     heroImage: images.ridersSteppe,
-    gallery: [images.boyWithHorses, images.orkhonWaterfall, images.erdeneZuuTemple, images.centralSteppeClouds, images.horsesMeadow, images.erdeneZuuWalls],
+    gallery: [images.boyWithHorses, images.orkhonWaterfall, images.erdeneZuuTemple, images.takhiHustai, images.centralSteppeClouds, images.horsesMeadow, images.erdeneZuuWalls, images.takhiGrazing],
     highlights: [
       "Two nights with a herding family — milk mares, herd sheep, make dairy",
       "Wild Takhi horses at dusk in Khustai National Park",
@@ -158,7 +158,7 @@ export const tours: Tour[] = [
     seasons: ["autumn"],
     groupSize: { min: 2, max: 10 },
     heroImage: images.eagleHunterWithEagle,
-    gallery: [images.eagleHunterFamily, images.altaiGlacier, images.altaiLakeCamp, images.horsesRiverCrossing, images.altaiShiveetKhairkhan, images.eagleHunterPortrait],
+    gallery: [images.eagleHunterFamily, images.altaiGlacier, images.potaninGlacier, images.altaiLakeCamp, images.tavanBogdCamp, images.horsesRiverCrossing, images.altaiShiveetKhairkhan, images.eagleHunterPortrait],
     highlights: [
       "Two days at the Golden Eagle Festival in Ulgii",
       "Three nights with a Kazakh eagle-hunting family",
@@ -264,7 +264,7 @@ export const tours: Tour[] = [
     seasons: ["summer", "autumn"],
     groupSize: { min: 4, max: 12 },
     heroImage: images.gobiCamelCaravan,
-    gallery: [images.gobiDunes, images.orkhonWaterfall, images.erdeneZuuWalls, images.ridersSteppe, images.centralSteppeClouds, images.gobiGerCamp],
+    gallery: [images.gobiDunes, images.flamingCliffs, images.orkhonWaterfall, images.erdeneZuuWalls, images.takhiHustai, images.ridersSteppe, images.yolynAm, images.gobiGerCamp],
     highlights: [
       "Khongoryn Els dunes and the Flaming Cliffs",
       "Erdene Zuu monastery and the Orkhon waterfall",
@@ -373,7 +373,7 @@ export const tours: Tour[] = [
     seasons: ["summer"],
     groupSize: { min: 2, max: 12 },
     heroImage: images.naadamHorseRace,
-    gallery: [images.naadamWrestlers, images.naadamMusicians, images.olgiiFestivalElders, images.orkhonWaterfall, images.erdeneZuuTemple],
+    gallery: [images.naadamWrestlers, images.naadamArchery, images.naadamMusicians, images.olgiiFestivalElders, images.orkhonWaterfall, images.erdeneZuuTemple],
     highlights: [
       "Reserved seats at the Naadam opening ceremony",
       "A countryside Naadam with local families",

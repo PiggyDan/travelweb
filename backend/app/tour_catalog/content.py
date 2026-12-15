@@ -56,7 +56,7 @@ GROUP_4 = lambda a, b, c, d: tiers((3, 4, a), (5, 8, b), (9, 12, c), (13, 16, d)
 TOURS = [
     {
         "slug": "terelj-and-chinggis-statue-day", "type": "private", "days": 1, "level": "easy", "months": list(range(1, 13)),
-        "group": (1, 12), "dest": ["terelj"], "hero": "tereljTurtleRock", "gallery": ["tereljValley", "tereljSky", "mongolianHorse"],
+        "group": (1, 12), "dest": ["terelj"], "hero": "chinggisStatue", "gallery": ["tereljTurtleRock", "tereljValley", "mongolianHorse", "tereljSky", "gerInterior"],
         "title": ("Terelj & the Chinggis Khaan Statue in a Day", "Тэрэлж ба Чингис хааны хөшөө: нэг өдрийн аялал"),
         "tagline": ("Granite valleys and the steel horseman, back by evening.", "Боржин хад, ган морьтон. Орой нь буцна."),
         "summary": ("A full day east of Ulaanbaatar: the giant equestrian statue at Tsonjin Boldog, the rock formations of Gorkhi-Terelj National Park and an hour in the saddle.",
@@ -73,7 +73,7 @@ TOURS = [
     },
     {
         "slug": "winter-dog-sled-day", "type": "private", "days": 1, "level": "easy", "months": [12, 1, 2],
-        "group": (1, 8), "dest": ["terelj"], "hero": "winterForest", "gallery": ["winterRiver", "tereljValley"],
+        "group": (1, 8), "dest": ["terelj"], "hero": "winterForest", "gallery": ["winterRiver", "chinggisStatue", "gerInterior", "tereljValley", "nomadsWinterMove"],
         "title": ("Dog Sledding in Terelj", "Тэрэлжид нохой чаргаар гулгах"),
         "tagline": ("A winter day on the frozen river valleys near Ulaanbaatar.", "Улаанбаатарын ойролцоох хөлдсөн голын хөндийд өвлийн нэг өдөр."),
         "summary": ("Run with a dog team across the snow of Terelj, warm up in a herding family's ger and stop at the Chinggis Khaan statue on the way back.",
@@ -91,7 +91,7 @@ TOURS = [
     },
     {
         "slug": "khustai-wild-horses-overnight", "type": "private", "days": 2, "level": "easy", "months": list(range(5, 10)),
-        "group": (1, 12), "dest": ["central-mongolia"], "hero": "horsesMeadow", "gallery": ["centralSteppeClouds", "mongolianHorse"],
+        "group": (1, 12), "dest": ["central-mongolia"], "hero": "takhiHustai", "gallery": ["takhiGrazing", "horsesMeadow", "centralSteppeClouds", "gerInterior", "mongolianHorse"],
         "title": ("Khustai: Wild Horses Overnight", "Хустай: тахийн нутагт хоносон аялал"),
         "tagline": ("Watch the takhi come down to drink at dusk.", "Үдшийн бүрийд тахь услахаар бууж ирэхийг харна."),
         "summary": ("Two days in Khustai National Park, where the Przewalski's horse was returned to the wild: an evening wildlife drive, a morning walk or ride, and a night in a ger camp.",
@@ -111,7 +111,7 @@ TOURS = [
     },
     {
         "slug": "kharkhorin-and-dunes-3-day", "type": "private", "days": 3, "level": "easy", "months": list(range(5, 11)),
-        "group": (1, 12), "dest": ["orkhon-valley", "central-mongolia"], "hero": "erdeneZuuWalls", "gallery": ["erdeneZuuTemple", "gobiCamelCaravan", "centralSteppeClouds"],
+        "group": (1, 12), "dest": ["orkhon-valley", "central-mongolia"], "hero": "erdeneZuuWalls", "gallery": ["erdeneZuuTemple", "centralSteppeClouds", "horsesMeadow", "gobiCamelCaravan", "ridersSteppe"],
         "title": ("Karakorum & the Sand Dunes: 3 Days", "Хархорум ба элсэн манхан: 3 өдөр"),
         "tagline": ("The old imperial capital and a strip of desert in one short trip.", "Эзэнт гүрний хуучин нийслэл, элсэн манханыг нэг богино аялалд."),
         "summary": ("Erdene Zuu monastery and the Karakorum museum, a night by the Orkhon, and camels on the Elsen Tasarkhai dunes on the way back.",
@@ -129,7 +129,7 @@ TOURS = [
     },
     {
         "slug": "naadam-in-ulaanbaatar", "type": "group", "days": 3, "level": "easy", "months": [7],
-        "group": (3, 16), "dest": ["central-mongolia"], "hero": "naadamHorseRace", "gallery": ["naadamWrestlers", "naadamMusicians"],
+        "group": (3, 16), "dest": ["central-mongolia"], "hero": "naadamHorseRace", "gallery": ["naadamWrestlers", "naadamArchery", "naadamMusicians", "ulaanbaatarCity", "governmentPalace"],
         "title": ("Naadam in Ulaanbaatar", "Улаанбаатарын Наадам"),
         "tagline": ("Wrestling, archery and the horse races of the national festival.", "Үндэсний баярын бөх, сур, морин уралдаан."),
         "summary": ("The national Naadam in July: the opening ceremony at the central stadium, the archery and ankle-bone shooting, and the horse races on the steppe at Khui Doloon Khudag.",
@@ -147,7 +147,7 @@ TOURS = [
     },
     {
         "slug": "tsagaan-sar-with-a-herding-family", "type": "private", "days": 3, "level": "easy", "months": [1, 2, 3],
-        "group": (1, 8), "dest": ["central-mongolia"], "hero": "nomadsWinterMove", "gallery": ["gerInterior", "winterRiver"],
+        "group": (1, 8), "dest": ["central-mongolia"], "hero": "nomadsWinterMove", "gallery": ["gerInterior", "winterRiver", "winterForest", "boyWithHorses", "mongolianHorse"],
         "title": ("Tsagaan Sar with a Herding Family", "Малчин айлд Цагаан сар"),
         "tagline": ("The Lunar New Year, celebrated in a ger.", "Цагаан сарыг гэрт тэмдэглэх нь."),
         "summary": ("Two nights with a herding family over the Lunar New Year: the greetings, the food, the games and the rhythm of a winter camp.",
@@ -165,7 +165,7 @@ TOURS = [
     },
     {
         "slug": "khuvsgul-ice-festival", "type": "private", "days": 3, "level": "moderate", "months": [3],
-        "group": (1, 12), "dest": ["khuvsgul-lake"], "hero": "khuvsgulDeadTrees", "gallery": ["khuvsgulShore", "winterForest"],
+        "group": (1, 12), "dest": ["khuvsgul-lake"], "hero": "khuvsgulDeadTrees", "gallery": ["khuvsgulShore", "winterForest", "khuvsgulOpenWater", "winterRiver", "gerInterior"],
         "title": ("Khuvsgul Ice Festival", "Хөвсгөлийн мөсний баяр"),
         "tagline": ("A frozen lake, ice sculpture and horse sleds.", "Хөлдсөн нуур, мөсөн баримал, морин чарга."),
         "summary": ("Fly to Murun and drive to Lake Khuvsgul for the winter ice festival: ice sculpture, skating, horse sledding and performances on the frozen lake.",
@@ -183,7 +183,7 @@ TOURS = [
     },
     {
         "slug": "gobi-camel-festival", "type": "private", "days": 4, "level": "moderate", "months": [3],
-        "group": (1, 12), "dest": ["gobi-desert"], "hero": "gobiCamelCaravan", "gallery": ["gobiCamelsGrazing", "gobiDunesWide"],
+        "group": (1, 12), "dest": ["gobi-desert"], "hero": "gobiCamelCaravan", "gallery": ["gobiCamelsGrazing", "yolynAm", "yolynAmYak", "gobiDunesWide", "gobiGerCamp"],
         "title": ("Gobi Camel Festival", "Говийн тэмээний баяр"),
         "tagline": ("Races, polo and the camel herders of the South Gobi.", "Өмнөговийн тэмээчдийн уралдаан, поло."),
         "summary": ("The winter camel festival in Umnugovi: races and games with Bactrian camels, a night with a herding family and Yolyn Am gorge.",
@@ -202,7 +202,7 @@ TOURS = [
     },
     {
         "slug": "gobi-by-air-4-day", "type": "private", "days": 4, "level": "easy", "months": list(range(5, 10)),
-        "group": (1, 12), "dest": ["gobi-desert"], "hero": "gobiDunes", "gallery": ["gobiDuneRidge", "gobiCamelCaravan", "gobiGerCamp"],
+        "group": (1, 12), "dest": ["gobi-desert"], "hero": "gobiDunes", "gallery": ["flamingCliffs", "gobiDuneRidge", "gobiCamelCaravan", "flamingCliffsEvening", "gobiGerCamp"],
         "title": ("The Gobi by Air: 4 Days", "Говь руу нислэгээр: 4 өдөр"),
         "tagline": ("Fly in, see the great dunes, fly out.", "Нисээд очиж, их манханыг үзээд нисээд буцна."),
         "summary": ("A short Gobi trip for travellers with little time: flights to and from Dalanzadgad, Yolyn Am, the Khongoryn Els dunes and the cliffs of Bayanzag.",
@@ -220,7 +220,7 @@ TOURS = [
     },
     {
         "slug": "lake-khuvsgul-by-air-4-day", "type": "private", "days": 4, "level": "easy", "months": list(range(6, 10)),
-        "group": (1, 12), "dest": ["khuvsgul-lake"], "hero": "khuvsgulShore", "gallery": ["khuvsgulOpenWater", "khuvsgulGerCamp"],
+        "group": (1, 12), "dest": ["khuvsgul-lake"], "hero": "khuvsgulShore", "gallery": ["khuvsgulOpenWater", "khuvsgulGerCamp", "khuvsgulDeadTrees", "horsesMeadow", "mongolianHorse"],
         "title": ("Lake Khuvsgul by Air: 4 Days", "Хөвсгөл нуур руу нислэгээр: 4 өдөр"),
         "tagline": ("Three nights on the shore of the 'Blue Pearl'.", "'Хөх сувд'-ын эрэгт гурван шөнө."),
         "summary": ("Fly to Murun and spend three nights on Lake Khuvsgul: a boat trip, walks in the larch forest and a ride along the shore.",
@@ -238,7 +238,7 @@ TOURS = [
     },
     {
         "slug": "golden-eagle-festival-4-day", "type": "group", "days": 4, "level": "moderate", "months": [10],
-        "group": (2, 12), "dest": ["altai-mountains"], "hero": "eagleHunterWithEagle", "gallery": ["olgiiFestivalElders", "eagleHunterPortrait", "eagleHunterFamily"],
+        "group": (2, 12), "dest": ["altai-mountains"], "hero": "eagleHunterWithEagle", "gallery": ["olgiiFestivalElders", "eagleHunterPortrait", "eagleHunterFamily", "altaiValley", "horsesRiverCrossing"],
         "title": ("Golden Eagle Festival: 4 Days", "Бүргэдийн баяр: 4 өдөр"),
         "tagline": ("The Kazakh eagle hunters of Bayan-Ulgii, in October.", "Баян-Өлгийн казах бүргэдчид, аравдугаар сард."),
         "summary": ("Fly to Ulgii for the eagle festival: the hunters' competitions, Kazakh horse games and a visit to an eagle hunter's family.",
@@ -257,7 +257,7 @@ TOURS = [
     },
     {
         "slug": "central-mongolia-6-day", "type": "private", "days": 6, "level": "easy", "months": list(range(5, 10)),
-        "group": (1, 12), "dest": ["terelj", "central-mongolia", "orkhon-valley"], "hero": "centralSteppeClouds", "gallery": ["erdeneZuuTemple", "horsesMeadow", "tereljValley"],
+        "group": (1, 12), "dest": ["terelj", "central-mongolia", "orkhon-valley"], "hero": "erdeneZuuTemple", "gallery": ["chinggisStatue", "takhiHustai", "tereljTurtleRock", "erdeneZuuWalls", "horsesMeadow"],
         "title": ("Central Mongolia in 6 Days", "Төв Монгол 6 өдөрт"),
         "tagline": ("Terelj, the takhi, Ugii Lake and Karakorum.", "Тэрэлж, тахь, Өгий нуур, Хархорум."),
         "summary": ("A private loop through the heart of the country: the statue and Terelj, Khustai's wild horses, Ugii Lake, Erdene Zuu and the dunes of Elsen Tasarkhai.",
@@ -278,7 +278,7 @@ TOURS = [
     },
     {
         "slug": "altai-glacier-6-day", "type": "private", "days": 6, "level": "active", "months": [6, 7, 8],
-        "group": (2, 10), "dest": ["altai-mountains"], "hero": "altaiGlacier", "gallery": ["altaiShiveetKhairkhan", "altaiValley", "altaiLakeCamp"],
+        "group": (2, 10), "dest": ["altai-mountains"], "hero": "potaninGlacier", "gallery": ["altaiGlacier", "altaiLakeCamp", "tavanBogdCamp", "altaiShiveetKhairkhan", "altaiValley"],
         "title": ("Altai Tavan Bogd: Glacier Trek in 6 Days", "Алтай Таван Богд: мөсөн голын аялал 6 өдөр"),
         "tagline": ("Kazakh camps, petroglyphs and the Potanin glacier.", "Казах айл, хадны зураг, Потанины мөсөн гол."),
         "summary": ("Fly to Ulgii and travel into Altai Tavan Bogd National Park: the lakes of Khoton and Khurgan, the Tsagaan Gol valley and a camel-supported walk to the Potanin glacier.",
@@ -300,7 +300,7 @@ TOURS = [
     },
     {
         "slug": "karakorum-and-south-gobi-7-day", "type": "private", "days": 7, "level": "moderate", "months": list(range(5, 10)),
-        "group": (1, 12), "dest": ["central-mongolia", "orkhon-valley", "gobi-desert"], "hero": "gobiDunesWide", "gallery": ["erdeneZuuWalls", "gobiCamelCaravan", "horsesMeadow"],
+        "group": (1, 12), "dest": ["central-mongolia", "orkhon-valley", "gobi-desert"], "hero": "flamingCliffs", "gallery": ["erdeneZuuWalls", "takhiHustai", "ongiRuins", "gobiDunesWide", "yolynAm"],
         "title": ("Karakorum & the South Gobi: 7 Days", "Хархорум ба Өмнийн говь: 7 өдөр"),
         "tagline": ("From the old capital down to the great dunes.", "Хуучин нийслэлээс их манхан хүртэл."),
         "summary": ("Khustai's wild horses, Erdene Zuu and Ongi monastery ruins, then the Gobi: Bayanzag, Khongoryn Els and Yolyn Am, with a flight back to Ulaanbaatar.",
@@ -321,7 +321,7 @@ TOURS = [
     },
     {
         "slug": "naadam-and-gobi-8-day", "type": "group", "days": 8, "level": "easy", "months": [7],
-        "group": (3, 12), "dest": ["gobi-desert"], "hero": "naadamWrestlers", "gallery": ["naadamHorseRace", "gobiDunes", "gobiCamelCaravan"],
+        "group": (3, 12), "dest": ["gobi-desert"], "hero": "naadamWrestlers", "gallery": ["naadamHorseRace", "naadamArchery", "gobiDunes", "flamingCliffsEvening", "gobiGerCamp"],
         "title": ("Naadam & the Gobi: 8 Days", "Наадам ба говь: 8 өдөр"),
         "tagline": ("The national festival, then the desert.", "Үндэсний баяр, дараа нь говь."),
         "summary": ("Two days of the national Naadam in Ulaanbaatar, then a flight to the South Gobi for Yolyn Am, Khongoryn Els and Bayanzag.",
@@ -343,7 +343,7 @@ TOURS = [
     },
     {
         "slug": "classic-mongolia-8-day", "type": "group", "days": 8, "level": "easy", "months": list(range(5, 10)),
-        "group": (3, 16), "dest": ["terelj", "central-mongolia", "orkhon-valley"], "hero": "tereljValley", "gallery": ["horsesMeadow", "erdeneZuuTemple", "gerInterior"],
+        "group": (3, 16), "dest": ["terelj", "central-mongolia", "orkhon-valley"], "hero": "tereljValley", "gallery": ["chinggisStatue", "takhiGrazing", "erdeneZuuTemple", "gerInterior", "gobiDuneHikers"],
         "title": ("Classic Mongolia: 8 Days", "Сонгодог Монгол: 8 өдөр"),
         "tagline": ("A first week in Mongolia, by road.", "Монголд анхны долоо хоног, газраар."),
         "summary": ("A small-group week for first-time visitors: Terelj, Khustai's wild horses, Ugii Lake, Karakorum and a night with a herding family.",
@@ -365,7 +365,7 @@ TOURS = [
     },
     {
         "slug": "gobi-and-central-mongolia-11-day", "type": "group", "days": 11, "level": "moderate", "months": list(range(6, 10)),
-        "group": (3, 16), "dest": ["terelj", "central-mongolia", "orkhon-valley", "gobi-desert"], "hero": "gobiDuneRidge", "gallery": ["erdeneZuuWalls", "gobiCamelCaravan", "tereljTurtleRock"],
+        "group": (3, 16), "dest": ["terelj", "central-mongolia", "orkhon-valley", "gobi-desert"], "hero": "gobiDuneRidge", "gallery": ["tereljTurtleRock", "takhiHustai", "erdeneZuuWalls", "ongiRuins", "flamingCliffs", "yolynAmYak"],
         "title": ("Gobi & Central Mongolia: 11 Days", "Говь ба Төв Монгол: 11 өдөр"),
         "tagline": ("Steppe, monasteries and desert in one small group.", "Тал хээр, хийд, говь нэг жижиг бүлгээр."),
         "summary": ("Terelj, Khustai and Karakorum, then south through Ongi to the Gobi's dunes, cliffs and gorges, with a flight back to Ulaanbaatar.",
@@ -390,7 +390,7 @@ TOURS = [
     },
     {
         "slug": "altai-trek-12-day", "type": "group", "days": 12, "level": "challenging", "months": [6, 7, 8, 9],
-        "group": (3, 12), "dest": ["altai-mountains"], "hero": "altaiShiveetKhairkhan", "gallery": ["altaiGlacier", "altaiValley", "eagleHunterFamily"],
+        "group": (3, 12), "dest": ["altai-mountains"], "hero": "altaiShiveetKhairkhan", "gallery": ["potaninGlacier", "tavanBogdCamp", "altaiValley", "altaiLakeCamp", "altaiGlacier"],
         "title": ("Altai Trek: 12 Days", "Алтайн явган аялал: 12 өдөр"),
         "tagline": ("A week on foot under Mongolia's highest peaks.", "Монголын хамгийн өндөр оргилуудын доор долоо хоног явганаар."),
         "summary": ("A camel-supported trek through Altai Tavan Bogd National Park, from the Potanin glacier over the passes to the Khoton and Khurgan lakes.",
@@ -417,7 +417,7 @@ TOURS = [
     },
     {
         "slug": "khentii-horse-trek-10-day", "type": "group", "days": 10, "level": "challenging", "months": [6, 7, 8, 9],
-        "group": (2, 10), "dest": ["central-mongolia"], "hero": "ridersSteppe", "gallery": ["horsesRiverCrossing", "mongolianHorse", "easternLakeDusk"],
+        "group": (2, 10), "dest": ["central-mongolia"], "hero": "ridersSteppe", "gallery": ["horsesRiverCrossing", "easternLakeDusk", "mongolianHorse", "boyWithHorses", "horsesMeadow"],
         "title": ("Khentii Horse Trek: 10 Days", "Хэнтийн морин аялал: 10 өдөр"),
         "tagline": ("Six days in the saddle in Chinggis Khaan's homeland.", "Чингис хааны нутагт зургаан өдөр эмээл дээр."),
         "summary": ("A horse trek in the Khentii mountains with a local horse keeper: river valleys, Khukh Lake and nights in tents, with Ulaanbaatar at each end.",
@@ -442,7 +442,7 @@ TOURS = [
     },
     {
         "slug": "central-mongolia-motorcycle-7-day", "type": "group", "days": 7, "level": "challenging", "months": [6, 7, 8],
-        "group": (3, 12), "dest": ["central-mongolia", "orkhon-valley"], "hero": "centralSteppeClouds", "gallery": ["erdeneZuuWalls", "horsesMeadow"],
+        "group": (3, 12), "dest": ["central-mongolia", "orkhon-valley"], "hero": "motorbikeRider", "gallery": ["takhiHustai", "erdeneZuuWalls", "centralSteppeClouds", "horsesMeadow", "erdeneZuuTemple"],
         "title": ("Central Mongolia by Motorcycle: 7 Days", "Төв Монгол мотоциклоор: 7 өдөр"),
         "tagline": ("Steppe tracks with a support vehicle and mechanic.", "Туслах машин, засварчинтай тал хээрийн зам."),
         "summary": ("A guided motorcycle loop: Khustai, Ugii Lake, Karakorum and the Elsen Tasarkhai dunes, with a support vehicle carrying luggage and a mechanic.",
@@ -464,7 +464,7 @@ TOURS = [
     },
     {
         "slug": "onon-river-fishing-11-day", "type": "group", "days": 11, "level": "moderate", "months": [6, 8, 9],
-        "group": (2, 8), "dest": ["eastern-mongolia"], "hero": "horsesRiverCrossing", "gallery": ["easternLakeDusk", "winterRiver"],
+        "group": (2, 8), "dest": ["eastern-mongolia"], "hero": "horsesRiverCrossing", "gallery": ["easternLakeDusk", "centralSteppeClouds", "horsesMeadow", "gerInterior"],
         "title": ("Onon River Fishing: 11 Days", "Онон голд загасчлах: 11 өдөр"),
         "tagline": ("Catch-and-release fishing on the rivers of the north-east.", "Зүүн хойд нутгийн голуудад барьж-тавих загасчлал."),
         "summary": ("Fly-fishing on the Onon and Balj rivers from a riverside camp, with a local fishing guide. Catch and release only, under the licence terms.",

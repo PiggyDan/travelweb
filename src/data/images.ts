@@ -567,6 +567,139 @@ export const images = {
       sourceUrl: "https://commons.wikimedia.org/wiki/File:Hyundai_Universe_FL_Red.jpg",
     },
   },
+  // Tour pages: photos of the places and activities each tour visits (Wikimedia Commons).
+  chinggisStatue: {
+    src: "/images/terelj/chinggis-khaan-statue.jpg",
+    alt: "The steel Chinggis Khaan Equestrian Statue at Tsonjin Boldog under a big sky",
+    width: 1600,
+    height: 1067,
+    credit: {
+      author: "Martin Vorel",
+      license: "CC0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Genghis_Khan_Equestrian_Statue.jpg",
+    },
+  },
+  takhiHustai: {
+    src: "/images/central/takhi-hustai.jpg",
+    alt: "A group of takhi, the wild Przewalski's horses, on a ridge in Hustai National Park",
+    width: 1600,
+    height: 1067,
+    credit: {
+      author: "Chinneeb",
+      license: "CC BY 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Group_of_Takhi_at_Hustai.jpg",
+    },
+  },
+  takhiGrazing: {
+    src: "/images/central/takhi-grazing.jpg",
+    alt: "Takhi wild horses grazing on a green hillside",
+    width: 1600,
+    height: 1063,
+    credit: {
+      author: "Zazaa Mongolia",
+      license: "CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Takhi_–_Wild_horse.jpg",
+    },
+  },
+  flamingCliffs: {
+    src: "/images/gobi/flaming-cliffs.jpg",
+    alt: "Red sandstone of Bayanzag, the Flaming Cliffs, above the Gobi plain",
+    width: 1600,
+    height: 1067,
+    credit: {
+      author: "Richard Mortel",
+      license: "CC BY 2.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Bayanzag_(Flaming_Cliffs).jpg",
+    },
+  },
+  flamingCliffsEvening: {
+    src: "/images/gobi/flaming-cliffs-evening.jpg",
+    alt: "The Flaming Cliffs glowing under a deep blue Gobi sky",
+    width: 1600,
+    height: 1067,
+    credit: {
+      author: "Christopher Michel",
+      license: "CC BY 2.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Flaming_cliffs_5.jpg",
+    },
+  },
+  yolynAm: {
+    src: "/images/gobi/yolyn-am.jpg",
+    alt: "The rocky gorge of Yolyn Am in the Gobi Gurvan Saikhan mountains",
+    width: 1600,
+    height: 1026,
+    credit: {
+      author: "Bernard Gagnon",
+      license: "CC0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Yolyn_Am_01.jpg",
+    },
+  },
+  yolynAmYak: {
+    src: "/images/gobi/yolyn-am-yak.jpg",
+    alt: "A long-haired yak grazing in the Yolyn Am valley",
+    width: 1600,
+    height: 1067,
+    credit: {
+      author: "Bernard Gagnon",
+      license: "CC0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Yak_at_Yolyn_Am_01.jpg",
+    },
+  },
+  ongiRuins: {
+    src: "/images/gobi/ongi-monastery-ruins.jpg",
+    alt: "Ruined walls of Ongi Monastery in the hills of the northern Gobi",
+    width: 1600,
+    height: 1067,
+    credit: {
+      author: "Bernard Gagnon",
+      license: "CC0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Ongii_Monastery_13.jpg",
+    },
+  },
+  potaninGlacier: {
+    src: "/images/altai/potanin-glacier-peaks.jpg",
+    alt: "Potanin Glacier flowing between the snow peaks of Tavan Bogd",
+    width: 1600,
+    height: 900,
+    credit: {
+      author: "FanousF",
+      license: "CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Potaninův_ledovec.jpg",
+    },
+  },
+  tavanBogdCamp: {
+    src: "/images/altai/tavan-bogd-lake-camp.jpg",
+    alt: "Tents by a mountain lake in Altai Tavan Bogd National Park",
+    width: 1600,
+    height: 1067,
+    credit: {
+      author: "Altaihunters",
+      license: "CC BY-SA 3.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Camping_in_Tavan_Bogd.jpg",
+    },
+  },
+  motorbikeRider: {
+    src: "/images/central/motorbike-rider.jpg",
+    alt: "A rider on a motorbike on a stony track below a grassy Mongolian hill",
+    width: 1600,
+    height: 1063,
+    credit: {
+      author: "Wa18",
+      license: "CC BY 3.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Motorbike_-_panoramio.jpg",
+    },
+  },
+  naadamArchery: {
+    src: "/images/culture/naadam-archery.jpg",
+    alt: "A Mongolian archer in a deel drawing his bow at a Naadam competition",
+    width: 1600,
+    height: 1067,
+    credit: {
+      author: "Bernd Thaller",
+      license: "CC BY 2.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Mongolian_Naadam_-_Archery.jpg",
+    },
+  },
 } as const satisfies Record<string, ImageAsset>;
 
 export type ImageKey = keyof typeof images;

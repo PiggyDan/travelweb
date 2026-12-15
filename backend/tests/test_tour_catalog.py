@@ -196,3 +196,24 @@ def test_owner_approved_publication(monkeypatch):
     assert gobi["operator"] == "Steppeum Tour" and "reference" not in str(gobi).lower()
     priced = sum(1 for t in public if t["priceFrom"] is not None)
     assert priced == 18
+
+
+def test_photo_refresh_updates_original_photos_and_keeps_hand_picked_ones():
+    from sqlalchemy import select
+
+    from app.tour_catalog.models import CatalogTour
+
+    _seed()
+    first, second = content.TOURS[0], content.TOURS[1]
+    with SessionLocal() as db:
+        # As loaded before the new photos: the original set, and one the owner changed by hand.
+        for t in content.TOURS:
+            tour = db.scalar(select(CatalogTour).where(CatalogTour.slug == t["slug"]))
+            tour.hero_image, tour.gallery = seed.ORIGINAL_PHOTOS[t["slug"]][0], list(seed.ORIGINAL_PHOTOS[t["slug"]][1])
+        db.scalar(select(CatalogTour).where(CatalogTour.slug == second["slug"])).gallery = ["gobiDunes"]
+        db.commit()
+        assert seed.refresh_photos(db) == len(content.TOURS) - 1
+        assert seed.refresh_photos(db) == 0  # idempotent
+        tour = db.scalar(select(CatalogTour).where(CatalogTour.slug == first["slug"]))
+        assert (tour.hero_image, tour.gallery) == (first["hero"], first["gallery"])
+        assert db.scalar(select(CatalogTour).where(CatalogTour.slug == second["slug"])).gallery == ["gobiDunes"]
