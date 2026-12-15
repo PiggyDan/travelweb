@@ -4,7 +4,7 @@ import type { FeatureCollection } from "geojson";
 import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MONGOLIA_BORDER } from "@/data/mongolia-border";
+import { MONGOLIA_BORDER, MONGOLIA_STRIPES } from "@/data/mongolia-border";
 import { MONGOLIA_OUTLINE } from "@/data/mongolia-outline";
 import { MAP_STYLE_URL, MONGOLIA_BOUNDS, ROUTE_ATTRIBUTION, TERRAIN } from "@/lib/map-config";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,8 @@ import type { JourneyPlace, PlanLeg, Stop } from "@/types/journey";
 
 /** The page colour (sand-100): fills everything outside Mongolia. */
 const MASK = "#f3eadb";
+/** The Mongolian flag: red, blue, red. */
+const FLAG = { red: "#c4272f", blue: "#015197" };
 
 const C = { copper: "#b7793f", copperDeep: "#8c582a", sky: "#2e4b6d", grey: "#6b6962", red: "#b42318", amber: "#c2410c" };
 
@@ -280,7 +282,14 @@ function FallbackMap({ places, stops, selected, onSelect }: Omit<Props, "legs" |
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center p-4">
       <svg viewBox={`-20 -20 ${width + 40} ${height + 40}`} className="h-auto max-h-full w-full" role="img" aria-label="Simplified map of Mongolia">
-        <path d={path} fill="#f8f4ec" stroke="#977246" strokeWidth="2" />
+        <defs>
+          <linearGradient id="jb-flag-fill" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor={FLAG.red} /><stop offset="0.3333" stopColor={FLAG.red} />
+            <stop offset="0.3333" stopColor={FLAG.blue} /><stop offset="0.6667" stopColor={FLAG.blue} />
+            <stop offset="0.6667" stopColor={FLAG.red} /><stop offset="1" stopColor={FLAG.red} />
+          </linearGradient>
+        </defs>
+        <path d={path} fill="url(#jb-flag-fill)" fillOpacity="0.85" stroke="#8c582a" strokeWidth="2" />
         {line && <polyline points={line} fill="none" stroke={C.grey} strokeWidth="2" strokeDasharray="2 6" strokeLinecap="round" />}
         {places.map((p) => {
           const [x, y] = xy(p);
@@ -290,8 +299,8 @@ function FallbackMap({ places, stops, selected, onSelect }: Omit<Props, "legs" |
                 cx={x}
                 cy={y}
                 r={p.slug === selected ? 11 : 7}
-                fill={inJourney.has(p.slug) ? C.copper : C.sky}
-                stroke="#fff"
+                fill={inJourney.has(p.slug) ? C.copper : "#fff"}
+                stroke={inJourney.has(p.slug) ? "#fff" : "#1a1a19"}
                 strokeWidth="2"
                 className="cursor-pointer"
                 onClick={() => onSelect(p.slug)}
@@ -315,7 +324,7 @@ function installLayers(map: MapLibreMap, data: { pFC: FeatureCollection; sFC: Fe
     map.addSource("jb-dem-hs", { type: "raster-dem", ...TERRAIN });
     const firstSymbol = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
     map.addLayer(
-      { id: "jb-hillshade", type: "hillshade", source: "jb-dem-hs", paint: { "hillshade-exaggeration": 0.35, "hillshade-shadow-color": "#3a3328" } },
+      { id: "jb-hillshade", type: "hillshade", source: "jb-dem-hs", paint: { "hillshade-exaggeration": 0.6, "hillshade-shadow-color": "#3a3328" } },
       firstSymbol,
     );
     map.setTerrain({ source: "jb-dem", exaggeration: 1.4 });
@@ -330,10 +339,23 @@ function installLayers(map: MapLibreMap, data: { pFC: FeatureCollection; sFC: Fe
     geometry: { type: "Polygon", coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]], MONGOLIA_BORDER] },
   } });
   map.addLayer({ id: "jb-outside", type: "fill", source: "jb-mongolia", paint: { "fill-color": MASK, "fill-opacity": 1 } });
+  // A thick, dark edge just below the border, so the country reads as a raised slab.
+  map.addLayer({ id: "jb-slab", type: "line", source: "jb-mongolia", layout: { "line-join": "round" },
+    paint: { "line-color": "#3d1214", "line-width": 7, "line-opacity": 0.55, "line-translate": [0, 6], "line-blur": 1 } });
+  // The country in the flag's colours, translucent so the 3D terrain and hillshade show through.
+  map.addSource("jb-flag", { type: "geojson", data: {
+    type: "FeatureCollection",
+    features: MONGOLIA_STRIPES.map((ring, i) => ({
+      type: "Feature", properties: { color: i === 1 ? FLAG.blue : FLAG.red },
+      geometry: { type: "Polygon", coordinates: [ring] },
+    })),
+  } });
+  map.addLayer({ id: "jb-flag", type: "fill", source: "jb-flag",
+    paint: { "fill-color": ["get", "color"] as unknown as string, "fill-opacity": 0.42, "fill-antialias": false } });
   map.addLayer({ id: "jb-border-glow", type: "line", source: "jb-mongolia",
-    layout: { "line-join": "round" }, paint: { "line-color": C.sky, "line-width": 7, "line-opacity": 0.12, "line-blur": 3 } });
+    layout: { "line-join": "round" }, paint: { "line-color": "#1a1a19", "line-width": 9, "line-opacity": 0.18, "line-blur": 4 } });
   map.addLayer({ id: "jb-border", type: "line", source: "jb-mongolia",
-    layout: { "line-join": "round" }, paint: { "line-color": C.sky, "line-width": 2 } });
+    layout: { "line-join": "round" }, paint: { "line-color": "#f6e7c1", "line-width": 2.5 } });
   map.addSource("jb-routes", { type: "geojson", data: data.rFC });
   map.addSource("jb-place-points", { type: "geojson", data: data.pFC });
   map.addSource("jb-stop-points", { type: "geojson", data: data.sFC });
@@ -348,8 +370,9 @@ function installLayers(map: MapLibreMap, data: { pFC: FeatureCollection; sFC: Fe
     layout: { "line-cap": "round" }, paint: { "line-color": C.grey, "line-width": 2, "line-dasharray": [0.2, 2.2] } });
   map.addLayer({ id: "jb-places", type: "circle", source: "jb-place-points", paint: {
     "circle-radius": ["case", ["get", "selected"], 9, ["get", "inJourney"], 6, 5],
-    "circle-color": ["case", ["get", "inJourney"], C.copper, C.sky],
-    "circle-stroke-color": "#fff", "circle-stroke-width": ["case", ["get", "selected"], 3, 1.5],
+    "circle-color": ["case", ["get", "inJourney"], C.copper, "#ffffff"],
+    "circle-stroke-color": ["case", ["get", "inJourney"], "#ffffff", "#1a1a19"],
+    "circle-stroke-width": ["case", ["get", "selected"], 3, 1.5],
   } });
   map.addLayer({ id: "jb-place-labels", type: "symbol", source: "jb-place-points", layout: {
     "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12, "text-offset": [0, 1.1],
