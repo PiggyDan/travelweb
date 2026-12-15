@@ -18,11 +18,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/build-yo
   });
 }
 
-/** The Journey Builder (src/components/journey-builder). Full height under the fixed header. */
+/** The Journey Builder (src/components/journey-builder). Full height under the fixed header; the site footer
+ * is hidden here (globals.css) so the page itself never scrolls, only the side panel. */
 export default async function BuildYourTripPage({ params }: PageProps<"/[locale]/build-your-trip">) {
   const locale = await resolveLocale(params);
   return (
-    <div className="bg-sky-950 pt-14 sm:pt-16">
+    <div data-full-screen-app className="bg-sky-950 pt-14 sm:pt-16">
       <JourneyBuilder locale={locale} />
     </div>
   );

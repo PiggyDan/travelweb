@@ -317,8 +317,9 @@ export function JourneyBuilder({ locale }: { locale: string }) {
   const selectedPlace = selected ? bySlug.get(selected) ?? null : null;
   const legs = plan?.plan.legs ?? [];
 
+  // data-lenis-prevent: the site's smooth scrolling must not take the wheel from the panel or the map.
   return (
-    <div className="flex h-[calc(100svh-3.5rem)] flex-col sm:h-[calc(100svh-4rem)] lg:flex-row">
+    <div data-lenis-prevent className="flex h-[calc(100svh-3.5rem)] flex-col sm:h-[calc(100svh-4rem)] lg:flex-row">
       {/* Mobile switch between map and panel */}
       <div className="flex shrink-0 gap-1 border-b border-sand-200 bg-felt-50 p-2 lg:hidden" role="tablist" aria-label={tx("View")}>
         {(["panel", "map"] as const).map((v) => (
@@ -351,7 +352,7 @@ export function JourneyBuilder({ locale }: { locale: string }) {
           className="absolute inset-0"
         />}
         {selectedPlace && (
-          <div className="absolute inset-x-3 bottom-3 z-10 max-h-[60%] overflow-y-auto rounded-2xl bg-white shadow-xl lg:hidden">
+          <div className="absolute inset-x-3 bottom-3 z-10 max-h-[60%] overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-xl lg:hidden">
             <PlaceDetail place={selectedPlace} w={w} onAdd={() => { addPlace(selectedPlace.slug); setMobileView("panel"); }} onClose={() => setSelected(null)} compact />
           </div>
         )}
@@ -388,7 +389,7 @@ export function JourneyBuilder({ locale }: { locale: string }) {
           ))}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="jb-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {panel === "places" ? (
             selectedPlace ? (
               <PlaceDetail place={selectedPlace} w={w} onAdd={() => addPlace(selectedPlace.slug)} onClose={() => setSelected(null)} />
