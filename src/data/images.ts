@@ -491,7 +491,7 @@ export const images = {
   // Self-drive rental: photos of the same models from Wikimedia Commons, not Steppeum's own vehicles
   // (the page says so). Replace each with a real photo of the vehicle when there is one.
   rentalLandCruiser200: {
-    src: "/images/rental/land-cruiser-200.jpg",
+    src: "/images/rental/land-cruiser-200-white.jpg",
     alt: "White Toyota Land Cruiser 200 on a city street",
     width: 1280,
     height: 853,
