@@ -64,11 +64,12 @@ def level_courses(slug: str) -> list[str]:
 
 
 def check_bundle(slug: str, exam_course_slugs: list[str]) -> None:
-    """Owner's decision (2026-12-14): single language levels or starter packs only, never multi-level packs."""
+    """Owner's decision (2026-12-15, replacing 2026-12-14's): only whole-language packs (every level, A1–C2) are
+    eligible, never a single course or a starter pack."""
     if slug not in COURSES:
         raise http(422, "That course or bundle is not in the catalog.")
-    if len(level_courses(slug)) > 1:
-        raise http(422, "Multi-level packs are not eligible: use a single language level or a starter pack.")
+    if len(level_courses(slug)) < 2:
+        raise http(422, "Only whole-language packs (all levels) are eligible, not single courses or starter packs.")
     granted = set(granted_courses(slug))
     if not exam_course_slugs:
         raise http(422, "Choose which course's final exam this bundle requires.")

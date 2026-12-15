@@ -35,6 +35,7 @@ from tests.test_hub import client_for, make_staff
 UB = "+08:00"
 LEVEL = "korean-elementary-a2"
 STARTER = "korean-starter"
+PACK = "korean-all-levels"
 NOW = datetime.now(UTC)
 
 
@@ -163,7 +164,7 @@ def test_enrollment_open_is_gated(owner, monkeypatch):
         exam = Exam(campaign_id=cid, course_slug=LEVEL, title="A2", status=ExamStatus.APPROVED)
         db.add(exam)
         db.commit()
-    assert owner.put(f"/api/hub/campaign/{cid}/bundles/{LEVEL}", json={"enabled": True, "examCourseSlugs": [LEVEL]}).status_code == 200
+    assert owner.put(f"/api/hub/campaign/{cid}/bundles/{PACK}", json={"enabled": True, "examCourseSlugs": [LEVEL]}).status_code == 200
     for gate in ENROLLMENT_GATES:
         assert owner.post(f"/api/hub/campaign/{cid}/gates/{gate}/approve", json={"notes": "recorded in test"}).status_code == 200
     # The rules text and three funded prizes are data checks on top of the human gates.
@@ -223,12 +224,14 @@ def test_bundle_rules(owner):
     rows = {b["courseSlug"]: b for b in owner.get(f"/api/hub/campaign/{cid}/bundles").json()}
     assert not any(b["enabled"] for b in rows.values())  # nothing eligible by default
     assert rows["korean-all-levels"]["multiLevel"] and not rows[STARTER]["multiLevel"]
-    assert owner.put(f"/api/hub/campaign/{cid}/bundles/korean-all-levels",
-                     json={"enabled": False, "examCourseSlugs": [LEVEL]}).status_code == 422
-    assert owner.put(f"/api/hub/campaign/{cid}/bundles/{STARTER}",
-                     json={"enabled": False, "examCourseSlugs": [LEVEL]}).status_code == 422  # A2 isn't in the starter pack
+    # Only whole-language packs: never a single course or a starter pack.
+    for slug in (LEVEL, STARTER):
+        assert owner.put(f"/api/hub/campaign/{cid}/bundles/{slug}",
+                         json={"enabled": True, "examCourseSlugs": ["korean-for-beginners-a1"]}).status_code == 422
+    assert owner.put(f"/api/hub/campaign/{cid}/bundles/{PACK}",
+                     json={"enabled": False, "examCourseSlugs": ["chinese-for-beginners-a1"]}).status_code == 422  # not in the pack
     # Eligible before its exam is approved; the learning period can't start until it is (and storage exists).
-    r = owner.put(f"/api/hub/campaign/{cid}/bundles/{STARTER}", json={"enabled": True, "examCourseSlugs": ["korean-for-beginners-a1"]})
+    r = owner.put(f"/api/hub/campaign/{cid}/bundles/{PACK}", json={"enabled": True, "examCourseSlugs": ["korean-for-beginners-a1"]})
     assert r.status_code == 200
     with SessionLocal() as db:
         db.get(Campaign, cid).status = CampaignStatus.ENROLLMENT_CLOSED
@@ -257,11 +260,11 @@ def test_exam_review_workflow(owner, administrator):
     assert administrator.post(f"/api/hub/campaign/exams/{eid}/approve", json=approve).status_code == 403
     r = owner.post(f"/api/hub/campaign/exams/{eid}/approve", json=approve)
     assert r.json()["status"] == "APPROVED" and r.json()["reviewerName"] == "Dr. Reviewer"
-    assert owner.put(f"/api/hub/campaign/{cid}/bundles/{LEVEL}", json={"enabled": True, "examCourseSlugs": [LEVEL]}).status_code == 200
+    assert owner.put(f"/api/hub/campaign/{cid}/bundles/{PACK}", json={"enabled": True, "examCourseSlugs": [LEVEL]}).status_code == 200
     # Reopening un-approves the exam and switches off bundles that depend on it.
     owner.post(f"/api/hub/campaign/exams/{eid}/reopen", json={"reason": "fix a typo"})
     rows = {b["courseSlug"]: b for b in owner.get(f"/api/hub/campaign/{cid}/bundles").json()}
-    assert not rows[LEVEL]["enabled"]
+    assert not rows[PACK]["enabled"]
 
 
 # --- entering ------------------------------------------------------------------------------------

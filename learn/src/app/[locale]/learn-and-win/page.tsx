@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CampaignSubscribe } from "@/components/campaign-subscribe";
 import { CAMPAIGN_SLUG, campaignTime, copy, fill } from "@/content/campaign-copy";
-import { getCourse } from "@/content/catalog";
+import { getBundle, getCourse } from "@/content/catalog";
 import { backendGet } from "@/lib/backend";
 import { href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
@@ -206,8 +206,12 @@ export default async function LearnAndWinPage({ params }: PageProps<"/[locale]/l
                 <h2 className="font-display text-xl text-ink">{t(copy.eligibleCourses, locale)}</h2>
                 <ul className="mt-2 space-y-1 text-sm">
                   {official.eligibleCourses.map((slug) => {
-                    const course = getCourse(slug);
-                    return <li key={slug}><Link className="text-accent hover:underline" href={href(locale, `/courses/${slug}`)}>{course ? t(course.title, locale) : slug}</Link></li>;
+                    // Packs (e.g. "Chinese Languages", every level A1–C2) are bought on the pricing page, filtered to their language.
+                    const bundle = getBundle(slug);
+                    const course = bundle ? undefined : getCourse(slug);
+                    const to = bundle ? `/pricing?lang=${slug.replace(/-all-levels$/, "")}` : `/courses/${slug}`;
+                    const title = bundle ? t(bundle.title, locale) : course ? t(course.title, locale) : slug;
+                    return <li key={slug}><Link className="text-accent hover:underline" href={href(locale, to)}>{title}</Link></li>;
                   })}
                 </ul>
               </div>
