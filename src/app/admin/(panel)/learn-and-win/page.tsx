@@ -106,6 +106,14 @@ export default function LearnAndWinAdmin() {
         </Section>
 
         <Section title="Launch gates" note="Each approval records who, when, notes, evidence and the rules version. Only the owner can approve. Record an approval only when it really happened.">
+          {owner && detail.gates.some((g) => !g.approved) && (
+            <ApproveAll pending={detail.gates.filter((g) => !g.approved)}
+              onGo={(notes) => run(async () => {
+                for (const g of detail.gates.filter((x) => !x.approved)) {
+                  await api(`${base}/gates/${g.gate}/approve`, { body: { notes, evidenceRef: null } });
+                }
+              }, "All gates approved")} />
+          )}
           <ul className="divide-y divide-white/10">
             {detail.gates.map((g) => <GateRow key={g.gate} gate={g} owner={owner}
               onApprove={(notes, evidenceRef) => run(() => api(`${base}/gates/${g.gate}/approve`, { body: { notes, evidenceRef: evidenceRef || null } }), "Approval recorded")}
@@ -147,6 +155,26 @@ function Transition({ to, blockers, allowed, onGo }: { to: string; blockers: str
           <Button variant={to === "SUSPENDED" ? "danger" : "primary"} disabled={reason.trim().length < 3} onClick={() => onGo(reason)}>Confirm</Button>
         </div>
       )}
+    </div>
+  );
+}
+
+function ApproveAll({ pending, onGo }: { pending: Gate[]; onGo: (notes: string) => Promise<void> }) {
+  const [confirmed, setConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="mb-4 rounded-xl border border-white/10 p-4">
+      <p className="font-medium text-white">Approve all {pending.length} remaining gates in one go</p>
+      <label className="mt-2 flex items-start gap-2 text-sm text-[var(--hub-text-2)]">
+        <input type="checkbox" className="mt-1" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+        <span>I, the owner, confirm every remaining item has been completed. Each is recorded as my approval.</span>
+      </label>
+      <div className="mt-3">
+        <Button variant="primary" disabled={!confirmed || busy}
+          onClick={async () => { setBusy(true); try { await onGo("Approved by owner (bulk approval)"); } finally { setBusy(false); setConfirmed(false); } }}>
+          {busy ? "Approving…" : "Approve all"}
+        </Button>
+      </div>
     </div>
   );
 }
