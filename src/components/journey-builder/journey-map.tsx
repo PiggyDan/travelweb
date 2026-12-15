@@ -4,6 +4,7 @@ import type { FeatureCollection } from "geojson";
 import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MONGOLIA_BORDER } from "@/data/mongolia-border";
 import { MONGOLIA_OUTLINE } from "@/data/mongolia-outline";
 import { MAP_STYLE_URL, MONGOLIA_BOUNDS, ROUTE_ATTRIBUTION, TERRAIN } from "@/lib/map-config";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,9 @@ import type { JourneyPlace, PlanLeg, Stop } from "@/types/journey";
  * they are: dashed = calculated estimate, solid = verified by our drivers, dotted grey = no known road
  * route (drawn as a straight connector, never presented as a road).
  */
+
+/** The page colour (sand-100): fills everything outside Mongolia. */
+const MASK = "#f3eadb";
 
 const C = { copper: "#b7793f", copperDeep: "#8c582a", sky: "#2e4b6d", grey: "#6b6962", red: "#b42318", amber: "#c2410c" };
 
@@ -131,8 +135,8 @@ export function JourneyMap({ places, stops, legs, selected, onSelect, className 
           bounds: MONGOLIA_BOUNDS,
           fitBoundsOptions: { padding: mobile ? 12 : 40 },
           maxBounds: [
-            [70, 30],
-            [140, 60],
+            [80, 37],
+            [127, 56],
           ],
           maxPitch: 70,
           attributionControl: false,
@@ -317,6 +321,19 @@ function installLayers(map: MapLibreMap, data: { pFC: FeatureCollection; sFC: Fe
     map.setTerrain({ source: "jb-dem", exaggeration: 1.4 });
     map.easeTo({ pitch: 45, duration: 0 });
   }
+  // Show Mongolia only: everything outside the border is covered, and the basemap's country names hidden.
+  for (const layer of map.getStyle().layers) {
+    if (layer.type === "symbol" && /country/i.test(layer.id)) map.setLayoutProperty(layer.id, "visibility", "none");
+  }
+  map.addSource("jb-mongolia", { type: "geojson", data: {
+    type: "Feature", properties: {},
+    geometry: { type: "Polygon", coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]], MONGOLIA_BORDER] },
+  } });
+  map.addLayer({ id: "jb-outside", type: "fill", source: "jb-mongolia", paint: { "fill-color": MASK, "fill-opacity": 1 } });
+  map.addLayer({ id: "jb-border-glow", type: "line", source: "jb-mongolia",
+    layout: { "line-join": "round" }, paint: { "line-color": C.sky, "line-width": 7, "line-opacity": 0.12, "line-blur": 3 } });
+  map.addLayer({ id: "jb-border", type: "line", source: "jb-mongolia",
+    layout: { "line-join": "round" }, paint: { "line-color": C.sky, "line-width": 2 } });
   map.addSource("jb-routes", { type: "geojson", data: data.rFC });
   map.addSource("jb-place-points", { type: "geojson", data: data.pFC });
   map.addSource("jb-stop-points", { type: "geojson", data: data.sFC });
