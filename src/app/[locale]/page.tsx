@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BuildTripBanner } from "@/components/home/build-trip-banner";
+import { CampaignSection } from "@/components/home/campaign-section";
 import { FeaturedToursSection } from "@/components/home/featured-tours-section";
 import { TripFinder, type FinderOption } from "@/components/home/trip-finder";
 import { JournalSection } from "@/components/home/journal-section";
@@ -17,6 +18,8 @@ import { resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
 import { learnHref } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
+import { getOpenCampaign } from "@/services/campaign";
+import { images as imageRegistry } from "@/data/images";
 import { getExperiences, getJournalPosts, getPageImages } from "@/services/content-service";
 import { getDestinationBySlug, getDestinations } from "@/services/destination-service";
 import { getFeaturedTours, getTours } from "@/services/tour-service";
@@ -46,7 +49,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const t = await getDictionary(locale);
   const tx = await getTx(locale);
 
-  const [images, destinations, experiences, tours, featured, posts, stops] = await Promise.all([
+  const [images, destinations, experiences, tours, featured, posts, stops, campaign] = await Promise.all([
     getPageImages(),
     getDestinations(),
     getExperiences(),
@@ -59,7 +62,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         return destination ? { ...stop, image: destination.image } : null;
       }),
     ),
+    getOpenCampaign(),
   ]);
+
+  // Learn & Win: shown only while entries are open; the page on Learn is in English or Mongolian.
+  const campaignHref = `${learnHref(locale)}/learn-and-win`;
+  const campaignCloses = campaign
+    ? new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Ulaanbaatar" }).format(new Date(campaign.enrollmentEnd))
+    : "";
 
   const destinationOptions = destinations.map((d) => ({ value: d.slug, label: d.name }));
   const experienceOptions = experiences.map((e) => ({
@@ -100,13 +110,39 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <>
       <JourneyRail />
-      <JourneySky sky={images.journeySky} welcome={images.welcome} destinations={destinationOptions} experiences={experienceOptions} />
+      <JourneySky
+        sky={images.journeySky}
+        welcome={images.welcome}
+        destinations={destinationOptions}
+        experiences={experienceOptions}
+        campaign={campaign ? { href: campaignHref, label: tx("Learn & Win 2027: learn a language, win a trip to Mongolia"), shortLabel: tx("Learn & Win: win a trip to Mongolia") } : null}
+      />
       <JourneyArrival />
       <JourneyCity city={images.ulaanbaatar} stay={images.guestHouse} />
       <JourneyWilderness stops={stops.filter((s): s is WildStop => s !== null)} cityImage={images.ulaanbaatar} />
       <JourneyExperiences experiences={experiences.map((e) => ({ slug: e.slug, image: e.image, tourCount: e.tourSlugs.length }))} />
       <JourneyPlanner tours={tours} destinations={destinationOptions} experiences={experienceOptions} />
       <div data-journey-end aria-hidden />
+
+      {campaign && (
+        <CampaignSection
+          href={campaignHref}
+          image={imageRegistry.gobiCamelCaravan}
+          copy={{
+            eyebrow: tx("Learn & Win 2027"),
+            title: tx("Learn a language. Win a trip to Mongolia."),
+            body: tx("Our international language competition is open. Three winners travel to Mongolia together on a guided group tour, with return flights, accommodation and a Mongolian gift package."),
+            steps: [
+              tx("Enter the campaign and buy a full language pack: Mongolian, English, Chinese, Korean or Russian."),
+              tx("Study online and pass the final exam with at least 80%."),
+              tx("Send a 60 to 90 second video in the language you learned."),
+            ],
+            closes: `${tx("Entries close")} ${campaignCloses}`,
+            cta: tx("Enter Learn & Win"),
+            note: tx("A skill competition: judges score the videos without seeing names. Open to adults 18 and over. Official rules apply."),
+          }}
+        />
+      )}
 
       <FeaturedToursSection
         tours={featured}
