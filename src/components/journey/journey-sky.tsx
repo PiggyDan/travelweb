@@ -9,7 +9,6 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { Trophy } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { BookingSearch } from "@/components/booking/booking-search";
@@ -27,15 +26,6 @@ interface JourneySkyProps {
   welcome: ImageAsset;
   destinations: SelectOption[];
   experiences: SelectOption[];
-  /** Learn & Win badge above the headline, only while entries are open. */
-  campaign?: CampaignBadge | null;
-}
-
-export interface CampaignBadge {
-  href: string;
-  label: string;
-  /** Shorter label for phones. */
-  shortLabel: string;
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -75,7 +65,7 @@ const T = {
  * "Welcome to Mongolia" at the Government Palace. Reduced-motion visitors get the opening and the
  * welcome as two still frames.
  */
-export function JourneySky({ sky, welcome, destinations, experiences, campaign }: JourneySkyProps) {
+export function JourneySky({ sky, welcome, destinations, experiences }: JourneySkyProps) {
   const t = useT();
   const reduceMotion = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
@@ -88,7 +78,7 @@ export function JourneySky({ sky, welcome, destinations, experiences, campaign }
         <div className="relative isolate flex min-h-svh items-center overflow-hidden">
           <Stars />
           <GlobeCanvas progress={null} />
-          <OpeningCopy destinations={destinations} experiences={experiences} campaign={campaign} />
+          <OpeningCopy destinations={destinations} experiences={experiences} />
         </div>
         <div data-chapter="arrival" className="relative isolate flex min-h-[80svh] items-end overflow-hidden">
           <Image src={welcome.src} alt={welcome.alt} fill sizes="100vw" className="-z-10 object-cover" />
@@ -127,7 +117,7 @@ export function JourneySky({ sky, welcome, destinations, experiences, campaign }
         <CloudBreak progress={progress} />
         <WelcomeLayer welcome={welcome} progress={progress} />
         <FlightStatus progress={progress} />
-        <OpeningLayer progress={progress} destinations={destinations} experiences={experiences} campaign={campaign} />
+        <OpeningLayer progress={progress} destinations={destinations} experiences={experiences} />
         <ScrollCue progress={progress} label={t.journey.opening.scroll} />
       </div>
     </section>
@@ -288,12 +278,10 @@ function OpeningLayer({
   progress,
   destinations,
   experiences,
-  campaign,
 }: {
   progress: MotionValue<number>;
   destinations: SelectOption[];
   experiences: SelectOption[];
-  campaign?: CampaignBadge | null;
 }) {
   const opacity = useTransform(progress, [...T.copyOut], [1, 0]);
   const y = useTransform(progress, [...T.copyOut], [0, -80]);
@@ -305,7 +293,7 @@ function OpeningLayer({
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#03060b]/85 via-[#03060b]/45 to-transparent lg:bg-linear-to-r lg:from-[#03060b]/70 lg:via-[#03060b]/30 lg:to-transparent"
       />
-      <OpeningCopy destinations={destinations} experiences={experiences} campaign={campaign} />
+      <OpeningCopy destinations={destinations} experiences={experiences} />
     </motion.div>
   );
 }
@@ -329,35 +317,12 @@ const riseHeadline = {
   visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 1.3, delay: 0.15, ease: [0.22, 1, 0.36, 1] as const } },
 };
 
-function OpeningCopy({
-  destinations,
-  experiences,
-  campaign,
-}: {
-  destinations: SelectOption[];
-  experiences: SelectOption[];
-  campaign?: CampaignBadge | null;
-}) {
+function OpeningCopy({ destinations, experiences }: { destinations: SelectOption[]; experiences: SelectOption[] }) {
   const t = useT();
   const o = t.journey.opening;
   return (
     <div className="relative mx-auto w-full max-w-[90rem] px-5 pt-28 pb-24 sm:px-8 sm:pb-0 lg:px-12">
       <div className="max-w-4xl">
-        {campaign && (
-          <motion.a
-            href={campaign.href}
-            variants={rise}
-            initial="hidden"
-            animate="visible"
-            custom={0.1}
-            className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-copper-300/60 bg-[#03060b]/55 px-4 py-2 text-sm font-medium text-copper-300 backdrop-blur-sm transition-colors hover:border-copper-300 hover:text-white"
-          >
-            <Trophy aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
-            <span className="truncate sm:hidden">{campaign.shortLabel}</span>
-            <span className="hidden truncate sm:inline">{campaign.label}</span>
-            <span aria-hidden>→</span>
-          </motion.a>
-        )}
         {/* Hidden on phones, where it would repeat the logo directly above it. */}
         <motion.p variants={rise} initial="hidden" animate="visible" custom={0.2} className="eyebrow mb-5 hidden text-copper-300 sm:block">
           {o.eyebrow}

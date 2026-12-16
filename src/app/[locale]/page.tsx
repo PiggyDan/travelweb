@@ -135,7 +135,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         welcome={images.welcome}
         destinations={destinationOptions}
         experiences={experienceOptions}
-        campaign={campaign ? { href: campaignHref, label: tx("Learn & Win 2027: learn a language, win a trip to Mongolia"), shortLabel: tx("Learn & Win: win a trip to Mongolia") } : null}
       />
       <JourneyArrival />
       <JourneyCity city={images.ulaanbaatar} stay={images.guestHouse} />
