@@ -13,12 +13,15 @@ export interface CampaignCopy {
   note: string;
 }
 
-/** Home page section for Learn & Win, shown only while entries are open (see services/campaign). */
+/**
+ * Home page section for Learn & Win, shown only while entries are open (see services/campaign).
+ * It opens the page, above the journey, so it is dark and leaves room for the fixed, transparent header.
+ */
 export function CampaignSection({ copy, href, image }: { copy: CampaignCopy; href: string; image: ImageAsset }) {
   return (
-    <section aria-labelledby="campaign-title" className="bg-sand-50 pt-20 sm:pt-24">
+    <section aria-labelledby="campaign-title" className="bg-sky-950 pt-24 pb-10 sm:pt-28 sm:pb-14">
       <div className="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12">
-        <div className="grid overflow-hidden rounded-[1.5rem] bg-sky-950 text-felt-100 lg:grid-cols-2">
+        <div className="grid overflow-hidden rounded-[1.5rem] bg-sky-900 text-felt-100 ring-1 ring-white/10 lg:grid-cols-2">
           <div className="relative min-h-64 lg:min-h-full">
             <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>

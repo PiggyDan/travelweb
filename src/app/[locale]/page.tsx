@@ -109,21 +109,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
-      <JourneyRail />
-      <JourneySky
-        sky={images.journeySky}
-        welcome={images.welcome}
-        destinations={destinationOptions}
-        experiences={experienceOptions}
-        campaign={campaign ? { href: campaignHref, label: tx("Learn & Win 2027: learn a language, win a trip to Mongolia"), shortLabel: tx("Learn & Win: win a trip to Mongolia") } : null}
-      />
-      <JourneyArrival />
-      <JourneyCity city={images.ulaanbaatar} stay={images.guestHouse} />
-      <JourneyWilderness stops={stops.filter((s): s is WildStop => s !== null)} cityImage={images.ulaanbaatar} />
-      <JourneyExperiences experiences={experiences.map((e) => ({ slug: e.slug, image: e.image, tourCount: e.tourSlugs.length }))} />
-      <JourneyPlanner tours={tours} destinations={destinationOptions} experiences={experienceOptions} />
-      <div data-journey-end aria-hidden />
-
       {campaign && (
         <CampaignSection
           href={campaignHref}
@@ -143,6 +128,21 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           }}
         />
       )}
+
+      <JourneyRail />
+      <JourneySky
+        sky={images.journeySky}
+        welcome={images.welcome}
+        destinations={destinationOptions}
+        experiences={experienceOptions}
+        campaign={campaign ? { href: campaignHref, label: tx("Learn & Win 2027: learn a language, win a trip to Mongolia"), shortLabel: tx("Learn & Win: win a trip to Mongolia") } : null}
+      />
+      <JourneyArrival />
+      <JourneyCity city={images.ulaanbaatar} stay={images.guestHouse} />
+      <JourneyWilderness stops={stops.filter((s): s is WildStop => s !== null)} cityImage={images.ulaanbaatar} />
+      <JourneyExperiences experiences={experiences.map((e) => ({ slug: e.slug, image: e.image, tourCount: e.tourSlugs.length }))} />
+      <JourneyPlanner tours={tours} destinations={destinationOptions} experiences={experienceOptions} />
+      <div data-journey-end aria-hidden />
 
       <FeaturedToursSection
         tours={featured}
