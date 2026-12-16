@@ -58,6 +58,11 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 {site.email}
               </a>
             </li>
+            <li>
+              <a href={`mailto:${site.adminEmail}`} className="text-ink-2 hover:text-ink">
+                {site.adminEmail}
+              </a>
+            </li>
           </ul>
         </div>
       </div>

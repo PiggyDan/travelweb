@@ -23,6 +23,7 @@ export const siteConfig = {
   },
   contact: {
     email: "odolgion222@gmail.com",
+    adminEmail: "admin@steppeum.com",
     phone: "+976 8909 0126", // tel: links strip the spaces → +97689090126
     address: "Ulaanbaatar, Mongolia",
     hours: "Mon – Sat, 09:00 – 18:00 (UTC+8)",

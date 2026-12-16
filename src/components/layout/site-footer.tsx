@@ -35,6 +35,11 @@ export async function SiteFooter({ groups }: { groups: readonly NavGroup[] }) {
                   {siteConfig.contact.email}
                 </a>
               </p>
+              <p>
+                <a href={`mailto:${siteConfig.contact.adminEmail}`} className="hover:text-white">
+                  {siteConfig.contact.adminEmail}
+                </a>
+              </p>
             </address>
             <div className="mt-10">
               <NewsletterForm />

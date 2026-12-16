@@ -138,9 +138,14 @@ export function MobileMenu({ open, onClose, primary, secondary, isActive }: Mobi
                 {t.nav.planTrip}
               </LocaleLink>
               <div className="flex items-center justify-between text-sm text-sky-200">
-                <a href={`mailto:${siteConfig.contact.email}`} className="underline-offset-4 hover:underline">
-                  {siteConfig.contact.email}
-                </a>
+                <div className="flex flex-col gap-1">
+                  <a href={`mailto:${siteConfig.contact.email}`} className="underline-offset-4 hover:underline">
+                    {siteConfig.contact.email}
+                  </a>
+                  <a href={`mailto:${siteConfig.contact.adminEmail}`} className="underline-offset-4 hover:underline">
+                    {siteConfig.contact.adminEmail}
+                  </a>
+                </div>
                 <ThemeToggle className="hover:bg-white/10" />
               </div>
             </div>

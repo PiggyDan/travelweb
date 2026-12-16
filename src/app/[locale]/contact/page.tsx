@@ -40,7 +40,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
   const departure = selectedTour?.departures.find((d) => d.id === departureId);
 
   const details = [
-    { label: tx("Email"), value: siteConfig.contact.email, href: `mailto:${siteConfig.contact.email}`, Icon: Mail },
+    { label: tx("Email"), value: siteConfig.contact.email, href: `mailto:${siteConfig.contact.email}`, extra: siteConfig.contact.adminEmail, Icon: Mail },
     { label: tx("Phone"), value: siteConfig.contact.phone, href: `tel:${siteConfig.contact.phone.replace(/\s/g, "")}`, Icon: Phone },
     { label: tx("Office"), value: siteConfig.contact.address, Icon: MapPin },
     { label: tx("Hours"), value: siteConfig.contact.hours, Icon: Clock },
@@ -65,7 +65,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
               {tx("Whether you have a tour in mind or just a feeling about Mongolia, we'd love to hear from you.")}
             </p>
             <ul className="mt-10 space-y-6">
-              {details.map(({ label, value, href, Icon }) => (
+              {details.map(({ label, value, href, extra, Icon }) => (
                 <li key={label} className="flex gap-4">
                   <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-sand-100 text-copper-600">
                     <Icon aria-hidden className="size-4" />
@@ -79,6 +79,11 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
                     ) : (
                       <p className="mt-1 text-sky-950">{value}</p>
                     )}
+                    {extra ? (
+                      <a href={`mailto:${extra}`} className="mt-1 block text-sky-950 underline-offset-4 hover:underline">
+                        {extra}
+                      </a>
+                    ) : null}
                   </div>
                 </li>
               ))}

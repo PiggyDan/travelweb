@@ -28,6 +28,9 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
           <a href={`mailto:${site.email}`} className="mt-2 inline-block text-lg text-accent hover:underline">
             {site.email}
           </a>
+          <a href={`mailto:${site.adminEmail}`} className="mt-1 block text-lg text-accent hover:underline">
+            {site.adminEmail}
+          </a>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4 self-start">
