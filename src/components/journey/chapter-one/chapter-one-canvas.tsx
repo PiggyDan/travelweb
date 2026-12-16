@@ -1,6 +1,8 @@
 "use client";
 
 import { Canvas, useThree } from "@react-three/fiber";
+import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import { Suspense, useEffect, useState } from "react";
 import * as THREE from "three";
 import { ChapterOneScene } from "./scene";
@@ -10,23 +12,26 @@ interface ChapterOneCanvasProps {
   getProgress: () => number;
   /** Render frames only while the chapter is on screen. */
   active: boolean;
+  /** Full quality whatever the screen (used when recording the phone video). */
+  full?: boolean;
   onReady?: () => void;
 }
 
 /**
  * WebGL stage for chapter one. Loaded with `next/dynamic` (client only), so
  * three.js never touches the server bundle or the first paint.
- * Phones get lighter textures, fewer clouds and a lower pixel ratio.
+ * Phones get lighter textures, fewer clouds and a lower pixel ratio; desktops also get a light
+ * cinematic finish (bloom on the sun glint and lights, a soft vignette, filmic tone mapping).
  *
  * Frames are drawn on demand (see `FrameDriver`), not 60 times a second: a
  * still page costs nothing, which keeps phones cool and the page responsive.
  */
-export default function ChapterOneCanvas({ getProgress, active, onReady }: ChapterOneCanvasProps) {
-  const [lite] = useState(() => window.matchMedia("(max-width: 767px), (pointer: coarse)").matches);
+export default function ChapterOneCanvas({ getProgress, active, full = false, onReady }: ChapterOneCanvasProps) {
+  const [lite] = useState(() => !full && window.matchMedia("(max-width: 767px), (pointer: coarse)").matches);
 
   return (
     <Canvas
-      shadows
+
       frameloop={active ? "demand" : "never"}
       dpr={lite ? [1, 1.25] : [1, 1.75]}
       gl={{ antialias: !lite, powerPreference: "high-performance", alpha: false }}
@@ -42,6 +47,13 @@ export default function ChapterOneCanvas({ getProgress, active, onReady }: Chapt
         <ChapterOneScene getProgress={getProgress} lite={lite} />
         <ReadySignal onReady={onReady} />
       </Suspense>
+      {!lite && (
+        <EffectComposer multisampling={4}>
+          <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.5} radius={0.7} />
+          <Vignette offset={0.28} darkness={0.5} />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        </EffectComposer>
+      )}
       <FrameDriver getProgress={getProgress} ambientFps={lite ? 20 : 30} />
     </Canvas>
   );

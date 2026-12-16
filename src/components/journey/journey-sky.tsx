@@ -16,7 +16,7 @@ import { useT } from "@/components/providers/preferences-provider";
 import type { ImageAsset, SelectOption } from "@/types/common";
 import { DESTINATION, GlobeRenderer, type GlobeDots, type GlobeFrame } from "./globe-renderer";
 import { ChapterOneLayer } from "./chapter-one/chapter-one-layer";
-import { SKY_END, TOUCHDOWN } from "./chapter-one/scene";
+import { CHAPTER_ONE_END } from "./chapter-one/chapter-one-layer";
 import { Plane } from "./plane";
 
 interface JourneySkyProps {
@@ -33,29 +33,33 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const range = (v: number, a: number, b: number) => clamp01((v - a) / (b - a));
 
 /**
- * Chapter one (the 3D flight and landing) now ends at CH1 of the pinned
- * section. Chapter two's timings were authored against a section where it
- * started at 0.70; `ch2()` maps them so chapter two keeps exactly the same
- * scroll distance (the section grew from 720 to 1120 svh).
+ * The pinned opening is three screens tall (two of scroll travel): the 3D flight (chapter one)
+ * runs to CHAPTER_ONE_END, then the cloud break opens onto "Welcome to Mongolia".
  */
-const CH1 = 0.806;
-/** Chapter-one moments, as section progress: start of the landing act, touchdown, and the closing message. */
-const CH1_LANDING = SKY_END * CH1;
-const CH1_TOUCHDOWN = (SKY_END + (1 - SKY_END) * TOUCHDOWN) * CH1;
-const CH1_MESSAGE = [CH1 * 0.925, CH1 * 0.99] as const;
-const ch2 = (old: number) => CH1 + (old - 0.7) * ((1 - CH1) / 0.3);
+const CH1 = CHAPTER_ONE_END;
 
-/** Scroll timeline, as shares of the pinned section. */
+/** Scroll timeline of the 3D opening, as shares of the pinned section. */
 const T = {
-  copyOut: [0.03, 0.1],
+  copyOut: [0.02, 0.09],
+  /** Flight status panel and its progress bar. */
+  status: [0.12, 0.15],
+  descent: 0.58,
+  cloudBreak: [CH1 - 0.05, CH1 + 0.02],
+  welcome: [CH1 + 0.01, CH1 + 0.12],
+} as const;
+
+/**
+ * The 2D stand-in (no WebGL) keeps its original choreography, authored for a much longer
+ * section; `legacy()` maps the new progress onto it so it ends at the same cloud break.
+ */
+const L = {
   rotate: [0.03, 0.34],
   arcs: [0.08, 0.34],
   glow: [0.26, 0.4],
   zoom: [0.34, 0.5],
   globeOut: [0.45, 0.52],
   skyIn: [0.43, 0.52],
-  cloudBreak: [ch2(0.69), ch2(0.73)],
-  welcome: [ch2(0.72), ch2(0.8)],
+  cloudBreakEnd: 0.825,
 } as const;
 
 /**
@@ -94,26 +98,20 @@ export function JourneySky({ sky, welcome, destinations, experiences }: JourneyS
       ref={ref}
       data-header-overlay="clear"
       aria-label={t.journey.opening.title}
-      className="relative h-[960svh] bg-sky-950 text-white sm:h-[1120svh]"
+      className="relative h-[300svh] bg-sky-950 text-white"
     >
       {/* Chapter markers for the progress rail. */}
       <span data-chapter="world" aria-hidden className="absolute top-0 h-px w-px" />
-      <span data-chapter="flight" aria-hidden className="absolute top-[24%] h-px w-px" />
-      <span data-chapter="arrival" aria-hidden className="absolute top-[50%] h-px w-px" />
+      <span data-chapter="flight" aria-hidden className="absolute top-[22%] h-px w-px" />
+      <span data-chapter="arrival" aria-hidden className="absolute top-[52%] h-px w-px" />
 
       <div className="sticky top-0 isolate h-svh overflow-hidden">
         <ChapterOneLayer
           progress={progress}
           handOver={T.cloudBreak[1]}
-          fallback={
-            <>
-              <NightLayer progress={progress} />
-              <SkyLayer sky={sky} progress={progress} />
-            </>
-          }
+          fallback={<LegacyChapter progress={progress} sky={sky} />}
         />
         <ChapterOneCaptions progress={progress} />
-        <LandedMessage progress={progress} />
         <CloudBreak progress={progress} />
         <WelcomeLayer welcome={welcome} progress={progress} />
         <FlightStatus progress={progress} />
@@ -124,12 +122,23 @@ export function JourneySky({ sky, welcome, destinations, experiences }: JourneyS
   );
 }
 
+/** The 2D chapter for browsers without WebGL, on its original timeline. */
+function LegacyChapter({ progress, sky }: { progress: MotionValue<number>; sky: ImageAsset }) {
+  const legacy = useTransform(progress, [0, CH1 + 0.02, 1], [0, L.cloudBreakEnd, 1]);
+  return (
+    <>
+      <NightLayer progress={legacy} />
+      <SkyLayer sky={sky} progress={legacy} />
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------------------------------ */
 /* Night & globe                                                                              */
 /* ------------------------------------------------------------------------------------------ */
 
 function NightLayer({ progress }: { progress: MotionValue<number> }) {
-  const opacity = useTransform(progress, [...T.globeOut], [1, 0]);
+  const opacity = useTransform(progress, [...L.globeOut], [1, 0]);
   const t = useT();
   const labelOpacity = useTransform(progress, [0.14, 0.2, 0.36, 0.42], [0, 1, 1, 0]);
   return (
@@ -172,18 +181,18 @@ function GlobeCanvas({ progress }: { progress: MotionValue<number> | null }) {
 
   const layoutRef = useRef<"wide" | "narrow">("wide");
   const frameFor = (p: number, idle: number): GlobeFrame => {
-    const r = ease(range(p, ...T.rotate));
-    const z = range(p, ...T.zoom);
+    const r = ease(range(p, ...L.rotate));
+    const z = range(p, ...L.zoom);
     // Beside the headline at first (above it on phones), then centre stage.
-    const away = 1 - ease(range(p, T.copyOut[0], T.rotate[0] + 0.12));
+    const away = 1 - ease(range(p, 0.03, L.rotate[0] + 0.12));
     return {
       offsetX: layoutRef.current === "wide" ? 0.2 * away : 0,
       offsetY: layoutRef.current === "narrow" ? -0.2 * away : 0,
       lon: 18 + idle + (DESTINATION[0] - 18 - idle) * r,
       lat: 18 + (DESTINATION[1] - 6 - 18) * r + 6 * z,
       zoom: 1 + 6.5 * z * z,
-      arcs: ease(range(p, ...T.arcs)),
-      glow: range(p, ...T.glow),
+      arcs: ease(range(p, ...L.arcs)),
+      glow: range(p, ...L.glow),
     };
   };
 
@@ -232,7 +241,7 @@ function GlobeCanvas({ progress }: { progress: MotionValue<number> | null }) {
     let raf = 0;
     const tick = (now: number) => {
       const p = progress.get();
-      if (p < T.rotate[0] && document.visibilityState === "visible") {
+      if (p < L.rotate[0] && document.visibilityState === "visible") {
         idleRef.current = (idleRef.current + (now - last) * 0.0016) % 360;
         rendererRef.current?.draw(frameFor(p, idleRef.current));
       }
@@ -378,7 +387,7 @@ function ScrollCue({ progress, label }: { progress: MotionValue<number>; label: 
  */
 function SkyLayer({ sky, progress }: { sky: ImageAsset; progress: MotionValue<number> }) {
   const t = useT();
-  const opacity = useTransform(progress, [T.skyIn[0], T.skyIn[1], T.cloudBreak[1] - 0.01, T.cloudBreak[1]], [0, 1, 1, 0]);
+  const opacity = useTransform(progress, [L.skyIn[0], L.skyIn[1], L.cloudBreakEnd - 0.01, L.cloudBreakEnd], [0, 1, 1, 0]);
   const photoY = useTransform(progress, [0.44, 0.73], ["0%", "-9%"]);
   const photoScale = useTransform(progress, [0.44, 0.73], [1.5, 1.28]);
   const cloudsX = useTransform(progress, [0.44, 0.73], ["4%", "-4%"]);
@@ -442,47 +451,35 @@ function PlaneCruise({ progress }: { progress: MotionValue<number> }) {
   );
 }
 
-/** The close of chapter one: the aircraft has stopped on runway 29; the camera cranes up. */
-function LandedMessage({ progress }: { progress: MotionValue<number> }) {
-  const t = useT();
-  const l = t.journey.landed;
-  const [a, b] = CH1_MESSAGE;
-  const opacity = useTransform(progress, [a, a + 0.012, b - 0.012, b], [0, 1, 1, 0]);
-  const y = useTransform(progress, [a, b], [24, -12]);
-  const second = useTransform(progress, [a + 0.01, a + 0.022, b - 0.012, b], [0, 1, 1, 0]);
-  return (
-    <motion.div style={{ opacity, y }} className="pointer-events-none absolute inset-x-0 bottom-0">
-      <div className="mx-auto w-full max-w-[90rem] px-5 pb-16 sm:px-8 sm:pb-24 lg:px-12">
-        <p className="eyebrow text-copper-300 [text-shadow:0_1px_12px_rgba(3,6,11,0.6)]">{l.eyebrow}</p>
-        <p className="mt-4 font-display text-5xl leading-[0.95] font-light tracking-tight text-white [text-shadow:0_2px_30px_rgba(3,6,11,0.5)] sm:text-7xl lg:text-8xl">
-          {l.title}
-        </p>
-        <motion.p style={{ opacity: second }} className="mt-4 font-display text-2xl font-light text-sky-50 italic [text-shadow:0_2px_20px_rgba(3,6,11,0.6)] sm:text-3xl">
-          {l.subtitle}
-        </motion.p>
-      </div>
-    </motion.div>
-  );
-}
-
 /** Flight captions for the 3D chapter: above the clouds, over the Gobi, and the start of the descent. */
 function ChapterOneCaptions({ progress }: { progress: MotionValue<number> }) {
   const t = useT();
-  return <FlightLines progress={progress} lines={t.journey.flight.lines} starts={[0.266, 0.435, 0.5]} />;
+  return <FlightLines progress={progress} lines={t.journey.flight.lines} starts={[0.25, 0.44, 0.6]} length={0.13} />;
 }
 
-function FlightLines({ progress, lines, starts = [0.51, 0.575, 0.64] }: { progress: MotionValue<number>; lines: string[]; starts?: number[] }) {
+function FlightLines({
+  progress,
+  lines,
+  starts = [0.51, 0.575, 0.64],
+  length = 0.065,
+}: {
+  progress: MotionValue<number>;
+  lines: string[];
+  starts?: number[];
+  /** How long each line stays, as section progress (fade in and out included). */
+  length?: number;
+}) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[14%] flex justify-center px-6 sm:bottom-[16%]">
       {lines.map((line, index) => (
-        <FlightLine key={line} progress={progress} start={starts[index] ?? 0.51} text={line} />
+        <FlightLine key={line} progress={progress} start={starts[index] ?? 0.51} length={length} text={line} />
       ))}
     </div>
   );
 }
 
-function FlightLine({ progress, start, text }: { progress: MotionValue<number>; start: number; text: string }) {
-  const r = [start, start + 0.015, start + 0.05, start + 0.065];
+function FlightLine({ progress, start, length, text }: { progress: MotionValue<number>; start: number; length: number; text: string }) {
+  const r = [start, start + length * 0.23, start + length * 0.77, start + length];
   const opacity = useTransform(progress, r, [0, 1, 1, 0]);
   const y = useTransform(progress, r, [24, 0, 0, -24]);
   const filter = useTransform(progress, r, ["blur(8px)", "blur(0px)", "blur(0px)", "blur(8px)"]);
@@ -508,21 +505,21 @@ function CloudBreak({ progress }: { progress: MotionValue<number> }) {
 function FlightStatus({ progress }: { progress: MotionValue<number> }) {
   const t = useT();
   const f = t.journey.flight;
-  const opacity = useTransform(progress, [0.25, 0.28, CH1_MESSAGE[0] - 0.01, CH1_MESSAGE[0]], [0, 1, 1, 0]);
-  const bar = useTransform(progress, [0.25, CH1_TOUCHDOWN], [0.05, 1]);
+  const opacity = useTransform(progress, [T.status[0], T.status[1], T.cloudBreak[0] - 0.02, T.cloudBreak[0]], [0, 1, 1, 0]);
+  const bar = useTransform(progress, [T.status[0], T.cloudBreak[0]], [0.05, 1]);
   const [phase, setPhase] = useState(0);
   useMotionValueEvent(progress, "change", (v) => {
-    const next = v < CH1_LANDING ? 0 : v < CH1_TOUCHDOWN ? 1 : 2;
+    const next = v < T.descent ? 0 : 1;
     setPhase((current) => (current === next ? current : next));
   });
   return (
     <motion.div
       style={{ opacity }}
-      className="pointer-events-none absolute top-24 left-5 w-56 [text-shadow:0_1px_10px_rgba(3,6,11,0.7)] sm:top-28 sm:left-8 lg:left-12"
+      className="pointer-events-none absolute top-24 left-5 w-60 rounded-xl bg-[#03060b]/35 px-4 py-3 backdrop-blur-sm [text-shadow:0_1px_10px_rgba(3,6,11,0.7)] sm:top-28 sm:left-8 lg:left-12"
     >
       <p className="eyebrow text-copper-300">{f.eyebrow}</p>
       <div className="mt-4 flex items-center justify-between text-[0.6875rem] font-semibold tracking-[0.2em] text-white/90 uppercase">
-        <span>{[f.altitude, f.descending, f.landing][phase]}</span>
+        <span>{[f.altitude, f.descending][phase]}</span>
         <span>UBN</span>
       </div>
       <div className="mt-2 h-px w-full bg-white/25">
@@ -537,7 +534,7 @@ function FlightStatus({ progress }: { progress: MotionValue<number> }) {
 /* ------------------------------------------------------------------------------------------ */
 
 function WelcomeLayer({ welcome, progress }: { welcome: ImageAsset; progress: MotionValue<number> }) {
-  const photoOpacity = useTransform(progress, [T.welcome[0], T.welcome[0] + 0.04], [0, 1]);
+  const photoOpacity = useTransform(progress, [T.welcome[0], T.welcome[0] + 0.03], [0, 1]);
   const photoScale = useTransform(progress, [T.welcome[0], 1], [1.12, 1]);
   const opacity = useTransform(progress, [T.welcome[0] + 0.02, T.welcome[1]], [0, 1]);
   const y = useTransform(progress, [T.welcome[0] + 0.02, 1], [60, 0]);

@@ -71,6 +71,42 @@ function surfaceGeometry(outline: [number, number][], thickness: number, bevel: 
   geometry.translate(0, 0, -thickness / 2);
   // Outline lies in XY; turn it flat so chord runs along +Z and thickness along Y.
   geometry.rotateX(Math.PI / 2);
+  // Shape the slab into a wing: thick at the root, thin at the tip, and an airfoil-like section
+  // (fullest just behind the leading edge, a fine trailing edge).
+  const box = new THREE.Box3().setFromBufferAttribute(geometry.attributes.position as THREE.BufferAttribute);
+  const span = box.max.x || 1;
+  const position = geometry.attributes.position as THREE.BufferAttribute;
+  const leading = (x: number) => {
+    // Leading edge (smallest z) of the outline at span position x, interpolated along the outline's front edge.
+    let best = Infinity;
+    for (let i = 0; i < outline.length - 1; i++) {
+      const [x0, z0] = outline[i]!;
+      const [x1, z1] = outline[i + 1]!;
+      if ((x - x0) * (x - x1) <= 0 && x1 !== x0) best = Math.min(best, z0 + ((x - x0) / (x1 - x0)) * (z1 - z0));
+    }
+    return best === Infinity ? 0 : best;
+  };
+  const trailing = (x: number) => {
+    let best = -Infinity;
+    for (let i = 0; i < outline.length - 1; i++) {
+      const [x0, z0] = outline[i]!;
+      const [x1, z1] = outline[i + 1]!;
+      if ((x - x0) * (x - x1) <= 0 && x1 !== x0) best = Math.max(best, z0 + ((x - x0) / (x1 - x0)) * (z1 - z0));
+    }
+    return best === -Infinity ? 1 : best;
+  };
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const z = position.getZ(i);
+    const s = Math.min(1, Math.max(0, x / span));
+    const le = leading(x);
+    const te = trailing(x);
+    const c = te > le ? Math.min(1, Math.max(0, (z - le) / (te - le))) : 0.5;
+    const section = 0.35 + 0.65 * Math.sin(Math.PI * Math.pow(c, 0.55)); // fullest near 30% chord
+    const taper = 1 - 0.62 * s;
+    position.setY(i, y * taper * section * 1.35);
+  }
   geometry.computeVertexNormals();
   return geometry;
 }
