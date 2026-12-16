@@ -30,6 +30,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <>
       <GallopingRider />
+      {/* Learn & Win 2027 */}
+      <section className="bg-[#0e1a2b] text-[#f6f1e7]">
+        <Link href={href(locale, "/learn-and-win")} className="container-page flex flex-wrap items-center justify-between gap-4 py-6 hover:opacity-90">
+          <span>
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#d9c08b]">{t(campaignCopy.eyebrow, locale)} · {t(campaignOpen ? campaignCopy.open : campaignCopy.comingSoon, locale)}</span>
+            <span className="mt-1 block font-display text-xl md:text-2xl">{t(campaignCopy.headline, locale)}</span>
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#d9c08b] px-5 py-2.5 text-sm font-medium text-[#0e1a2b]">
+            {t(campaignOpen ? campaignCopy.enterCta : campaignCopy.subscribeTitle, locale)} <ArrowRight aria-hidden className="size-4" />
+          </span>
+        </Link>
+      </section>
+
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="container-page grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
@@ -58,19 +71,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Learn & Win 2027 */}
-      <section className="bg-[#0e1a2b] text-[#f6f1e7]">
-        <Link href={href(locale, "/learn-and-win")} className="container-page flex flex-wrap items-center justify-between gap-4 py-6 hover:opacity-90">
-          <span>
-            <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#d9c08b]">{t(campaignCopy.eyebrow, locale)} · {t(campaignOpen ? campaignCopy.open : campaignCopy.comingSoon, locale)}</span>
-            <span className="mt-1 block font-display text-xl md:text-2xl">{t(campaignCopy.headline, locale)}</span>
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#d9c08b] px-5 py-2.5 text-sm font-medium text-[#0e1a2b]">
-            {t(campaignOpen ? campaignCopy.enterCta : campaignCopy.subscribeTitle, locale)} <ArrowRight aria-hidden className="size-4" />
-          </span>
-        </Link>
       </section>
 
       {/* Introduction */}
