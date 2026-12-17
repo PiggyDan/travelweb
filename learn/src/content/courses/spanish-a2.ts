@@ -3,7 +3,7 @@ import { a2Course, mod } from "./a2-common";
 import { spanishA2Part2 } from "./spanish-a2-part2";
 import { spanishA2Part3 } from "./spanish-a2-part3";
 
-/* Spanish — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a Spanish teacher. */
+/* Spanish — A2, for Mongolian speakers. To be checked by a Spanish teacher. */
 
 const timeWords = lesson(
   "ayer-y-la-semana-pasada",
@@ -192,6 +192,8 @@ const weekend = lesson(
 
 export const spanishA2 = a2Course({
   slug: "spanish-elementary-a2",
+  // Owner's price (2026-12-08): $25 per language level; all Spanish levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "spanish",
   subject: "es",
   language: bi("Spanish", "Испани"),

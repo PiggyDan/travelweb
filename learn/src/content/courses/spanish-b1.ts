@@ -5,6 +5,8 @@ import { spanishB1Part2 } from "./spanish-b1-part2";
 
 export const spanishB1 = levelCourse({
   slug: "spanish-intermediate-b1",
+  // Owner's price (2026-12-08): $25 per language level; all Spanish levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "spanish",
   subject: "es",
   level: "B1",

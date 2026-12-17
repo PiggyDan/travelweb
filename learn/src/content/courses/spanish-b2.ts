@@ -3,9 +3,11 @@ import { levelCourse } from "./level-common";
 import { spanishB2Part1 } from "./spanish-b2-part1";
 import { spanishB2Part2 } from "./spanish-b2-part2";
 
-/* Spanish — Upper intermediate B2 (DELE B2 level), for Mongolian speakers. DRAFT, unpublished until reviewed by a Spanish teacher. */
+/* Spanish — Upper intermediate B2 (DELE B2 level), for Mongolian speakers. To be checked by a Spanish teacher. */
 export const spanishB2 = levelCourse({
   slug: "spanish-upper-intermediate-b2",
+  // Owner's price (2026-12-08): $25 per language level; all Spanish levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "spanish",
   subject: "es",
   level: "B2",
