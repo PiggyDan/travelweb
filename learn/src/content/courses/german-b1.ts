@@ -5,6 +5,8 @@ import { germanB1Part2 } from "./german-b1-part2";
 
 export const germanB1 = levelCourse({
   slug: "german-intermediate-b1",
+  // Owner's price (2026-12-08): $25 per language level; all German levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "german",
   subject: "de",
   level: "B1",

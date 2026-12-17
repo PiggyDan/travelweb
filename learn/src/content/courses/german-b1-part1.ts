@@ -1,7 +1,7 @@
 import type { Bi, Lesson, Module } from "../types";
 import { bi, ex, lesson, note, q, quiz, text, w } from "./build";
 
-/* German — B1, modules 1–5, for Mongolian speakers. DRAFT, unpublished until reviewed by a German teacher. */
+/* German — B1, modules 1–5, for Mongolian speakers. To be checked by a German teacher. */
 
 const mod = (number: number, slug: string, title: Bi, summary: Bi, lessons: Lesson[]): Module => ({ slug, number, title, summary, lessons });
 

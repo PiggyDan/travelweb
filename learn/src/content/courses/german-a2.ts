@@ -3,7 +3,7 @@ import { a2Course, mod } from "./a2-common";
 import { germanA2Part2 } from "./german-a2-part2";
 import { germanA2Part3 } from "./german-a2-part3";
 
-/* German — A2, for Mongolian speakers. DRAFT, unpublished until reviewed by a German teacher. */
+/* German — A2, for Mongolian speakers. To be checked by a German teacher. */
 
 const timeWords = lesson(
   "gestern-und-letzte-woche",
@@ -192,6 +192,8 @@ const weekend = lesson(
 
 export const germanA2 = a2Course({
   slug: "german-elementary-a2",
+  // Owner's price (2026-12-08): $25 per language level; all German levels together $130.
+  price: { usd: 25, mnt: 87000 },
   category: "german",
   subject: "de",
   language: bi("German", "Герман"),

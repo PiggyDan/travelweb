@@ -2,7 +2,7 @@ import type { Module } from "../types";
 import { bi, ex, lesson, note, q, quiz, text, w } from "./build";
 import { mod } from "./a2-common";
 
-/* German — A2, modules 2–5, for Mongolian speakers. DRAFT, unpublished until reviewed by a German teacher. */
+/* German — A2, modules 2–5, for Mongolian speakers. To be checked by a German teacher. */
 
 /* ───────────── Module 2: Plans and the future ───────────── */
 
