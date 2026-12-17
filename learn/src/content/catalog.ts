@@ -2,6 +2,11 @@ import "server-only";
 import { chineseA1 } from "./courses/chinese-a1-part2";
 import { chineseCulture, chineseHistory } from "./courses/chinese-culture-history";
 import { japaneseA1 } from "./courses/japanese-a1";
+import { japaneseA2 } from "./courses/japanese-a2";
+import { japaneseB1 } from "./courses/japanese-b1";
+import { japaneseB2 } from "./courses/japanese-b2";
+import { japaneseC1 } from "./courses/japanese-c1";
+import { japaneseC2 } from "./courses/japanese-c2";
 import { japaneseCulture, japaneseHistory } from "./courses/japanese-culture-history";
 import { englishA1 } from "./courses/english-a1-part3";
 import { germanA1 } from "./courses/german-a1";
@@ -62,7 +67,7 @@ export { CATEGORIES };
 
 export const COURSES: Course[] = [mongolianA1, mongolianA2, mongolianB1, mongolianB2, mongolianC1, mongolianC2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishB1, englishB2, englishC1, englishC2, englishCulture, englishHistory, englishArt,
   chineseA1, chineseA2, chineseB1, chineseB2, chineseC1, chineseC2, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanA2, koreanB1, koreanB2, koreanC1, koreanC2, koreanCulture, koreanHistory, koreanArt, russianA1, russianA2, russianB1, russianB2, russianC1, russianC2, russianCulture, russianHistory, russianArt,
-  germanA1, germanA2, germanB1, germanB2, germanC1, germanC2, germanCulture, germanHistory, germanArt, japaneseA1, japaneseCulture, japaneseHistory, japaneseArt, spanishA1, spanishA2, spanishB1, spanishB2, spanishCulture, spanishHistory, spanishArt];
+  germanA1, germanA2, germanB1, germanB2, germanC1, germanC2, germanCulture, germanHistory, germanArt, japaneseA1, japaneseA2, japaneseB1, japaneseB2, japaneseC1, japaneseC2, japaneseCulture, japaneseHistory, japaneseArt, spanishA1, spanishA2, spanishB1, spanishB2, spanishCulture, spanishHistory, spanishArt];
 
 export interface Bundle {
   slug: string;
@@ -191,6 +196,16 @@ export const BUNDLES: Bundle[] = [
     price: { usd: 80, mnt: 276000 },
     includes: ["german-for-beginners-a1", "german-culture-and-customs", "german-art-and-music", "german-history-introduction"],
     image: "/images/german/neuschwanstein.jpg",
+  },
+  {
+    slug: "japanese-all-levels",
+    title: { en: "Japanese Languages", mn: "Япон хэл, бүх түвшин" },
+    body: { en: "Every Japanese language level, A1 to C2, in one payment, with lifetime access to each.", mn: "Япон хэлний A1-ээс C2 хүртэлх бүх түвшин нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
+    cta: { en: "Get all levels", mn: "Бүх түвшинг авах" },
+    // Owner's price (2026-12-08): $25 per level, $130 together (same as German, Russian, Korean and Chinese).
+    price: { usd: 130, mnt: 450000 },
+    includes: ["japanese-for-beginners-a1", "japanese-elementary-a2", "japanese-intermediate-b1", "japanese-upper-intermediate-b2", "japanese-advanced-c1", "japanese-mastery-c2"],
+    image: "/images/japanese/himeji-castle.jpg",
   },
   {
     slug: "japanese-starter",
