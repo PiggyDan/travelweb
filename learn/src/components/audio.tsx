@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useLocale } from "./locale-provider";
 
 /** Device voices for languages without a recording. Mongolian is left out: almost no device has one. */
-const DEVICE_VOICE: Partial<Record<Subject, string>> = { en: "en-US", zh: "zh-CN", ko: "ko-KR", ru: "ru-RU", de: "de-DE", nl: "nl-NL", es: "es-ES" };
+const DEVICE_VOICE: Partial<Record<Subject, string>> = { en: "en-US", zh: "zh-CN", ko: "ko-KR", ru: "ru-RU", de: "de-DE", ja: "ja-JP", es: "es-ES" };
 const noop = () => () => {};
 
 /** One thing being spoken, so that starting a new one always stops the previous one. */

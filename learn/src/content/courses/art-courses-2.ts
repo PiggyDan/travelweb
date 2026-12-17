@@ -126,126 +126,126 @@ export const germanArt = artCourse({
 });
 
 // =====================================================================================
-// Dutch art
+// Japanese art
 // =====================================================================================
 
-const nlRembrandt = lesson(
-  "rembrandt-and-the-night-watch",
-  bi("Rembrandt and the Night Watch", "Рембрандт ба «Шөнийн харуул»"),
-  bi("The Dutch Golden Age and its greatest painting.", "Голландын алтан үе ба түүний хамгийн агуу зураг."),
+const jaGenji = lesson(
+  "the-tale-of-genji-scrolls",
+  bi("The Tale of Genji and picture scrolls", "Гэнжийн туульс ба хуйлмал зураг"),
+  bi("The world's first great novel, and how Japan told stories in pictures.", "Дэлхийн анхны агуу роман, Япон зургаар түүх хэрхэн өгүүлдэг байсан бэ."),
   {
     minutes: 10,
     free: true,
     blocks: [
-      image("/images/dutch/art-night-watch.jpg", bi("The Night Watch by Rembrandt", "Рембрандтын «Шөнийн харуул»"), bi("Rembrandt van Rijn, The Night Watch, 1642. Rijksmuseum, Amsterdam. Public domain.", "Рембрандт ван Рейн, «Шөнийн харуул», 1642. Амстердамын Рейксмузей. Нийтийн өмч.")),
+      image("/images/japanese/genji-emaki.jpg", bi("A scene from the Tale of Genji picture scroll", "«Гэнжийн туульс»-ийн хуйлмал зургийн нэгэн хэсэг"), bi("Genji Monogatari Emaki (12th century), detail. Wikimedia Commons, public domain.", "«Гэнжи моногатари эмаки» (XII зуун), хэсэг. Wikimedia Commons, нийтийн өмч.")),
       text(
         null,
         bi(
-          "In the 1600s the small Dutch Republic became one of the richest places on earth, thanks to trade by sea. Merchants, not only kings and churches, bought paintings, so thousands of artists painted portraits, landscapes, still lifes and scenes of daily life. This is called the Dutch Golden Age.\n\nIts greatest painter, Rembrandt van Rijn (1606–1669), was a master of light and shadow. The Night Watch (1642) is a group portrait of a city militia company, but instead of standing in a row, they are all in motion: a captain gives an order, a drum beats, a girl in gold runs through the crowd. It is almost 4.5 metres wide.\n\nThe name came later: dark old varnish made the picture look like a night scene, but it actually shows daytime.",
-          "1600-аад онд жижигхэн Голландын бүгд найрамдах улс далайн худалдааны ачаар дэлхийн хамгийн баян газруудын нэг болжээ. Зөвхөн хаад, сүм хийд биш, худалдаачид зураг худалдан авдаг байсан тул мянга мянган зураач хөрөг, байгалийн зураг, натюрморт, өдөр тутмын амьдралын дүр зураг зурдаг байв. Үүнийг Голландын алтан үе гэдэг.\n\nТүүний хамгийн агуу зураач Рембрандт ван Рейн (1606–1669) гэрэл сүүдрийн мастер байв. «Шөнийн харуул» (1642) бол хотын цэргийн ангийн бүлэг хөрөг боловч тэд эгнэж зогсохын оронд бүгд хөдөлгөөнд байна: ахмад тушаал өгч, бөмбөр цохигдож, алтан хувцастай охин олны дундуур гүйж байна. Бараг 4.5 метр өргөн.\n\nНэр нь хожим гарсан: хуучин бараан лак зургийг шөнийн дүр зураг мэт харагдуулсан ч үнэндээ өдрийг харуулдаг.",
+          "Around the year 1000, a lady of the imperial court in Kyōto, Murasaki Shikibu, wrote The Tale of Genji (げんじものがたり): the life and loves of a handsome prince, in 54 chapters. It is often called the world's first great novel, and it was written in hiragana, the script then used mostly by women.\n\nAbout 150 years later, artists painted the story on long horizontal scrolls (えまき, emaki), unrolled from right to left, a section at a time, like a film. The roofs of the palace are left out so that we look down into the rooms (“blown-away roofs”), and faces are drawn with a simple line for the eyes and a hook for the nose.",
+          "1000 оны орчим Киото дахь эзэн хааны ордны хатагтай Мурасаки Шикибү «Гэнжийн туульс» (げんじものがたり)-ыг бичжээ: царайлаг ханхүүгийн амьдрал, хайр дурлалын тухай 54 бүлэг. Үүнийг ихэвчлэн дэлхийн анхны агуу роман гэдэг бөгөөд тухайн үед голдуу эмэгтэйчүүд хэрэглэдэг байсан хираганаар бичигджээ.\n\n150 орчим жилийн дараа зураачид энэ түүхийг урт хэвтээ хуйлмал (えまき, эмаки) дээр зурсан; түүнийг баруунаас зүүн тийш, хэсэг хэсгээр нь кино шиг задалж үздэг. Ордны дээврийг зураагүй тул бид өрөөнүүд рүү дээрээс харна («хийссэн дээвэр»), нүүрийг нүдэнд энгийн зураас, хамарт дэгээ зурж дүрсэлдэг.",
         ),
       ),
     ],
-    vocabulary: [w("het schilderij", "хэт схилдэрэй", "painting", "уран зураг"), w("de schilder", "дэ схилдэр", "painter", "зураач"), w("het licht", "хэт лихт", "light", "гэрэл"), w("de kunst", "дэ кунст", "art", "урлаг")],
+    vocabulary: [w("え", "э", "picture", "зураг"), w("えまき", "эмаки", "picture scroll", "хуйлмал зураг"), w("ものがたり", "моногатари", "tale, story", "туульс, түүх"), w("びじゅつ", "бижюцү", "art", "урлаг")],
     quiz: quiz([
-      q("nr1", bi("Who bought many paintings in the Dutch Golden Age?", "Голландын алтан үед хэн олон зураг худалдан авдаг байсан бэ?"), [bi("Merchants", "Худалдаачид"), bi("Only the king", "Зөвхөн хаан"), bi("Nobody", "Хэн ч биш")], 0),
-      q("nr2", bi("Does The Night Watch really show the night?", "«Шөнийн харуул» үнэхээр шөнийг харуулдаг уу?"), [bi("No, old varnish made it look dark", "Үгүй, хуучин лак бараан харагдуулсан"), bi("Yes, at midnight", "Тийм, шөнө дунд"), bi("It shows sunrise at sea", "Далай дээрх нар мандахыг")], 0),
+      q("ag1", bi("Who wrote The Tale of Genji?", "«Гэнжийн туульс»-ыг хэн бичсэн бэ?"), [bi("Murasaki Shikibu, a court lady", "ордны хатагтай Мурасаки Шикибү"), bi("A shōgun", "Шёогүн"), bi("Hokusai", "Хокүсай")], 0),
+      q("ag2", bi("An emaki is unrolled…", "Эмаки-г… задалдаг"), [bi("from right to left", "баруунаас зүүн тийш"), bi("from top to bottom", "дээрээс доош"), bi("all at once", "нэг дор бүгдийг")], 0),
     ]),
   },
 );
 
-const nlVermeer = lesson(
-  "vermeer-and-delft-blue",
-  bi("Vermeer and Delft blue", "Вермеер ба Делфтийн хөх"),
-  bi("Quiet rooms, a pearl earring, and Dutch copies of Chinese porcelain.", "Нам гүм өрөө, сувдан ээмэг, хятад шаазангийн голланд хуулбар."),
+const jaHokusai = lesson(
+  "hokusai-and-the-great-wave",
+  bi("Hokusai and the Great Wave", "Хокүсай ба «Их давалгаа»"),
+  bi("Woodblock prints of Mount Fuji that changed Western art.", "Барууны урлагийг өөрчилсөн Фүжи уулын модон барын зураг."),
   {
     minutes: 10,
     blocks: [
-      image("/images/dutch/art-pearl-earring.jpg", bi("Girl with a Pearl Earring by Johannes Vermeer", "Йоханнес Вермеерийн «Сувдан ээмэгтэй охин»"), bi("Johannes Vermeer, Girl with a Pearl Earring, about 1665. Mauritshuis, The Hague. Public domain.", "Йоханнес Вермеер, «Сувдан ээмэгтэй охин», 1665 орчим. Гаагийн Маурицхейс. Нийтийн өмч.")),
+      image("/images/japanese/great-wave.jpg", bi("The Great Wave off Kanagawa by Hokusai", "Хокүсайн «Канагава орчмын их давалгаа»"), bi("Katsushika Hokusai, The Great Wave off Kanagawa, c. 1831. Wikimedia Commons, public domain.", "Кацүшика Хокүсай, «Канагава орчмын их давалгаа», 1831 орчим. Wikimedia Commons, нийтийн өмч.")),
       text(
         null,
         bi(
-          "Johannes Vermeer (1632–1675) of Delft painted slowly; only about 35 of his paintings are known. Most show quiet moments indoors: a woman reading a letter, pouring milk or playing music, in soft light from a window.\n\nGirl with a Pearl Earring (about 1665) is different: a girl turns her head towards us, lips slightly open, with a blue and yellow turban and a large shining pearl. We don't know who she was. It is not exactly a portrait but a “tronie”, a study of a face and expression.\n\nVermeer's home town, Delft, was also famous for pottery. When Chinese blue-and-white porcelain became fashionable in Europe and too expensive, Delft potters copied its look on earthenware: Delftware, or Delft blue.",
-          "Делфтийн Йоханнес Вермеер (1632–1675) удаан зурдаг байсан; түүний ердөө 35 орчим зураг л мэдэгддэг. Ихэнх нь өрөөн доторх нам гүм мөчүүдийг: цонхны зөөлөн гэрэлд захидал уншиж, сүү хийж, хөгжим тоглож буй эмэгтэйг харуулдаг.\n\n«Сувдан ээмэгтэй охин» (1665 орчим) өөр: хөх шар малгайтай, том гялалзсан сувдтай охин бидэн рүү толгойгоо эргүүлж, уруулаа үл ялиг ангайжээ. Тэр хэн байсныг бид мэдэхгүй. Энэ бол яг хөрөг биш, царай, илэрхийллийн судалгаа болох «трони».\n\nВермеерийн төрсөн хот Делфт бас ваараараа алдартай байв. Хятадын цэнхэр цагаан шаазан Европт моод болж, хэтэрхий үнэтэй болоход Делфтийн ваарчид түүний төрхийг шавар эдлэл дээр хуулбарласан нь Делфтийн ваар буюу «Делфтийн хөх» юм.",
+          "In the Edo period, city people bought cheap colour prints called ukiyo-e (うきよえ, “pictures of the floating world”): actors, beauties, landscapes. A print was made by a team: the artist drew the design, a carver cut it into cherry-wood blocks, one block for each colour, and a printer pressed paper onto them by hand.\n\nKatsushika Hokusai (1760–1849) made the series Thirty-six Views of Mount Fuji when he was over seventy. In The Great Wave, a huge wave with claw-like foam rises over three boats, while Fuji stands small and calm in the distance. The bright blue came from a new imported pigment, Prussian blue.\n\nWhen Japan opened in the 1850s, these prints reached Europe and inspired Van Gogh, Monet and many others — a fashion called Japonisme.",
+          "Эдогийн үед хотын иргэд укиёо-э (うきよえ, «хөвөгч ертөнцийн зураг») гэдэг хямд өнгөт барын зураг худалддаг байв: жүжигчид, гоо бүсгүйчүүд, байгалийн зураг. Нэг зургийг баг хийдэг: зураач загварыг зурж, сийлбэрчин интоорын модон хэвэнд өнгө тус бүрд нэг хэв сийлж, хэвлэгч цаасыг гараар дарж хэвлэдэг.\n\nКацүшика Хокүсай (1760–1849) далаас дээш насандаа «Фүжи уулын гучин зургаан төрх» цувралыг бүтээжээ. «Их давалгаа»-нд савар шиг хөөстэй асар том давалгаа гурван завины дээгүүр босож, алсад Фүжи жижигхэн, тайван харагдана. Тод хөх өнгө нь шинээр импортолсон Пруссын хөх будгаас гаралтай.\n\n1850-аад онд Япон нээгдэхэд эдгээр зураг Европт хүрч, Ван Гог, Моне болон бусад олон зураачид урам өгсөн — үүнийг жапонизм гэдэг.",
         ),
       ),
-      image("/images/dutch/art-delft-vase.jpg", bi("Delftware vase with Chinese-style decoration", "Хятад хэв маягийн чимэглэлтэй Делфтийн ваар"), bi("Delftware vase decorated after Chinese porcelain, 17th century. Rijksmuseum, Amsterdam. CC0.", "Хятад шаазангийн хэв маягаар чимэглэсэн Делфтийн ваар, XVII зуун. Амстердамын Рейксмузей. CC0.")),
+      image("/images/japanese/art-fuji-misaka.jpg", bi("Reflection in Lake at Misaka by Hokusai", "Хокүсайн «Мисака дахь нуурын тусгал»"), bi("Katsushika Hokusai, Reflection in Lake at Misaka in Kai Province, from Thirty-six Views of Mount Fuji, c. 1830–32. The Metropolitan Museum of Art, CC0.", "Кацүшика Хокүсай, «Кай мужийн Мисака дахь нуурын тусгал», «Фүжи уулын гучин зургаан төрх» цувралаас, 1830–32 орчим. Метрополитан урлагийн музей, CC0.")),
     ],
-    vocabulary: [w("de parel", "дэ парэл", "pearl", "сувд"), w("blauw", "блау", "blue", "хөх, цэнхэр"), w("het meisje", "хэт мэйсьё", "girl", "охин"), w("de vaas", "дэ ваас", "vase", "ваар")],
+    vocabulary: [w("うきよえ", "укиёо-э", "woodblock print", "модон барын зураг"), w("なみ", "нами", "wave", "давалгаа"), w("あお", "ао", "blue", "хөх"), w("はんが", "ханга", "print", "барын зураг")],
     quiz: quiz([
-      q("nv1", bi("About how many paintings by Vermeer are known?", "Вермеерийн хэдэн зураг мэдэгддэг вэ?"), [bi("About 35", "35 орчим"), bi("About 3,500", "3500 орчим"), bi("Only one", "Ганцхан")], 0),
-      q("nv2", bi("Delftware copied the look of…", "Делфтийн ваар… төрхийг хуулбарласан"), [bi("Chinese blue-and-white porcelain", "хятадын цэнхэр цагаан шаазангийн"), bi("Russian icons", "оросын шүтээн зургийн"), bi("German glass", "германы шилний")], 0),
+      q("ah1", bi("Ukiyo-e prints were made by…", "Укиёо-э зургийг… хийдэг"), [bi("a team: artist, carver and printer", "баг: зураач, сийлбэрчин, хэвлэгч"), bi("one painter alone, in oil", "ганц зураач тосон будгаар"), bi("machines", "машин")], 0),
+      q("ah2", bi("Japanese prints inspired…", "Японы барын зураг… урам өгсөн"), [bi("Van Gogh and Monet", "Ван Гог, Монед"), bi("only Chinese emperors", "зөвхөн Хятадын эзэн хаадад"), bi("nobody", "хэнд ч үгүй")], 0),
     ]),
   },
 );
 
-const nlVanGogh = lesson(
-  "vincent-van-gogh",
-  bi("Vincent van Gogh", "Винсент ван Гог"),
-  bi("Colour, feeling and a life that ended too early.", "Өнгө, мэдрэмж, хэтэрхий эрт төгссөн амьдрал."),
+const jaKabuki = lesson(
+  "kabuki-and-sharaku",
+  bi("Kabuki and Sharaku's actors", "Кабүки ба Шаракүгийн жүжигчид"),
+  bi("Bold make-up, dramatic poses and a mysterious artist.", "Тод будалт, гайхалтай поз, нууцлаг зураач."),
   {
     minutes: 10,
     blocks: [
-      image("/images/dutch/art-starry-night.jpg", bi("Starry Night Over the Rhône by Vincent van Gogh", "Винсент ван Гогийн «Рон мөрөн дээрх одтой шөнө»"), bi("Vincent van Gogh, Starry Night Over the Rhône, 1888. Musée d'Orsay, Paris. Public domain.", "Винсент ван Гог, «Рон мөрөн дээрх одтой шөнө», 1888. Парисын Орсэ музей. Нийтийн өмч.")),
+      image("/images/japanese/art-sharaku.jpg", bi("Kabuki actor Ōtani Oniji III by Sharaku", "Шаракүгийн зурсан кабүки жүжигчин Оотани Онижи III"), bi("Tōshūsai Sharaku, Kabuki Actor Ōtani Oniji III as Yakko Edobei, 1794. The Metropolitan Museum of Art, CC0.", "Тоошюүсай Шаракү, «Кабүки жүжигчин Оотани Онижи III Якко Эдобэйгийн дүрд», 1794. Метрополитан урлагийн музей, CC0.")),
       text(
         null,
         bi(
-          "Vincent van Gogh (1853–1890) started painting only at 27 and died at 37, yet in those ten years he made about 2,100 artworks, including around 860 oil paintings. In his lifetime he sold very few; today his paintings are among the most valuable in the world.\n\nHe used strong, bright colours and thick, swirling brushstrokes to show what he felt, not only what he saw. In the south of France he painted sunflowers, wheat fields, his bedroom and starry skies. In Starry Night Over the Rhône (1888) the stars and the gas lamps of the town shine together in the dark blue water.\n\nHe suffered from serious mental illness, and his many letters to his brother Theo tell his story. The Van Gogh Museum in Amsterdam holds the largest collection of his work.",
-          "Винсент ван Гог (1853–1890) 27 настайдаа л зурж эхлээд 37 насандаа нас барсан ч тэр арван жилд 860 орчим тосон будгийн зураг бүхий 2100 орчим бүтээл туурвижээ. Амьд ахуйдаа маш цөөн зураг зарсан; өнөөдөр түүний зургууд дэлхийн хамгийн үнэтэй зургуудын тоонд ордог.\n\nТэр зөвхөн харсан зүйлээ биш, мэдэрсэн зүйлээ харуулахын тулд хүчтэй, тод өнгө, зузаан, эргэлдсэн бийрийн зураас хэрэглэдэг байв. Францын өмнөд хэсэгт наранцэцэг, улаан буудайн тариа, унтлагын өрөөгөө, одтой тэнгэрийг зуржээ. «Рон мөрөн дээрх одтой шөнө» (1888) зурагт одод, хотын хийн гэрлүүд хар хөх усанд хамт гэрэлтэж байна.\n\nТэр сэтгэцийн хүнд өвчнөөр шаналж байсан бөгөөд дүү Теодоо бичсэн олон захидал нь түүний түүхийг өгүүлдэг. Амстердамын Ван Гогийн музей түүний бүтээлийн хамгийн том цуглуулгыг хадгалдаг.",
+          "Kabuki (かぶき) is a colourful popular theatre that began around 1603. All roles are played by men, including women's roles (おんながた, onnagata). Actors wear bold make-up (red lines for heroes, blue for villains) and freeze in dramatic poses called みえ (mie) while the audience shouts the actor's family name.\n\nKabuki stars were the celebrities of Edo, and fans bought their portraits as prints. In 1794–95 a mysterious artist named Sharaku made about 140 actor prints in just ten months and then disappeared. His faces are exaggerated and almost cruel: here a villain spreads his fingers, ready to grab. Nobody knows for sure who Sharaku was.\n\nKabuki and the older, quieter nō theatre are both on UNESCO's list of intangible heritage — like Mongolian long song and khöömei.",
+          "Кабүки (かぶき) бол 1603 оны орчим үүссэн өнгөлөг олон нийтийн театр. Эмэгтэй дүр (おんながた, оннагата) зэрэг бүх дүрийг эрэгтэйчүүд бүтээдэг. Жүжигчид тод будалттай (баатарт улаан зураас, муу санаатанд хөх) бөгөөд みえ (миэ) гэдэг гайхалтай позоор хөшиж зогсоход үзэгчид жүжигчний овгийн нэрийг хашгирдаг.\n\nКабүкигийн одууд Эдогийн алдартнууд байсан тул шүтэн бишрэгчид нь тэдний хөргийг барын зураг хэлбэрээр худалдаж авдаг байв. 1794–95 онд Шаракү гэдэг нууцлаг зураач ердөө арван сарын дотор 140 орчим жүжигчний зураг бүтээгээд алга болжээ. Түүний зурсан нүүр хэтрүүлэг ихтэй, бараг харгис: энд муу санаатан хуруугаа дэлгэж, шүүрэх гэж байна. Шаракү хэн байсныг хэн ч яг мэддэггүй.\n\nКабүки болон илүү эртний, нам гүм но театр хоёулаа ЮНЕСКО-гийн биет бус өвийн жагсаалтад бий — монгол уртын дуу, хөөмий шиг.",
         ),
       ),
     ],
-    vocabulary: [w("de ster", "дэ стэр", "star", "од"), w("de nacht", "дэ нахт", "night", "шөнө"), w("de kleur", "дэ клөр", "colour", "өнгө"), w("de zonnebloem", "дэ зоннэблүм", "sunflower", "наранцэцэг")],
+    vocabulary: [w("かぶき", "кабүки", "kabuki theatre", "кабүки театр"), w("やくしゃ", "якүша", "actor", "жүжигчин"), w("けしょう", "кэшёо", "make-up", "будалт"), w("ぶたい", "бүтай", "stage", "тайз")],
     quiz: quiz([
-      q("ng1", bi("How many paintings did Van Gogh sell in his lifetime?", "Ван Гог амьд ахуйдаа хэдэн зураг зарсан бэ?"), [bi("Very few", "Маш цөөн"), bi("Thousands", "Мянга мянгаар"), bi("All of them", "Бүгдийг нь")], 0),
-      q("ng2", bi("Where is the biggest Van Gogh collection?", "Ван Гогийн хамгийн том цуглуулга хаана байдаг вэ?"), [bi("Amsterdam", "Амстердамд"), bi("Moscow", "Москвад"), bi("Tokyo", "Токиод")], 0),
+      q("ak1", bi("In kabuki, women's roles are played by…", "Кабүкид эмэгтэй дүрийг… бүтээдэг"), [bi("men (onnagata)", "эрэгтэйчүүд (оннагата)"), bi("women only", "зөвхөн эмэгтэйчүүд"), bi("puppets", "хүүхэлдэй")], 0),
+      q("ak2", bi("What is special about Sharaku?", "Шаракүгийн онцлог юу вэ?"), [bi("He made his prints in ten months, then vanished", "Арван сарын дотор зургаа бүтээгээд алга болсон"), bi("He was a shōgun", "Шёогүн байсан"), bi("He painted only Mount Fuji", "Зөвхөн Фүжи уулыг зурсан")], 0),
     ]),
   },
 );
 
-const nlDesign = lesson(
-  "mondrian-and-dutch-design",
-  bi("Mondrian and Dutch design", "Мондриан ба голланд дизайн"),
-  bi("Red, yellow, blue and straight lines.", "Улаан, шар, хөх, шулуун шугам."),
+const jaTea = lesson(
+  "tea-zen-and-wabi-sabi",
+  bi("Tea, Zen gardens and wabi-sabi", "Цай, зэн цэцэрлэг, ваби-саби"),
+  bi("The beauty of simple, imperfect and quiet things.", "Энгийн, төгс бус, нам гүм зүйлсийн гоо үзэсгэлэн."),
   {
-    minutes: 9,
+    minutes: 10,
     blocks: [
       text(
         null,
         bi(
-          "In 1917 a group of Dutch artists started De Stijl (“The Style”). They wanted art reduced to the basics: straight horizontal and vertical lines, and only red, yellow, blue, black and white.\n\nThe best known is Piet Mondrian (1872–1944). He began with trees and windmills, then simplified step by step until only lines and blocks of colour were left. His grid paintings have since appeared on dresses, posters and buildings. The designer Gerrit Rietveld turned the same ideas into furniture, like his Red and Blue Chair.\n\nDutch design is still known for being simple, clever and playful: think of Dick Bruna's rabbit Miffy (Nijntje), drawn with just a few lines.",
-          "1917 онд голландын хэсэг зураач «Де Стейл» («Хэв маяг»)-ийг эхлүүлжээ. Тэд урлагийг үндсэн зүйл рүү нь: хэвтээ, босоо шулуун шугам, зөвхөн улаан, шар, хөх, хар, цагаан өнгө рүү багасгахыг хүссэн.\n\nХамгийн алдартай нь Пит Мондриан (1872–1944). Тэр мод, салхин тээрмээс эхлээд аажмаар хялбарчилсаар эцэст нь зөвхөн шугам, өнгөт хэсгүүд үлджээ. Түүний торон зургууд түүнээс хойш даашинз, зурагт хуудас, барилга дээр гарсан. Дизайнер Геррит Ритвелд ижил санааг тавилга болгосон нь түүний «Улаан хөх сандал» юм.\n\nГолланд дизайн энгийн, ухаалаг, хөгжилтэй гэдгээрээ одоо ч алдартай: хэдхэн зураасаар зурсан Дик Брунагийн Миффи (Нейнтье) туулайг санаарай.",
+          "The tea ceremony (さどう, sadō, “the way of tea”) was shaped in the 1500s by the master Sen no Rikyū. In a tiny room, the host prepares powdered green tea (まっちゃ, matcha) with exact, calm movements; guests admire the rough, hand-made bowl, the single flower and the hanging scroll. Every meeting is unique: いちご いちえ, “one time, one meeting”.\n\nZen Buddhist temples created dry gardens (かれさんすい): raked white gravel for water and rocks for mountains or islands, made for quiet meditation. The most famous is at Ryōan-ji in Kyōto.\n\nBehind both lies わびさび (wabi-sabi): finding beauty in things that are simple, old, imperfect and passing — a cracked bowl repaired with gold (きんつぎ, kintsugi) becomes more beautiful than before. Mongolians may recognise a similar respect for simple, well-used things in the ger.",
+          "Цайны ёслол (さどう, садоо, «цайны зам»)-ыг 1500-аад онд мастер Сэн но Рикюү төлөвшүүлжээ. Жижигхэн өрөөнд эзэн нунтаг ногоон цай (まっちゃ, матча)-г нарийн, тайван хөдөлгөөнөөр бэлтгэж, зочид гараар хийсэн бүдүүлэг аяга, ганц цэцэг, өлгөөтэй хуйлмал бичгийг бишрэн харна. Уулзалт бүр давтагдашгүй: いちご いちえ, «нэг удаа, нэг уулзалт».\n\nЗэн буддын сүмүүд хуурай цэцэрлэг (かれさんすい) бүтээсэн: усыг илэрхийлсэн тармуурдсан цагаан хайрга, уул эсвэл арлыг илэрхийлсэн чулуунууд бөгөөд нам гүм бясалгалд зориулагдсан. Хамгийн алдартай нь Киотогийн Рёоанжи сүмд бий.\n\nЭдгээрийн цаана わびさび (ваби-саби) оршдог: энгийн, хуучин, төгс бус, түр зуурын зүйлсээс гоо үзэсгэлэн олох — алтаар засварласан хагархай аяга (きんつぎ, кинцүги) өмнөхөөсөө илүү гоё болдог. Монголчууд гэрт байдаг энгийн, удаан хэрэглэсэн эд зүйлсийг хүндэлдэг ёстой төстэйг таньж магадгүй.",
         ),
       ),
     ],
-    vocabulary: [w("rood", "роот", "red", "улаан"), w("geel", "хээл", "yellow", "шар"), w("de lijn", "дэ лэйн", "line", "шугам"), w("de stoel", "дэ стүл", "chair", "сандал")],
+    vocabulary: [w("おちゃ", "очя", "tea", "цай"), w("まっちゃ", "матча", "powdered green tea", "нунтаг ногоон цай"), w("にわ", "нива", "garden", "цэцэрлэг"), w("わびさび", "вабисаби", "beauty of the simple and imperfect", "энгийн, төгс бусын гоо үзэсгэлэн"), w("いちご いちえ", "ичиго ичиэ", "one time, one meeting", "нэг удаа, нэг уулзалт")],
     quiz: quiz([
-      q("nd1", bi("De Stijl artists used only…", "«Де Стейл»-ийн зураачид зөвхөн… хэрэглэдэг байв"), [bi("straight lines and primary colours", "шулуун шугам, үндсэн өнгө"), bi("curved lines and gold", "муруй шугам, алт"), bi("photographs", "гэрэл зураг")], 0),
-      q("nd2", bi("Mondrian started by painting…", "Мондриан… зурж эхэлсэн"), [bi("trees and windmills", "мод, салхин тээрэм"), bi("abstract grids", "хийсвэр тор"), bi("portraits of kings", "хаадын хөрөг")], 0),
+      q("at1", bi("Raked gravel in a Zen dry garden stands for…", "Зэн хуурай цэцэрлэгийн тармуурдсан хайрга… -ыг илэрхийлнэ"), [bi("water", "ус"), bi("fire", "гал"), bi("the sky", "тэнгэр")], 0),
+      q("at2", bi("Kintsugi repairs a broken bowl with…", "Кинцүги хагархай аягыг… засдаг"), [bi("gold", "алтаар"), bi("tape", "тууз"), bi("nothing; it is thrown away", "засахгүй, хаядаг")], 0),
     ]),
   },
 );
 
-export const dutchArt = artCourse({
-  slug: "dutch-art",
-  category: "dutch",
-  subject: "nl",
-  title: bi("Dutch Art: from Rembrandt to Mondrian", "Голландын урлаг: Рембрандтаас Мондриан хүртэл"),
-  subtitle: bi("The Night Watch, Vermeer, Delft blue, Van Gogh and De Stijl.", "«Шөнийн харуул», Вермеер, Делфтийн хөх, Ван Гог, «Де Стейл»."),
+export const japaneseArt = artCourse({
+  slug: "japanese-art",
+  category: "japanese",
+  subject: "ja",
+  title: bi("Japanese Art: from Genji to the Great Wave", "Японы урлаг: Гэнжигээс «Их давалгаа» хүртэл"),
+  subtitle: bi("Picture scrolls, Hokusai, kabuki prints, tea and Zen gardens.", "Хуйлмал зураг, Хокүсай, кабүки зураг, цай, зэн цэцэрлэг."),
   description: bi(
-    "A short tour of Dutch art for Mongolian speakers: Rembrandt and the Golden Age, Vermeer and Delft blue (a Dutch copy of Chinese porcelain), Vincent van Gogh, and Mondrian and Dutch design. Each lesson teaches the Dutch words you need, with a sound guide.",
-    "Монгол хүнд зориулсан Голландын урлагийн товч аялал: Рембрандт ба Алтан үе, Вермеер ба Делфтийн хөх (хятад шаазангийн голланд хуулбар), Винсент ван Гог, Мондриан ба голланд дизайн. Хичээл бүр хэрэгтэй голланд үгсийг дуудлагын заавартай нь заана.",
+    "A short tour of Japanese art for Mongolian speakers: The Tale of Genji and its picture scrolls, Hokusai's Great Wave and the woodblock prints that inspired Van Gogh, kabuki theatre and Sharaku's actor portraits, and the tea ceremony, Zen gardens and wabi-sabi. Each lesson teaches the Japanese words you need, with a sound guide.",
+    "Монгол хүнд зориулсан Японы урлагийн товч аялал: «Гэнжийн туульс» ба түүний хуйлмал зураг, Хокүсайн «Их давалгаа» ба Ван Гогт урам өгсөн модон барын зураг, кабүки театр ба Шаракүгийн жүжигчдийн хөрөг, цайны ёслол, зэн цэцэрлэг, ваби-саби. Хичээл бүр хэрэгтэй япон үгсийг дуудлагын заавартай нь заана.",
   ),
-  image: "/images/dutch/art-night-watch.jpg",
-  imageAlt: bi("The Night Watch by Rembrandt", "Рембрандтын «Шөнийн харуул»"),
+  image: "/images/japanese/great-wave.jpg",
+  imageAlt: bi("The Great Wave off Kanagawa by Hokusai", "Хокүсайн «Канагава орчмын их давалгаа»"),
   outcomes: [
-    bi("Recognise famous Dutch paintings and painters", "Голландын алдартай зураг, зураачдыг таних"),
-    bi("Know how Delft blue is linked to Chinese porcelain", "Делфтийн хөх хятад шаазантай хэрхэн холбогдохыг мэдэх"),
-    bi("Talk about art and colours in simple Dutch", "Урлаг, өнгөний тухай энгийн голландаар ярих"),
+    bi("Recognise famous Japanese artworks and artists", "Японы алдартай урлагийн бүтээл, уран бүтээлчдийг таних"),
+    bi("Explain how woodblock prints were made and how they influenced Western art", "Модон барын зураг хэрхэн хийгддэг, барууны урлагт хэрхэн нөлөөлснийг тайлбарлах"),
+    bi("Talk about art, theatre and tea in simple Japanese", "Урлаг, театр, цайны тухай энгийн япон хэлээр ярих"),
   ],
   modules: [
-    { slug: "the-golden-age", title: bi("The Golden Age", "Алтан үе"), summary: bi("Rembrandt, Vermeer and Delft.", "Рембрандт, Вермеер, Делфт."), lessons: [nlRembrandt, nlVermeer] },
-    { slug: "modern-masters", title: bi("Modern Masters", "Орчин үеийн мастерууд"), summary: bi("Van Gogh and Mondrian.", "Ван Гог ба Мондриан."), lessons: [nlVanGogh, nlDesign] },
+    { slug: "court-and-city", title: bi("Court and City", "Ордон ба хот"), summary: bi("Genji scrolls and Hokusai's prints.", "Гэнжийн хуйлмал зураг ба Хокүсайн зураг."), lessons: [jaGenji, jaHokusai] },
+    { slug: "stage-and-silence", title: bi("Stage and Silence", "Тайз ба нам гүм"), summary: bi("Kabuki, tea and Zen gardens.", "Кабүки, цай, зэн цэцэрлэг."), lessons: [jaKabuki, jaTea] },
   ],
 });
 

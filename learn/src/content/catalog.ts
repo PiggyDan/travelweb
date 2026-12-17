@@ -1,8 +1,8 @@
 import "server-only";
 import { chineseA1 } from "./courses/chinese-a1-part2";
 import { chineseCulture, chineseHistory } from "./courses/chinese-culture-history";
-import { dutchA1 } from "./courses/dutch-a1";
-import { dutchCulture, dutchHistory } from "./courses/dutch-culture-history";
+import { japaneseA1 } from "./courses/japanese-a1";
+import { japaneseCulture, japaneseHistory } from "./courses/japanese-culture-history";
 import { englishA1 } from "./courses/english-a1-part3";
 import { germanA1 } from "./courses/german-a1";
 import { germanCulture, germanHistory } from "./courses/german-culture-history";
@@ -19,7 +19,6 @@ import { lifeInTheGer } from "./courses/life-in-the-ger";
 import { mongolianA1 } from "./courses/mongolian-a1";
 import { mongolianA2 } from "./courses/mongolian-a2";
 import { chineseA2 } from "./courses/chinese-a2";
-import { dutchA2 } from "./courses/dutch-a2";
 import { englishA2 } from "./courses/english-a2";
 import { germanA2 } from "./courses/german-a2";
 import { koreanA2 } from "./courses/korean-a2";
@@ -27,7 +26,6 @@ import { russianA2 } from "./courses/russian-a2";
 import { spanishA2 } from "./courses/spanish-a2";
 import { spanishB1 } from "./courses/spanish-b1";
 import { englishB1 } from "./courses/english-b1";
-import { dutchB1 } from "./courses/dutch-b1";
 import { koreanB1 } from "./courses/korean-b1";
 import { chineseB1 } from "./courses/chinese-b1";
 import { chineseB2 } from "./courses/chinese-b2";
@@ -48,13 +46,12 @@ import { russianC2 } from "./courses/russian-c2";
 import { koreanB2 } from "./courses/korean-b2";
 import { koreanC1 } from "./courses/korean-c1";
 import { koreanC2 } from "./courses/korean-c2";
-import { dutchB2 } from "./courses/dutch-b2";
 import { englishB2 } from "./courses/english-b2";
 import { englishC1 } from "./courses/english-c1";
 import { englishC2 } from "./courses/english-c2";
 import { spanishB2 } from "./courses/spanish-b2";
 import { chineseArt, englishArt, koreanArt, russianArt } from "./courses/art-courses-1";
-import { dutchArt, germanArt, spanishArt } from "./courses/art-courses-2";
+import { germanArt, japaneseArt, spanishArt } from "./courses/art-courses-2";
 import { mongolianMusic } from "./courses/mongolian-music";
 import { traditionalScript } from "./courses/traditional-script";
 import { CATEGORIES, inCategory } from "./categories";
@@ -65,7 +62,7 @@ export { CATEGORIES };
 
 export const COURSES: Course[] = [mongolianA1, mongolianA2, mongolianB1, mongolianB2, mongolianC1, mongolianC2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishB1, englishB2, englishC1, englishC2, englishCulture, englishHistory, englishArt,
   chineseA1, chineseA2, chineseB1, chineseB2, chineseC1, chineseC2, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanA2, koreanB1, koreanB2, koreanC1, koreanC2, koreanCulture, koreanHistory, koreanArt, russianA1, russianA2, russianB1, russianB2, russianC1, russianC2, russianCulture, russianHistory, russianArt,
-  germanA1, germanA2, germanB1, germanB2, germanC1, germanC2, germanCulture, germanHistory, germanArt, dutchA1, dutchA2, dutchB1, dutchB2, dutchCulture, dutchHistory, dutchArt, spanishA1, spanishA2, spanishB1, spanishB2, spanishCulture, spanishHistory, spanishArt];
+  germanA1, germanA2, germanB1, germanB2, germanC1, germanC2, germanCulture, germanHistory, germanArt, japaneseA1, japaneseCulture, japaneseHistory, japaneseArt, spanishA1, spanishA2, spanishB1, spanishB2, spanishCulture, spanishHistory, spanishArt];
 
 export interface Bundle {
   slug: string;
@@ -196,13 +193,13 @@ export const BUNDLES: Bundle[] = [
     image: "/images/german/neuschwanstein.jpg",
   },
   {
-    slug: "dutch-starter",
-    title: { en: "All Dutch courses", mn: "Голланд хэлний бүх сургалт" },
-    body: { en: "Every paid Dutch course in one payment: the beginner, culture, art and history courses, with lifetime access to each.", mn: "Голланд хэлний бүх төлбөртэй сургалт нэг төлбөрөөр: анхан шат, соёл, урлаг, түүхийн сургалт, тус бүрд нь хугацаагүй хандах эрхтэй." },
-    cta: { en: "Get all Dutch courses", mn: "Голланд хэлний бүх сургалтыг авах" },
+    slug: "japanese-starter",
+    title: { en: "All Japanese courses", mn: "Япон хэлний бүх сургалт" },
+    body: { en: "Every paid Japanese course in one payment: the beginner, culture, art and history courses, with lifetime access to each.", mn: "Япон хэлний бүх төлбөртэй сургалт нэг төлбөрөөр: анхан шат, соёл, урлаг, түүхийн сургалт, тус бүрд нь хугацаагүй хандах эрхтэй." },
+    cta: { en: "Get all Japanese courses", mn: "Япон хэлний бүх сургалтыг авах" },
     price: { usd: 80, mnt: 276000 },
-    includes: ["dutch-for-beginners-a1", "dutch-culture-and-customs", "dutch-art", "dutch-history-introduction"],
-    image: "/images/dutch/tulips-monet.jpg",
+    includes: ["japanese-for-beginners-a1", "japanese-culture-and-customs", "japanese-art", "japanese-history-introduction"],
+    image: "/images/japanese/fuji-kawaguchi.jpg",
   },
   {
     slug: "spanish-starter",

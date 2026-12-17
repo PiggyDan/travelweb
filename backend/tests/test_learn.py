@@ -230,7 +230,7 @@ def test_bundle_keeps_existing_enrollments(admin):
                                           ("spanish-art", "30.00", "104000.00"),
                                           ("story-of-english-introduction", "15.00", "52000.00"),
                                           ("mongolian-history-introduction", "15.00", "52000.00"),
-                                          ("dutch-history-introduction", "15.00", "52000.00"),
+                                          ("japanese-history-introduction", "15.00", "52000.00"),
                                           ("mongolian-upper-intermediate-b2", "25.00", "87000.00"),
                                           ("mongolian-mastery-c2", "25.00", "87000.00"),
                                           ("mongolian-all-levels", "130.00", "450000.00"),
@@ -277,10 +277,10 @@ def test_english_pack_unlocks_all_four_english_courses(admin):
 
 
 ART = {"chinese": "chinese-art", "korean": "korean-art", "russian": "russian-art",
-       "german": "german-art-and-music", "dutch": "dutch-art", "spanish": "spanish-art"}
+       "german": "german-art-and-music", "japanese": "japanese-art", "spanish": "spanish-art"}
 
 
-@pytest.mark.parametrize("lang", ["chinese", "korean", "russian", "german", "dutch", "spanish"])
+@pytest.mark.parametrize("lang", ["chinese", "korean", "russian", "german", "japanese", "spanish"])
 def test_language_packs_unlock_their_four_courses(admin, lang):
     c = student(f"pack-{lang}@example.com")
     order = c.post("/api/learn/orders", json={"courseSlug": f"{lang}-starter", "currency": "USD"})

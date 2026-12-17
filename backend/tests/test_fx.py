@@ -35,9 +35,9 @@ def test_rounding_to_nearest_thousand():
 
 def test_mnt_order_is_charged_at_todays_rate(live):
     c = student("fx@example.com")
-    r = c.post("/api/learn/orders", json={"courseSlug": "dutch-starter", "currency": "MNT"})
+    r = c.post("/api/learn/orders", json={"courseSlug": "japanese-starter", "currency": "MNT"})
     assert r.status_code == 201 and float(r.json()["amount"]) == 289000.0
-    opts = TestClient(app).get("/api/learn/courses/dutch-starter/payment-options").json()["options"]
+    opts = TestClient(app).get("/api/learn/courses/japanese-starter/payment-options").json()["options"]
     assert {o["currency"]: float(o["amount"]) for o in opts} == {"USD": 80.0, "MNT": 289000.0}
     prices = TestClient(app).get("/api/prices").json()
     assert prices["usdToMnt"] == 3611.5 and prices["rateDate"] == "2026-12-02"
@@ -56,7 +56,7 @@ def test_bank_down_falls_back_to_fixed_prices(monkeypatch):
     fx._reset()
     monkeypatch.setattr(get_settings(), "fx_live", True)
     monkeypatch.setattr(fx, "_fetch", lambda: None)
-    opts = TestClient(app).get("/api/learn/courses/dutch-starter/payment-options").json()["options"]
+    opts = TestClient(app).get("/api/learn/courses/japanese-starter/payment-options").json()["options"]
     assert {o["currency"]: float(o["amount"]) for o in opts} == {"USD": 80.0, "MNT": 276000.0}
     assert TestClient(app).get("/api/prices").json()["usdToMnt"] is None
     fx._reset()

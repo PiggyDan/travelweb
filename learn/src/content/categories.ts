@@ -114,15 +114,15 @@ export const CATEGORIES: Category[] = [
     imageAlt: bi("Neuschwanstein Castle in Bavaria", "Баварийн Нойшванштайн шилтгээн"),
   },
   {
-    slug: "dutch",
-    title: bi("Dutch", "Голланд хэл"),
+    slug: "japanese",
+    title: bi("Japanese", "Япон хэл"),
     tagline: bi("Language, culture, art and history for beginners", "Анхан шатны хэл, соёл, урлаг, түүх"),
     description: bi(
-      "Start Dutch from zero: pronunciation, everyday phrases and simple grammar, plus Dutch customs and history.",
-      "Голланд (нидерланд) хэлийг тэгээс эхлүүлээрэй: дуудлага, өдөр тутмын хэллэг, энгийн дүрэм, мөн Нидерландын ёс заншил, түүх.",
+      "Start Japanese from zero: hiragana, katakana and first kanji, everyday phrases and grammar that works like Mongolian, plus Japanese customs and history.",
+      "Япон хэлийг тэгээс эхлүүлээрэй: хирагана, катакана, анхны ханз, өдөр тутмын хэллэг, монгол хэлтэй төстэй дүрэм, мөн Японы ёс заншил, түүх.",
     ),
-    image: "/images/dutch/amsterdam-canal.jpg",
-    imageAlt: bi("Canal houses in Amsterdam", "Амстердамын сувгийн байшингууд"),
+    image: "/images/japanese/fuji-kawaguchi.jpg",
+    imageAlt: bi("Mount Fuji from Lake Kawaguchi", "Кавагүчи нуураас харагдах Фүжи уул"),
   },
   {
     slug: "spanish",
@@ -138,7 +138,7 @@ export const CATEGORIES: Category[] = [
 ];
 
 /** Courses in other languages (taught to Mongolian speakers); the rest are about Mongolia. */
-export const LANGUAGE_SLUGS: CategorySlug[] = ["english", "chinese", "korean", "russian", "german", "dutch", "spanish"];
+export const LANGUAGE_SLUGS: CategorySlug[] = ["english", "chinese", "korean", "russian", "german", "japanese", "spanish"];
 export const isLanguageCategory = (slug: CategorySlug) => LANGUAGE_SLUGS.includes(slug);
 
 /** Courses that also appear in a second category: each language's culture course under Culture,
@@ -149,21 +149,21 @@ const ALSO_IN: Record<string, CategorySlug> = {
   "korean-culture-and-customs": "culture",
   "russian-culture-and-customs": "culture",
   "german-culture-and-customs": "culture",
-  "dutch-culture-and-customs": "culture",
+  "japanese-culture-and-customs": "culture",
   "spanish-culture-and-customs": "culture",
   "story-of-english-introduction": "history",
   "chinese-history-introduction": "history",
   "korean-history-introduction": "history",
   "russian-history-introduction": "history",
   "german-history-introduction": "history",
-  "dutch-history-introduction": "history",
+  "japanese-history-introduction": "history",
   "spanish-history-introduction": "history",
   "british-art-and-music": "arts",
   "chinese-art": "arts",
   "korean-art": "arts",
   "russian-art": "arts",
   "german-art-and-music": "arts",
-  "dutch-art": "arts",
+  "japanese-art": "arts",
   "spanish-art": "arts",
   // The Mongolian Language page shows the full Mongolian set, like each world language's page.
   "traditional-script-first-steps": "language",

@@ -22,7 +22,7 @@ const SUBJECTS: { value: Subject; label: Bi }[] = [
   { value: "ko", label: { en: "Korean", mn: "Солонгос" } },
   { value: "ru", label: { en: "Russian", mn: "Орос" } },
   { value: "de", label: { en: "German", mn: "Герман" } },
-  { value: "nl", label: { en: "Dutch", mn: "Голланд" } },
+  { value: "ja", label: { en: "Japanese", mn: "Япон" } },
   { value: "es", label: { en: "Spanish", mn: "Испани" } },
 ];
 

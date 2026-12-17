@@ -2,7 +2,7 @@ import type { Bi, CategorySlug, Course, Lesson, Module, Price, Subject } from ".
 import { bi } from "./build";
 
 /**
- * Shared shape of the A2 courses for Mongolian speakers (English, Chinese, Korean, Russian, German, Dutch,
+ * Shared shape of the A2 courses for Mongolian speakers (English, Chinese, Korean, Russian, German, Japanese,
  * Spanish). Module 1 (the past) is written per language; modules 2–10 are the same topics in every
  * language and are "planned" until written. Every A2 course is unpublished ("in-development") with no
  * price until a teacher has reviewed it.
