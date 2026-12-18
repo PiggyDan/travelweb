@@ -59,6 +59,14 @@ import { spanishC1 } from "./courses/spanish-c1";
 import { spanishC2 } from "./courses/spanish-c2";
 import { chineseArt, englishArt, koreanArt, russianArt } from "./courses/art-courses-1";
 import { germanArt, japaneseArt, spanishArt } from "./courses/art-courses-2";
+import { frenchA1 } from "./courses/french-a1";
+import { frenchA2 } from "./courses/french-a2";
+import { frenchB1 } from "./courses/french-b1";
+import { frenchB2 } from "./courses/french-b2";
+import { frenchC1 } from "./courses/french-c1";
+import { frenchC2 } from "./courses/french-c2";
+import { frenchArt } from "./courses/french-art";
+import { frenchCulture, frenchHistory } from "./courses/french-culture-history";
 import { mongolianMusic } from "./courses/mongolian-music";
 import { traditionalScript } from "./courses/traditional-script";
 import { CATEGORIES, inCategory } from "./categories";
@@ -69,7 +77,8 @@ export { CATEGORIES };
 
 export const COURSES: Course[] = [mongolianA1, mongolianA2, mongolianB1, mongolianB2, mongolianC1, mongolianC2, traditionalScript, historyIntroduction, lifeInTheGer, mongolianMusic, englishA1, englishA2, englishB1, englishB2, englishC1, englishC2, englishCulture, englishHistory, englishArt,
   chineseA1, chineseA2, chineseB1, chineseB2, chineseC1, chineseC2, chineseCulture, chineseHistory, chineseArt, koreanA1, koreanA2, koreanB1, koreanB2, koreanC1, koreanC2, koreanCulture, koreanHistory, koreanArt, russianA1, russianA2, russianB1, russianB2, russianC1, russianC2, russianCulture, russianHistory, russianArt,
-  germanA1, germanA2, germanB1, germanB2, germanC1, germanC2, germanCulture, germanHistory, germanArt, japaneseA1, japaneseA2, japaneseB1, japaneseB2, japaneseC1, japaneseC2, japaneseCulture, japaneseHistory, japaneseArt, spanishA1, spanishA2, spanishB1, spanishB2, spanishC1, spanishC2, spanishCulture, spanishHistory, spanishArt];
+  germanA1, germanA2, germanB1, germanB2, germanC1, germanC2, germanCulture, germanHistory, germanArt, japaneseA1, japaneseA2, japaneseB1, japaneseB2, japaneseC1, japaneseC2, japaneseCulture, japaneseHistory, japaneseArt, spanishA1, spanishA2, spanishB1, spanishB2, spanishC1, spanishC2, spanishCulture, spanishHistory, spanishArt,
+  frenchA1, frenchA2, frenchB1, frenchB2, frenchC1, frenchC2, frenchCulture, frenchHistory, frenchArt];
 
 export interface Bundle {
   slug: string;
@@ -236,6 +245,26 @@ export const BUNDLES: Bundle[] = [
     price: { usd: 80, mnt: 276000 },
     includes: ["spanish-for-beginners-a1", "spanish-culture-and-customs", "spanish-art", "spanish-history-introduction"],
     image: "/images/spanish/plaza-de-espana.jpg",
+  },
+  {
+    slug: "french-all-levels",
+    title: { en: "French Languages", mn: "Франц хэл, бүх түвшин" },
+    body: { en: "Every French language level, A1 to C2, in one payment, with lifetime access to each.", mn: "Франц хэлний A1-ээс C2 хүртэлх бүх түвшин нэг төлбөрөөр, тус бүрд нь хугацаагүй хандах эрхтэй." },
+    cta: { en: "Get all levels", mn: "Бүх түвшинг авах" },
+    // Same level pack as every other language (owner's price): $25 per level, $130 together.
+    price: { usd: 130, mnt: 450000 },
+    includes: ["french-for-beginners-a1", "french-elementary-a2", "french-intermediate-b1", "french-upper-intermediate-b2", "french-advanced-c1", "french-mastery-c2"],
+    image: "/images/french/paris-eiffel.jpg",
+  },
+  {
+    slug: "french-starter",
+    title: { en: "All French courses", mn: "Франц хэлний бүх сургалт" },
+    body: { en: "Every paid French course in one payment: the beginner, culture, art and music, and history courses, with lifetime access to each.", mn: "Франц хэлний бүх төлбөртэй сургалт нэг төлбөрөөр: анхан шат, соёл, урлаг ба хөгжим, түүхийн сургалт, тус бүрд нь хугацаагүй хандах эрхтэй." },
+    cta: { en: "Get all French courses", mn: "Франц хэлний бүх сургалтыг авах" },
+    // Same as every language's starter pack (owner, 2026-12-03): $80.
+    price: { usd: 80, mnt: 276000 },
+    includes: ["french-for-beginners-a1", "french-culture-and-customs", "french-art-and-music", "french-history-introduction"],
+    image: "/images/french/seine-eiffel.jpg",
   },
 ];
 

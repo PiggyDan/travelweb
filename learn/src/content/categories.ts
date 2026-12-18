@@ -52,8 +52,8 @@ export const CATEGORIES: Category[] = [
     title: bi("Arts & Traditions", "Урлаг ба уламжлал"),
     tagline: bi("Music, craft and performance", "Хөгжим, гар урлал, тайз"),
     description: bi(
-      "Long song, the morin khuur, throat singing and the crafts of the ger, and the art of Britain, China, Korea, Russia, Germany, the Netherlands and Spain.",
-      "Уртын дуу, морин хуур, хөөмий, гэрийн гар урлал, мөн Их Британи, Хятад, Солонгос, Орос, Герман, Нидерланд, Испанийн урлаг.",
+      "Long song, the morin khuur, throat singing and the crafts of the ger, and the art of Britain, China, Korea, Russia, Germany, Japan, Spain and France.",
+      "Уртын дуу, морин хуур, хөөмий, гэрийн гар урлал, мөн Их Британи, Хятад, Солонгос, Орос, Герман, Япон, Испани, Францын урлаг.",
     ),
     image: "/images/naadam-ceremony.jpg",
     imageAlt: bi("The Naadam opening ceremony", "Наадмын нээлтийн ёслол"),
@@ -135,10 +135,21 @@ export const CATEGORIES: Category[] = [
     image: "/images/spanish/alhambra.jpg",
     imageAlt: bi("The Alhambra in Granada", "Гранадагийн Альгамбра"),
   },
+  {
+    slug: "french",
+    title: bi("French", "Франц хэл"),
+    tagline: bi("Language, culture, art and history for beginners", "Анхан шатны хэл, соёл, урлаг, түүх"),
+    description: bi(
+      "Discover the French language, culture and art.",
+      "Франц хэл, соёл, урлагийг нээгээрэй.",
+    ),
+    image: "/images/french/paris-eiffel.jpg",
+    imageAlt: bi("Paris and the Eiffel Tower seen from the Montparnasse Tower", "Монпарнасын цамхгаас харагдах Парис ба Эйфелийн цамхаг"),
+  },
 ];
 
 /** Courses in other languages (taught to Mongolian speakers); the rest are about Mongolia. */
-export const LANGUAGE_SLUGS: CategorySlug[] = ["english", "chinese", "korean", "russian", "german", "japanese", "spanish"];
+export const LANGUAGE_SLUGS: CategorySlug[] = ["english", "chinese", "korean", "russian", "german", "japanese", "spanish", "french"];
 export const isLanguageCategory = (slug: CategorySlug) => LANGUAGE_SLUGS.includes(slug);
 
 /** Courses that also appear in a second category: each language's culture course under Culture,
@@ -151,6 +162,7 @@ const ALSO_IN: Record<string, CategorySlug> = {
   "german-culture-and-customs": "culture",
   "japanese-culture-and-customs": "culture",
   "spanish-culture-and-customs": "culture",
+  "french-culture-and-customs": "culture",
   "story-of-english-introduction": "history",
   "chinese-history-introduction": "history",
   "korean-history-introduction": "history",
@@ -158,6 +170,7 @@ const ALSO_IN: Record<string, CategorySlug> = {
   "german-history-introduction": "history",
   "japanese-history-introduction": "history",
   "spanish-history-introduction": "history",
+  "french-history-introduction": "history",
   "british-art-and-music": "arts",
   "chinese-art": "arts",
   "korean-art": "arts",
@@ -165,6 +178,7 @@ const ALSO_IN: Record<string, CategorySlug> = {
   "german-art-and-music": "arts",
   "japanese-art": "arts",
   "spanish-art": "arts",
+  "french-art-and-music": "arts",
   // The Mongolian Language page shows the full Mongolian set, like each world language's page.
   "traditional-script-first-steps": "language",
   "mongolian-history-introduction": "language",

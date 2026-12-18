@@ -24,6 +24,7 @@ const SUBJECTS: { value: Subject; label: Bi }[] = [
   { value: "de", label: { en: "German", mn: "Герман" } },
   { value: "ja", label: { en: "Japanese", mn: "Япон" } },
   { value: "es", label: { en: "Spanish", mn: "Испани" } },
+  { value: "fr", label: { en: "French", mn: "Франц" } },
 ];
 
 export function ExploreBrowser({ courses, initialCategory = "all" }: { courses: CourseOutline[]; initialCategory?: string }) {

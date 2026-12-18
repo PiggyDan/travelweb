@@ -252,7 +252,18 @@ def test_bundle_keeps_existing_enrollments(admin):
                                           ("japanese-mastery-c2", "25.00", "87000.00"),
                                           ("japanese-all-levels", "130.00", "450000.00"),
                                           ("spanish-mastery-c2", "25.00", "87000.00"),
-                                          ("spanish-all-levels", "130.00", "450000.00")])
+                                          ("spanish-all-levels", "130.00", "450000.00"),
+                                          ("french-for-beginners-a1", "25.00", "87000.00"),
+                                          ("french-elementary-a2", "25.00", "87000.00"),
+                                          ("french-intermediate-b1", "25.00", "87000.00"),
+                                          ("french-upper-intermediate-b2", "25.00", "87000.00"),
+                                          ("french-advanced-c1", "25.00", "87000.00"),
+                                          ("french-mastery-c2", "25.00", "87000.00"),
+                                          ("french-culture-and-customs", "15.00", "52000.00"),
+                                          ("french-history-introduction", "15.00", "52000.00"),
+                                          ("french-art-and-music", "30.00", "104000.00"),
+                                          ("french-all-levels", "130.00", "450000.00"),
+                                          ("french-starter", "80.00", "276000.00")])
 def test_english_and_bundle_prices_come_from_the_server(slug, usd, mnt, monkeypatch):
     c = student(f"p-{slug[:12]}@example.com")
     r = c.post("/api/learn/orders", json={"courseSlug": slug, "currency": "USD"})
@@ -281,10 +292,11 @@ def test_english_pack_unlocks_all_four_english_courses(admin):
 
 
 ART = {"chinese": "chinese-art", "korean": "korean-art", "russian": "russian-art",
-       "german": "german-art-and-music", "japanese": "japanese-art", "spanish": "spanish-art"}
+       "german": "german-art-and-music", "japanese": "japanese-art", "spanish": "spanish-art",
+       "french": "french-art-and-music"}
 
 
-@pytest.mark.parametrize("lang", ["chinese", "korean", "russian", "german", "japanese", "spanish"])
+@pytest.mark.parametrize("lang", ["chinese", "korean", "russian", "german", "japanese", "spanish", "french"])
 def test_language_packs_unlock_their_four_courses(admin, lang):
     c = student(f"pack-{lang}@example.com")
     order = c.post("/api/learn/orders", json={"courseSlug": f"{lang}-starter", "currency": "USD"})
@@ -294,3 +306,31 @@ def test_language_packs_unlock_their_four_courses(admin, lang):
     admin.post(f"/api/hub/learn/orders/{staff_id(admin, ref)}/approve")
     assert sorted(c.get("/api/learn/me").json()["enrollments"]) == sorted([f"{lang}-culture-and-customs", f"{lang}-for-beginners-a1", ART[lang],
                                                                            f"{lang}-history-introduction"])
+
+
+def test_french_level_access_only_after_approval_and_price_is_the_servers(admin):
+    """A French level unlocks only itself, only once staff approve it; a client-sent amount is ignored."""
+    anon = TestClient(app)
+    assert anon.get("/api/learn/access/french-advanced-c1").json()["enrolled"] is False
+    c = student("french-c1@example.com")
+    assert c.get("/api/learn/access/french-advanced-c1").json()["enrolled"] is False
+    order = c.post("/api/learn/orders", json={"courseSlug": "french-advanced-c1", "currency": "USD", "amount": "1.00"})
+    assert order.status_code == 201 and float(order.json()["amount"]) == 25.0
+    ref = order.json()["reference"]
+    assert submit(c, ref).status_code == 200
+    assert c.get("/api/learn/access/french-advanced-c1").json()["enrolled"] is False  # paid but not yet approved
+    assert admin.post(f"/api/hub/learn/orders/{staff_id(admin, ref)}/approve").json()["enrolled"] is True
+    assert c.get("/api/learn/access/french-advanced-c1").json()["enrolled"] is True
+    assert c.get("/api/learn/access/french-mastery-c2").json()["enrolled"] is False
+
+
+def test_french_all_levels_pack_unlocks_the_six_levels(admin):
+    c = student("french-levels@example.com")
+    order = c.post("/api/learn/orders", json={"courseSlug": "french-all-levels", "currency": "USD"})
+    assert order.status_code == 201 and float(order.json()["amount"]) == 130.0
+    ref = order.json()["reference"]
+    submit(c, ref)
+    admin.post(f"/api/hub/learn/orders/{staff_id(admin, ref)}/approve")
+    assert sorted(c.get("/api/learn/me").json()["enrollments"]) == sorted([
+        "french-for-beginners-a1", "french-elementary-a2", "french-intermediate-b1",
+        "french-upper-intermediate-b2", "french-advanced-c1", "french-mastery-c2"])

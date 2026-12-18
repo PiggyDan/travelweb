@@ -200,6 +200,29 @@ COURSES: dict[str, CoursePrice] = {
         CoursePrice("spanish-starter", "All Spanish courses",
                     {"USD": Decimal("80.00"), "MNT": Decimal("276000.00")},
                     includes=("spanish-for-beginners-a1", "spanish-culture-and-customs", "spanish-art", "spanish-history-introduction")),
+        # French, the ninth language (2026-12-18): the owner's requested prices: $25 per level (A1–C2),
+        # $15 culture, $15 history, $30 art and music; packs at the same prices as every other language.
+        CoursePrice("french-for-beginners-a1", "French for Beginners — A1",
+                    {"USD": Decimal("25.00"), "MNT": Decimal("87000.00")}),
+        CoursePrice("french-culture-and-customs", "French Culture and Customs",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("french-elementary-a2", "French — Elementary A2",
+                    {"USD": Decimal("25.00"), "MNT": Decimal("87000.00")}),
+        CoursePrice("french-intermediate-b1", "French — Intermediate B1",
+                    {"USD": Decimal("25.00"), "MNT": Decimal("87000.00")}),
+        CoursePrice("french-upper-intermediate-b2", "French — Upper intermediate B2",
+                    {"USD": Decimal("25.00"), "MNT": Decimal("87000.00")}),
+        CoursePrice("french-advanced-c1", "French — Advanced C1",
+                    {"USD": Decimal("25.00"), "MNT": Decimal("87000.00")}),
+        CoursePrice("french-mastery-c2", "French — Mastery C2",
+                    {"USD": Decimal("25.00"), "MNT": Decimal("87000.00")}),
+        CoursePrice("french-all-levels", "French, all levels (A1–C2)",
+                    {"USD": Decimal("130.00"), "MNT": Decimal("450000.00")},
+                    includes=("french-for-beginners-a1", "french-elementary-a2", "french-intermediate-b1",
+                              "french-upper-intermediate-b2", "french-advanced-c1", "french-mastery-c2")),
+        CoursePrice("french-starter", "All French courses",
+                    {"USD": Decimal("80.00"), "MNT": Decimal("276000.00")},
+                    includes=("french-for-beginners-a1", "french-culture-and-customs", "french-art-and-music", "french-history-introduction")),
         # One art course per world language (owner, 2026-12-03): $30 like Mongolian Music. Each language's
         # "-starter" pack (slug kept for old orders) now holds all four courses (A1, culture, art, history): $99 separately, $80 together.
         CoursePrice("british-art-and-music", "British Art, Theatre and Music",
@@ -215,6 +238,8 @@ COURSES: dict[str, CoursePrice] = {
         CoursePrice("japanese-art", "Japanese Art: from Genji to the Great Wave",
                     {"USD": Decimal("30.00"), "MNT": Decimal("104000.00")}),
         CoursePrice("spanish-art", "Spanish Art: from Velázquez to Flamenco",
+                    {"USD": Decimal("30.00"), "MNT": Decimal("104000.00")}),
+        CoursePrice("french-art-and-music", "French Art and Music",
                     {"USD": Decimal("30.00"), "MNT": Decimal("104000.00")}),
         # Every history course, $15 like the culture courses (owner, 2026-12-03). Before that they were free.
         CoursePrice("mongolian-history-introduction", "Mongolian History: An Introduction",
@@ -232,6 +257,8 @@ COURSES: dict[str, CoursePrice] = {
         CoursePrice("japanese-history-introduction", "Japanese History: An Introduction",
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
         CoursePrice("spanish-history-introduction", "Spanish History: An Introduction",
+                    {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
+        CoursePrice("french-history-introduction", "French History: An Introduction",
                     {"USD": Decimal("15.00"), "MNT": Decimal("52000.00")}),
     ]
 }

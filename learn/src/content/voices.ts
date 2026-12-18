@@ -57,4 +57,8 @@ export const VOICES: Record<Subject, { primary: Voice; alternate?: Voice }> = {
     primary: { provider: "azure", locale: "es-ES", id: "es-ES-ElviraNeural", gender: "female", verified: "docs" },
     alternate: { provider: "azure", locale: "es-ES", id: "es-ES-AlvaroNeural", gender: "male", verified: "docs" },
   },
+  fr: {
+    primary: { provider: "azure", locale: "fr-FR", id: "fr-FR-DeniseNeural", gender: "female", verified: "docs" },
+    alternate: { provider: "azure", locale: "fr-FR", id: "fr-FR-HenriNeural", gender: "male", verified: "docs" },
+  },
 };
