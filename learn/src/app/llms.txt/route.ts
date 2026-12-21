@@ -44,6 +44,8 @@ export async function GET() {
     `- [Pricing](${u("/pricing")})`,
     `- [FAQ](${u("/faq")})`,
     `- [About](${u("/about")})`,
+    `- [Terms of Use](${u("/terms")}): prices in USD, card (Polar) or bank transfer, all sales final, lifetime access, no certificates`,
+    `- [Privacy Policy](${u("/privacy")})`,
     `- [Guides](${u("/guides")})`,
     "",
   ];

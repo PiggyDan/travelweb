@@ -129,7 +129,10 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
         <p className="mt-3 flex gap-2 text-sm text-ink-2">
           <Info className="mt-0.5 size-4 shrink-0 text-ochre" aria-hidden />
           <span>
-            <strong className="text-ink">{d.checkout.finalSaleTitle}.</strong> {d.checkout.finalSaleBody}
+            <strong className="text-ink">{d.checkout.finalSaleTitle}.</strong> {d.checkout.finalSaleBody}{" "}
+            <Link href={href(locale, "/terms")} className="text-accent hover:underline">
+              {locale === "mn" ? "Үйлчилгээний нөхцөл" : "Terms of Use"}
+            </Link>
           </span>
         </p>
       </div>

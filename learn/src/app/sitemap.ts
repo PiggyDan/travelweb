@@ -20,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
 
   return [
-    ...["", "/explore", "/pricing", "/about", "/faq", "/languages", "/guides"].flatMap((p) => entry(p)),
+    ...["", "/explore", "/pricing", "/about", "/faq", "/privacy", "/terms", "/languages", "/guides"].flatMap((p) => entry(p)),
     ...CATEGORIES.flatMap((c) => entry(`/${c.slug}`)),
     ...COURSES.filter((c) => c.status === "published").flatMap((c) => entry(`/courses/${c.slug}`)),
     ...GUIDES.flatMap((g) => entry(`/guides/${g.slug}`, guideLocales(g), g.published)),

@@ -54,6 +54,16 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               </Link>
             </li>
             <li>
+              <Link href={href(locale, "/terms")} className="text-ink-2 hover:text-ink">
+                {locale === "mn" ? "Үйлчилгээний нөхцөл" : "Terms of Use"}
+              </Link>
+            </li>
+            <li>
+              <Link href={href(locale, "/privacy")} className="text-ink-2 hover:text-ink">
+                {locale === "mn" ? "Нууцлалын бодлого" : "Privacy Policy"}
+              </Link>
+            </li>
+            <li>
               <a href={site.mainSite} className="text-ink-2 hover:text-ink">
                 {d.footer.travel} ↗
               </a>
