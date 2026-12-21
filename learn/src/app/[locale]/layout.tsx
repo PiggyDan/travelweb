@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import { LocaleProvider } from "@/components/locale-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -49,6 +50,16 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           </main>
           <SiteFooter locale={locale} />
         </LocaleProvider>
+        {/* Vercel Web Analytics: cookieless page-view counts, served from this site's own /_vercel path.
+            Only does anything on Vercel deployments; switched on in the project settings. */}
+        {process.env.VERCEL && (
+          <>
+            <Script id="vercel-analytics-queue" strategy="afterInteractive">
+              {"window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };"}
+            </Script>
+            <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
+          </>
+        )}
       </body>
     </html>
   );

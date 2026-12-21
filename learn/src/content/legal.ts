@@ -105,7 +105,7 @@ export const PRIVACY: LegalDoc = {
         },
       ],
       list: [
-        { en: "Vercel: hosts the website and our server.", mn: "Vercel: вэбсайт болон манай серверийг байршуулдаг." },
+        { en: "Vercel: hosts the website and our server, and counts page visits (see below).", mn: "Vercel: вэбсайт болон манай серверийг байршуулж, хуудас үзэлтийг тоолдог (доор үзнэ үү)." },
         { en: "Neon: stores our database.", mn: "Neon: манай мэдээллийн санг хадгалдаг." },
         { en: "Polar: processes card payments.", mn: "Polar: картын төлбөрийг гүйцэтгэдэг." },
         { en: "Brevo: sends account emails.", mn: "Brevo: бүртгэлийн имэйл илгээдэг." },
@@ -131,6 +131,15 @@ export const PRIVACY: LegalDoc = {
         {
           en: "Local storage for progress you make while signed out, as described above.",
           mn: "Дээр дурдсанчлан нэвтрээгүй үеийн явцыг хадгалах local storage.",
+        },
+      ],
+    },
+    {
+      heading: { en: "Visit statistics", mn: "Хандалтын статистик" },
+      paragraphs: [
+        {
+          en: "We use Vercel Web Analytics to see which pages are visited and how people find the site. It sets no cookies and does not identify you: it records the page, the referring site, and your country, browser, operating system and device type. We see only totals, not individual visitors.",
+          mn: "Аль хуудсанд хандаж байгаа, хүмүүс сайтыг хэрхэн олж байгааг мэдэхийн тулд Vercel Web Analytics ашигладаг. Энэ нь күүки хадгалахгүй, таныг тодорхойлохгүй: хуудас, шилжиж ирсэн сайт, таны улс, хөтөч, үйлдлийн систем, төхөөрөмжийн төрлийг бүртгэнэ. Бид зөвхөн нийт тоог харна, хувь хүн бүрийг биш.",
         },
       ],
     },
