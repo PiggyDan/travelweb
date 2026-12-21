@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CourseCard } from "@/components/course-card";
 import { COURSES, courseMinutes, flatLessons, getCategory, getCourse, lessonCount } from "@/content/catalog";
+import { inCategory } from "@/content/categories";
 import { getDictionary } from "@/lib/dictionary";
 import { LOCALES, formatPrice, href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
-import { pricedCourse } from "@/lib/prices";
-import { site } from "@/lib/site";
+import { pricedCourses } from "@/lib/prices";
+import { alternates, breadcrumbLd, courseAudience, courseFaq, courseLd, faqLd, graph, ldJson, openGraph, subjectName } from "@/lib/seo";
 import { formatDuration } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -19,17 +21,27 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/courses/
   const locale = await resolveLocale(params);
   const course = getCourse((await params).slug);
   if (!course) return {};
+  const lang = subjectName(course.subject, locale);
+  const n = lessonCount(course);
+  const facts =
+    locale === "mn"
+      ? ` ${course.modules.length} бүлэг, ${n} хичээл, онлайн, өөрийн хурдаар.`
+      : ` ${course.modules.length} modules, ${n} lessons, online and self-paced.`;
+  const audience =
+    (course.subject ?? "mn") === "mn" ? "" : locale === "mn" ? " Монгол хэлтэй хүмүүст зориулсан." : ` ${lang} for Mongolian speakers.`;
   return {
-    title: t(course.title, locale),
-    description: t(course.subtitle, locale),
-    alternates: { canonical: `/${locale}/courses/${course.slug}`, languages: { en: `/en/courses/${course.slug}`, mn: `/mn/courses/${course.slug}` } },
-    openGraph: { images: [{ url: course.image }] },
+    title: locale === "mn" ? `${t(course.title, locale)} — онлайн сургалт` : `${t(course.title, locale)} — Online Course`,
+    description: `${t(course.subtitle, locale)}${audience}${facts}`,
+    alternates: alternates(locale, `/courses/${course.slug}`),
+    openGraph: openGraph(locale, { images: [{ url: course.image }] }),
   };
 }
 
 export default async function CoursePage({ params }: PageProps<"/[locale]/courses/[slug]">) {
   const locale = await resolveLocale(params);
-  const course = await pricedCourse((await params).slug);
+  const { slug } = await params;
+  const all = await pricedCourses();
+  const course = all.find((c) => c.slug === slug);
   if (!course) notFound();
   const d = getDictionary(locale);
   const category = getCategory(course.category)!;
@@ -39,15 +51,23 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   const price = course.price ? formatPrice(course.price, locale) : null;
   const firstFree = flatLessons(course).find((x) => x.lesson.free && x.lesson.status === "draft");
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Course",
-    name: t(course.title, locale),
-    description: t(course.description, locale),
-    inLanguage: course.teachingLanguages,
-    provider: { "@type": "Organization", name: "STEPPEUM", sameAs: site.mainSite },
-    ...(course.price && { offers: { "@type": "Offer", price: course.price.usd, priceCurrency: "USD", category: "Paid" } }),
-  };
+  const mn = locale === "mn";
+  const faq = courseFaq(course, locale);
+  const levelOrder = ["Intro", "A1", "A2", "B1", "B2", "C1", "C2"];
+  // Related: the neighbouring levels and companion courses in the same language or subject.
+  const related = all
+    .filter((c) => c.slug !== course.slug && c.status === "published" && inCategory(c, category.slug))
+    .sort((a, b) => Math.abs(levelOrder.indexOf(a.level) - levelOrder.indexOf(course.level)) - Math.abs(levelOrder.indexOf(b.level) - levelOrder.indexOf(course.level)))
+    .slice(0, 3);
+  const jsonLd = graph(
+    courseLd(course, locale),
+    breadcrumbLd([
+      { name: d.nav.explore, path: `/${locale}/explore` },
+      { name: t(category.title, locale), path: `/${locale}/${category.slug}` },
+      { name: t(course.title, locale), path: `/${locale}/courses/${course.slug}` },
+    ]),
+    faqLd(faq),
+  );
 
   return (
     <>
@@ -101,9 +121,51 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
                   ))}
                 </ul>
               </section>
-              {/* The lesson-by-lesson curriculum is hidden on course pages (owner, 2026-12-08). */}
+              {/* The lesson-by-lesson curriculum is hidden on course pages (owner, 2026-12-08); only the module outline is shown. */}
+              <section>
+                <h2 className="display text-3xl text-ink">{mn ? "Хэнд зориулсан бэ" : "Who this course is for"}</h2>
+                <div className="mt-4 max-w-2xl space-y-3 text-lg leading-relaxed text-ink-2">
+                  {courseAudience(course, locale).map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
+              </section>
+              <section>
+                <h2 className="display text-3xl text-ink">{mn ? "Сургалтын бүтэц" : "Course structure"}</h2>
+                <p className="mt-3 text-ink-3">
+                  {mn
+                    ? `${course.modules.length} бүлэг, ${lessonCount(course)} хичээл. Онлайн, өөрийн хурдаар.`
+                    : `${course.modules.length} modules, ${lessonCount(course)} lessons. Online and self-paced: start any time.`}
+                </p>
+                <ol className="mt-6 divide-y divide-line rounded-2xl border border-line bg-card">
+                  {course.modules.map((m) => (
+                    <li key={m.slug} className="flex gap-4 px-5 py-4">
+                      <span className="w-6 shrink-0 font-display text-lg text-ink-3">{m.number}</span>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-ink">{t(m.title, locale)}</p>
+                        <p className="mt-1 text-sm text-ink-2">{t(m.summary, locale)}</p>
+                      </div>
+                      <span className="ml-auto shrink-0 text-sm text-ink-3">
+                        {m.lessons.length} {d.course.lessons}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             </>
           )}
+
+          <section>
+            <h2 className="display text-3xl text-ink">{mn ? "Түгээмэл асуулт" : "Frequently asked questions"}</h2>
+            <dl className="mt-6 space-y-6">
+              {faq.map((x) => (
+                <div key={x.q}>
+                  <dt className="font-semibold text-ink">{x.q}</dt>
+                  <dd className="mt-1.5 max-w-2xl leading-relaxed text-ink-2">{x.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
           {/* Shown only once a real teacher is confirmed (course.instructor). */}
           {course.instructor && (
@@ -144,7 +206,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
               <Row icon={Layers} label={d.course.level} value={course.level} />
               {!soon && <Row icon={Clock} label={d.course.duration} value={formatDuration(courseMinutes(course), d.course)} />}
               {!soon && <Row icon={Layers} label={d.course.modules} value={`${course.modules.length} · ${lessonCount(course)} ${d.course.lessons}`} />}
-              <Row icon={Globe2} label={d.course.taughtIn} value="English · Монгол" />
+              <Row icon={Globe2} label={d.course.taughtIn} value={course.teachingLanguages.map((l) => (l === "en" ? "English" : "Монгол")).join(" · ")} />
             </dl>
             {!soon && (
               <div className="mt-6 space-y-2.5">
@@ -169,7 +231,17 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
           </div>
         </aside>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      {related.length > 0 && (
+        <section className="container-page pb-20">
+          <h2 className="display text-3xl text-ink">{mn ? "Холбоотой сургалтууд" : "Related courses"}</h2>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((c) => (
+              <CourseCard key={c.slug} course={c} locale={locale} />
+            ))}
+          </div>
+        </section>
+      )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
     </>
   );
 }

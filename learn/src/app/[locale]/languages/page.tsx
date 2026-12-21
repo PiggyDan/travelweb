@@ -6,6 +6,7 @@ import { CATEGORIES, LANGUAGE_SLUGS } from "@/content/categories";
 import { getDictionary } from "@/lib/dictionary";
 import { href, LOCALES } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
+import { alternates, openGraph } from "@/lib/seo";
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -14,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[locale]/languages">): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const d = getDictionary(locale);
-  return { title: d.languages.title, description: d.languages.lead, alternates: { canonical: `/${locale}/languages` } };
+  return { title: d.languages.title, description: d.languages.lead, alternates: alternates(locale, "/languages"), openGraph: openGraph(locale) };
 }
 
 /** Every language we teach: Mongolian (for everyone) first, then the world languages for Mongolian speakers. */

@@ -20,10 +20,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const mn = locale === "mn";
   return {
     metadataBase: new URL(site.url),
-    title: { default: mn ? "Steppeum Learn — Монгол хэл, соёлын сургалт" : "Steppeum Learn — Learn Mongolian language and culture", template: "%s | Steppeum Learn" },
+    title: { default: mn ? "Steppeum Learn — Монгол хэл болон 8 гадаад хэлний онлайн сургалт" : "Steppeum Learn — Learn Mongolian Online, A1 to C2", template: "%s | Steppeum Learn" },
     description: mn
-      ? "Монгол хэл, монгол бичиг, түүх, соёл, урлагийн хоёр хэлт онлайн сургалт."
-      : "Bilingual online courses in Mongolian language, traditional script, history, culture and the arts.",
+      ? "Монгол хэл, монгол бичиг, түүх, соёлын сургалт, мөн англи, хятад, солонгос, орос, герман, япон, испани, франц хэлний A1–C2 онлайн сургалт монгол тайлбартай."
+      : "Learn Mongolian online: six levels from A1 to C2 explained in English, plus courses on the traditional script, history and culture. Free first lessons, one-time prices.",
     applicationName: site.name,
     alternates: { canonical: `/${locale}`, languages: { en: "/en", mn: "/mn", "x-default": "/en" } },
     openGraph: { siteName: site.name, type: "website", locale: mn ? "mn_MN" : "en_US", images: [{ url: "/images/terelj-steppe.jpg" }] },

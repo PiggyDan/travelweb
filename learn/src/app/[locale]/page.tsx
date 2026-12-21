@@ -14,6 +14,7 @@ import { formatPrice, href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
 import { pricedCourses, pricedTours } from "@/lib/prices";
 import { site } from "@/lib/site";
+import { graph, ldJson, organizationLd, websiteLd } from "@/lib/seo";
 
 const WHY_ICONS = [Compass, Languages, BookOpen, ScrollText];
 
@@ -29,6 +30,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(graph(organizationLd(), websiteLd(locale))) }} />
       <GallopingRider />
       {/* Learn & Win 2027 */}
       <section className="bg-[#0e1a2b] text-[#f6f1e7]">

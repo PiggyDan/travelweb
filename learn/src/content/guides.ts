@@ -1,4 +1,5 @@
-import type { Bi } from "./types";
+import type { Bi, Locale } from "./types";
+import { GUIDES_2 } from "./guides-2";
 
 /** Free how-to articles people search for. Each one leads to the matching free lessons and courses. */
 export type GuideBlock = { h: Bi } | { p: Bi } | { list: Bi[] };
@@ -13,6 +14,10 @@ export interface Guide {
   courses: string[];
   /** ISO date first published. */
   published: string;
+  /** Locales the guide is written in; all of them when not set. A guide for English speakers learning Mongolian has no /mn page. */
+  locales?: Locale[];
+  /** Where facts in the guide come from, listed under the article. */
+  sources?: { title: string; url: string }[];
   body: GuideBlock[];
 }
 
@@ -21,7 +26,7 @@ const h = (en: string, mn: string): GuideBlock => ({ h: b(en, mn) });
 const p = (en: string, mn: string): GuideBlock => ({ p: b(en, mn) });
 const list = (...items: [string, string][]): GuideBlock => ({ list: items.map(([en, mn]) => b(en, mn)) });
 
-export const GUIDES: Guide[] = [
+const GUIDES_1: Guide[] = [
   {
     slug: "how-to-start-learning-korean",
     title: b("How to start learning Korean: a plan for Mongolian speakers", "Солонгос хэлийг хэрхэн эхэлж сурах вэ: Монгол хүнд зориулсан төлөвлөгөө"),
@@ -288,12 +293,19 @@ export const GUIDES: Guide[] = [
         ["Би ойлгохгүй байна (I don't understand)", "Би ойлгохгүй байна"],
       ),
       p(
-        "Our Mongolian for Beginners course explains everything in English, with a pronunciation guide for every word. The first lesson of every course is free.",
-        "Манай \"Монгол хэл: анхан шат\" сургалт бүгдийг англиар тайлбарлаж, үг бүрт дуудлагын заавартай. Сургалт бүрийн эхний хичээл үнэгүй.",
+        "Our Mongolian for Beginners course explains everything in English, with a pronunciation guide for every word. Its first lessons are free.",
+        "Манай \"Монгол хэл: анхан шат\" сургалт бүгдийг англиар тайлбарлаж, үг бүрт дуудлагын заавартай. Эхний хичээлүүд нь үнэгүй.",
       ),
     ],
   },
 ];
+
+export const GUIDES: Guide[] = [...GUIDES_2, ...GUIDES_1];
+
+export const guideLocales = (g: Guide): Locale[] => g.locales ?? ["en", "mn"];
+
+/** Guides that exist in a locale, newest first. */
+export const guidesIn = (locale: Locale) => GUIDES.filter((g) => guideLocales(g).includes(locale));
 
 export function getGuide(slug: string): Guide | undefined {
   return GUIDES.find((g) => g.slug === slug);

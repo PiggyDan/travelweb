@@ -5,12 +5,18 @@ import { getDictionary } from "@/lib/dictionary";
 import { t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
 import { pricedBundles, pricedCourses } from "@/lib/prices";
+import { alternates, openGraph } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/pricing">): Promise<Metadata> {
   const locale = await resolveLocale(params);
   return {
-    title: getDictionary(locale).nav.pricing,
-    alternates: { canonical: `/${locale}/pricing` },
+    title: locale === "mn" ? "Үнэ: сургалт, багц" : "Pricing: Courses and Packs",
+    description:
+      locale === "mn"
+        ? "Сургалт бүрийн үнэ, хэл бүрийн A1–C2 багц. Нэг удаа төлж хугацаагүй үзнэ. Картаар эсвэл банкны шилжүүлгээр."
+        : "Prices for every Steppeum Learn course and pack: pay once per language level or buy all six levels of a language as a pack. Lifetime access, card or bank transfer.",
+    alternates: alternates(locale, "/pricing"),
+    openGraph: openGraph(locale),
   };
 }
 

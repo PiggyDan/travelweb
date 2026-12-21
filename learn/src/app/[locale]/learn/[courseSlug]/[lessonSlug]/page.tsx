@@ -11,6 +11,7 @@ import { formatPrice, href, t } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/params";
 import { pricedCourse } from "@/lib/prices";
 import { formatDuration } from "@/lib/utils";
+import { alternates } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/learn/[courseSlug]/[lessonSlug]">): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -20,10 +21,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/learn/[c
   if (!course || !found) return {};
   return {
     title: `${t(found.lesson.title, locale)} · ${t(course.title, locale)}`,
-    description: t(found.lesson.summary, locale),
+    description:
+      locale === "mn"
+        ? `${t(found.lesson.summary, locale)} ${t(course.title, locale)} сургалтын${found.lesson.free ? " үнэгүй" : ""} хичээл, Steppeum Learn.`
+        : `${t(found.lesson.summary, locale)} A${found.lesson.free ? " free" : ""} lesson from ${t(course.title, locale)} on Steppeum Learn.`,
     // Locked and unfinished lessons have nothing for search engines to index.
     robots: found.lesson.free && found.lesson.status === "draft" ? undefined : { index: false },
-    alternates: { canonical: `/${locale}/learn/${course.slug}/${lessonSlug}` },
+    alternates: alternates(locale, `/learn/${course.slug}/${lessonSlug}`),
   };
 }
 

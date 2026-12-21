@@ -3,10 +3,19 @@ import Image from "next/image";
 import { getDictionary } from "@/lib/dictionary";
 import { resolveLocale } from "@/lib/params";
 import { site } from "@/lib/site";
+import { alternates, openGraph } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/about">): Promise<Metadata> {
   const locale = await resolveLocale(params);
-  return { title: getDictionary(locale).about.title, alternates: { canonical: `/${locale}/about` } };
+  return {
+    title: getDictionary(locale).about.title,
+    description:
+      locale === "mn"
+        ? "Steppeum Learn бол Монголд аялал зохион байгуулдаг Steppeum-ийн онлайн сургалтын платформ: монгол хэл, соёл, мөн найман гадаад хэл."
+        : "Steppeum Learn is the online learning platform of Steppeum, the Mongolia travel company: Mongolian language and culture for learners anywhere, and eight world languages for Mongolian speakers.",
+    alternates: alternates(locale, "/about"),
+    openGraph: openGraph(locale),
+  };
 }
 
 export default async function AboutPage({ params }: PageProps<"/[locale]/about">) {

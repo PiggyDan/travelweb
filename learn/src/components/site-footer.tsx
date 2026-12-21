@@ -49,6 +49,11 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               </Link>
             </li>
             <li>
+              <Link href={href(locale, "/faq")} className="text-ink-2 hover:text-ink">
+                {locale === "mn" ? "Түгээмэл асуулт" : "FAQ"}
+              </Link>
+            </li>
+            <li>
               <a href={site.mainSite} className="text-ink-2 hover:text-ink">
                 {d.footer.travel} ↗
               </a>
