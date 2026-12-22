@@ -60,13 +60,13 @@ export function JourneyCity({ city, stay }: { city: ImageAsset; stay: ImageAsset
         <ul className="lg:col-span-6 lg:col-start-7">
           {services.map(({ key, href, cta }, index) => (
             <Reveal as="li" key={key} delay={index * 0.08} className="border-t border-sand-300 last:border-b">
-              <LocaleLink href={href} className="group grid gap-4 py-9 sm:grid-cols-[3rem_1fr_auto] sm:items-start">
+              <LocaleLink href={href} className="group grid gap-4 py-9 sm:grid-cols-[3rem_minmax(0,1fr)] sm:items-start">
                 <span className="font-display text-lg text-copper-600">{String(index + 1).padStart(2, "0")}</span>
-                <span>
+                <span className="min-w-0">
                   <span className="block font-display text-3xl font-light text-sky-950">{c.services[key].title}</span>
                   <span className="mt-3 block max-w-md leading-relaxed text-charcoal-600">{c.services[key].body}</span>
                 </span>
-                <span className="inline-flex items-center gap-2 text-[0.6875rem] font-semibold tracking-[0.18em] whitespace-nowrap text-sky-950 uppercase">
+                <span className="inline-flex items-center gap-2 text-[0.6875rem] font-semibold tracking-[0.18em] text-sky-950 uppercase sm:col-start-2">
                   {cta}
                   <ArrowUpRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>

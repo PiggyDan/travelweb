@@ -56,8 +56,8 @@ export async function TourCard({
         </Heading>
         <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-charcoal-600">{tour.summary}</p>
 
-        <div className="mt-auto flex items-end justify-between gap-4 border-t border-sand-200 pt-5">
-          <p className="text-xs text-charcoal-500">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-sand-200 pt-5">
+          <p className="min-w-0 text-xs text-charcoal-500">
             {tour.priceFrom ? (
               <>
                 {t.common.from}

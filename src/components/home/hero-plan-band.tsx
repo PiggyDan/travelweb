@@ -33,16 +33,16 @@ export function HeroPlanBand({
         </div>
         <ul className="mt-10 grid grid-cols-2 border-t border-white/10 lg:mt-14 lg:grid-cols-4">
           {links.map((link) => (
-            <li key={link.href} className="border-b border-white/10 even:border-l lg:border-b-0 lg:border-l lg:first:border-l-0">
+            <li key={link.href} className="min-w-0 border-b border-white/10 even:border-l lg:border-b-0 lg:border-l lg:first:border-l-0">
               <LocaleLink
                 href={link.href}
-                className="group flex h-full flex-col justify-between gap-6 px-4 py-6 transition-colors hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white sm:px-5 lg:py-8"
+                className="group flex h-full flex-col justify-between gap-6 px-3 py-6 transition-colors hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white sm:px-5 lg:py-8"
               >
                 <span className="flex items-start justify-between gap-3">
-                  <span className="font-display text-xl font-light sm:text-2xl">{link.label}</span>
+                  <span className="min-w-0 font-display text-[1.0625rem] font-light break-words sm:text-2xl">{link.label}</span>
                   <ArrowUpRight
                     aria-hidden
-                    className="mt-1 size-4 shrink-0 text-copper-300 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="mt-1 hidden size-4 shrink-0 text-copper-300 sm:block transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   />
                 </span>
                 <span className="text-xs tracking-wide text-sky-200">{link.detail}</span>

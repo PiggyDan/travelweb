@@ -107,6 +107,17 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Large display headings: a word longer than the line (common in Russian and Mongolian)
+     breaks instead of pushing the page sideways; Russian gets real hyphens. */
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+  }
+  :lang(ru) :is(h1, h2, h3) {
+    hyphens: auto;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
