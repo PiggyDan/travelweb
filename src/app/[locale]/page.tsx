@@ -2,22 +2,24 @@ import type { Metadata } from "next";
 import { BuildTripBanner } from "@/components/home/build-trip-banner";
 import { CampaignSection } from "@/components/home/campaign-section";
 import { FeaturedToursSection } from "@/components/home/featured-tours-section";
+import { HeroPlanBand, type PlanLink } from "@/components/home/hero-plan-band";
 import { TripFinder, type FinderOption } from "@/components/home/trip-finder";
 import { JournalSection } from "@/components/home/journal-section";
 import { LearnSection } from "@/components/home/learn-section";
 import { PartnersSection } from "@/components/home/partners-section";
+import { HERO_POSTER, VideoHero } from "@/components/home/video-hero";
 import { JourneyArrival } from "@/components/journey/journey-arrival";
 import { JourneyCity } from "@/components/journey/journey-city";
 import { JourneyExperiences } from "@/components/journey/journey-experiences";
 import { JourneyPlanner } from "@/components/journey/journey-planner";
-import { JourneyRail } from "@/components/journey/journey-rail";
-import { JourneySky } from "@/components/journey/journey-sky";
 import { JourneyWilderness, type WildStop } from "@/components/journey/journey-wilderness";
+import { Price } from "@/components/shared/price";
 import { getDictionary, getTx } from "@/i18n/server";
 import { resolveLocale } from "@/lib/locale-params";
 import { buildPageMetadata } from "@/lib/metadata";
 import { learnHref } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
+import { siteConfig } from "@/lib/site-config";
 import { getOpenCampaign } from "@/services/campaign";
 import { images as imageRegistry } from "@/data/images";
 import { getExperiences, getJournalPosts, getPageImages } from "@/services/content-service";
@@ -107,8 +109,44 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     },
   ];
 
+  // Under the hero: the four ways in, with figures from the tours and places on the site.
+  const lowest = minPrice(tours);
+  const planLinks: PlanLink[] = [
+    {
+      href: routes.tours,
+      label: t.nav.tours,
+      detail:
+        lowest !== undefined ? (
+          <>
+            {tours.length} {tx("tours")} · {tx("from")} <Price usd={lowest} />
+          </>
+        ) : (
+          `${tours.length} ${tx("tours")}`
+        ),
+    },
+    { href: routes.destinations, label: t.nav.destinations, detail: `${destinations.length} ${tx("regions across Mongolia")}` },
+    { href: routes.experiences, label: t.nav.experiences, detail: `${experiences.length} ${tx("ways to travel")}` },
+    { href: routes.buildTrip, label: t.nav.buildTrip, detail: tx("Pick places on the map, get a quote") },
+  ];
+
+  // The hero film as a VideoObject.
+  const videoJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: "STEPPEUM — Discover Mongolia. Experience Freedom.",
+    description: "Wild horses on the steppe, the Gobi dunes, mountain lakes and a ger camp: a short film of travel in Mongolia with STEPPEUM.",
+    thumbnailUrl: `${siteConfig.url}${HERO_POSTER}`,
+    contentUrl: `${siteConfig.url}/videos/hero/steppeum-hero-1280.mp4`,
+    uploadDate: "2026-12-22",
+    duration: "PT7S",
+    width: 1280,
+    height: 720,
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }} />
+
       {campaign && (
         <CampaignSection
           href={campaignHref}
@@ -129,19 +167,21 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         />
       )}
 
-      <JourneyRail />
-      <JourneySky
-        sky={images.journeySky}
-        welcome={images.welcome}
-        destinations={destinationOptions}
-        experiences={experienceOptions}
+      <VideoHero
+        first={!campaign}
+        copy={{
+          eyebrow: tx("Steppeum Tour · Mongolia"),
+          title: tx("Discover Mongolia."),
+          subtitle: tx("Experience Freedom."),
+          body: tx("Explore breathtaking landscapes, authentic nomadic culture and unforgettable adventures across Mongolia."),
+          primary: tx("Explore tours"),
+          secondary: tx("Build your journey"),
+          pause: tx("Pause the background video"),
+          play: tx("Play the background video"),
+          posterAlt: tx("Wild horses galloping across the Mongolian steppe at sunrise"),
+        }}
       />
-      <JourneyArrival />
-      <JourneyCity city={images.ulaanbaatar} stay={images.guestHouse} />
-      <JourneyWilderness stops={stops.filter((s): s is WildStop => s !== null)} cityImage={images.ulaanbaatar} />
-      <JourneyExperiences experiences={experiences.map((e) => ({ slug: e.slug, image: e.image, tourCount: e.tourSlugs.length }))} />
-      <JourneyPlanner tours={tours} destinations={destinationOptions} experiences={experienceOptions} />
-      <div data-journey-end aria-hidden />
+      <HeroPlanBand label={tx("Plan your trip")} destinations={destinationOptions} experiences={experienceOptions} links={planLinks} />
 
       <FeaturedToursSection
         tours={featured}
@@ -162,6 +202,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           cta: t.nav.buildTrip,
         }}
       />
+
+      {/* The journey chapters (the 3D flight that opened them, components/journey/journey-sky, is kept but no longer shown). */}
+      <JourneyArrival />
+      <JourneyCity city={images.ulaanbaatar} stay={images.guestHouse} />
+      <JourneyWilderness stops={stops.filter((s): s is WildStop => s !== null)} cityImage={images.ulaanbaatar} />
+      <JourneyExperiences experiences={experiences.map((e) => ({ slug: e.slug, image: e.image, tourCount: e.tourSlugs.length }))} />
+      <JourneyPlanner tours={tours} destinations={destinationOptions} experiences={experienceOptions} />
+
       <PartnersSection t={t} image={images.partners} />
       <LearnSection t={t} href={learnHref(locale)} />
       <JournalSection posts={posts} copy={{ eyebrow: t.home.journalEyebrow, title: t.home.journalTitle, cta: t.common.viewAll }} />

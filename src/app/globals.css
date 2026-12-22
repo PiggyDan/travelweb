@@ -66,6 +66,14 @@
 
   --animate-scroll-cue: scroll-cue 2.4s var(--ease-soft) infinite;
   --animate-marquee: marquee 48s linear infinite;
+  /* Transform only (no opacity), so the hero headline still counts as painted for LCP at once. */
+  --animate-hero-rise: hero-rise 1s var(--ease-soft) both;
+
+  @keyframes hero-rise {
+    from {
+      transform: translate3d(0, 14px, 0);
+    }
+  }
 
   @keyframes marquee {
     to {
