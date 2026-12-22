@@ -1,6 +1,7 @@
 from collections.abc import Iterator
 
 from sqlalchemy import create_engine
+from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -27,10 +28,14 @@ def _connect_args(url: str) -> dict:
     return {}
 
 
+# Behind a transaction-mode pooler the pooler does the pooling: each serverless instance opens a
+# connection per session and hands it straight back, so instances never sit on the pooler's slots.
+_pooled_externally = ":6543" in settings.database_url
+
 engine = create_engine(
     _sqlalchemy_url(settings.database_url),
     connect_args=_connect_args(settings.database_url),
-    pool_pre_ping=True,
+    **({"poolclass": NullPool} if _pooled_externally else {"pool_pre_ping": True}),
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
