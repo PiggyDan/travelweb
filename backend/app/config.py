@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,7 +14,12 @@ class Settings(BaseSettings):
 
     # SQLite keeps local development dependency-free. In production use Postgres:
     #   postgresql+psycopg://user:password@host:5432/eternal_sky
-    database_url: str = "sqlite:///./eternal_sky.db"
+    # SUPABASE_DATABASE_URL wins when set (the 2026-12 move off the over-quota Neon free plan);
+    # otherwise DATABASE_URL, which Vercel's Neon integration manages. Remove it to switch back.
+    database_url: str = Field(
+        default="sqlite:///./eternal_sky.db",
+        validation_alias=AliasChoices("SUPABASE_DATABASE_URL", "DATABASE_URL"),
+    )
 
     # Signs admin session tokens. MUST be set to a long random value in production.
     secret_key: str = DEV_SECRET_KEY

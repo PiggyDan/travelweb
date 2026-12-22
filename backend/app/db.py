@@ -17,10 +17,19 @@ def _sqlalchemy_url(url: str) -> str:
     return url
 
 
+def _connect_args(url: str) -> dict:
+    # SQLite connections are shared across FastAPI's threadpool.
+    if url.startswith("sqlite"):
+        return {"check_same_thread": False}
+    # A transaction-mode pooler (Supabase/Supavisor on port 6543) cannot keep prepared statements.
+    if ":6543" in url:
+        return {"prepare_threshold": None}
+    return {}
+
+
 engine = create_engine(
     _sqlalchemy_url(settings.database_url),
-    # SQLite connections are shared across FastAPI's threadpool.
-    connect_args={"check_same_thread": False} if settings.database_url.startswith("sqlite") else {},
+    connect_args=_connect_args(settings.database_url),
     pool_pre_ping=True,
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
