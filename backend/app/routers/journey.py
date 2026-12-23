@@ -63,7 +63,9 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)]
 Slug = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[a-z0-9-]{1,80}$")]
 Code = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[a-z0-9:*_.-]{1,80}$", to_lower=True)]
 Month = Annotated[int, Field(ge=1, le=12)]
-MAX_DAYS = 60
+# Far beyond any real trip: they only stop one request from tying up the server.
+MAX_STOPS = 200
+MAX_DAYS = 365
 
 public_router = APIRouter(prefix="/api/journey", tags=["journey"])
 _plan_limiter = SlidingWindow(limit=get_settings().journey_plan_per_minute, window=60)
@@ -118,7 +120,7 @@ class TravelRequest(ApiModel):
 
 
 class JourneyRequest(ApiModel):
-    stops: list[StopRequest] = Field(min_length=1, max_length=25)
+    stops: list[StopRequest] = Field(min_length=1, max_length=MAX_STOPS)
     start_date: date | None = None
     adults: int = Field(default=2, ge=1, le=30)
     children: int = Field(default=0, ge=0, le=20)
@@ -280,7 +282,7 @@ def submit_journey(req: SubmitRequest, request: Request, response: Response, bac
             reference=new_reference(), full_name=req.full_name, email=req.email, phone=req.phone,
             country=req.country, message=req.message, start_date=req.start_date, end_date=end,
             days=plan.total_days, adults=req.adults, children=req.children, interests=[],
-            destinations=[p.slug for p, _ in stops][:30], activity_level="custom",
+            destinations=[p.slug for p, _ in stops], activity_level="custom",
             accommodation_style=req.travel.accommodation, budget="estimate", tour_type="custom-journey",
         )
         db.add(trip)

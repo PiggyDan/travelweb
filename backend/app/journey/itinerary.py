@@ -225,16 +225,24 @@ def _better_order(places: list[PlaceIn], legs: dict[tuple[int, int], LegIn]) -> 
     if len(places) < 4:
         return places
     best = places[:]
-    best_len = _route_length(best, legs)
+    known: dict[tuple[int, int], float] = {}
+
+    def km(a: PlaceIn, b: PlaceIn) -> float:
+        key = leg_key(a.id, b.id)
+        if key not in known:
+            known[key] = _route_length([a, b], legs)
+        return known[key]
+
     improved = True
     while improved:
         improved = False
         for i in range(1, len(best) - 2):
             for j in range(i + 1, len(best) - 1):
-                candidate = best[:i] + best[i : j + 1][::-1] + best[j + 1 :]
-                length = _route_length(candidate, legs)
-                if length + 1e-6 < best_len:
-                    best, best_len, improved = candidate, length, True
+                # Reversing i…j only changes the two roads at its ends (a road is as long either way).
+                a, b, c, d = best[i - 1], best[i], best[j], best[j + 1]
+                if km(a, c) + km(b, d) + 1e-6 < km(a, b) + km(c, d):
+                    best[i : j + 1] = best[i : j + 1][::-1]
+                    improved = True
     return best
 
 
@@ -484,7 +492,8 @@ def plan(
     # Zig-zag check: would another order be clearly shorter?
     places = [s.place for s in stops]
     better = _better_order(places, legs)
-    if better != places:
+    # An order that puts two visits to one place next to each other isn't a journey the planner accepts.
+    if better != places and all(a.id != b.id for a, b in zip(better, better[1:])):
         now, then = _route_length(places, legs), _route_length(better, legs)
         saving = now - then
         if saving >= float(rules["reorder_min_saving_km"]) and saving / max(now, 1) >= float(rules["reorder_min_saving_ratio"]):

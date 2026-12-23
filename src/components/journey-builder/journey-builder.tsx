@@ -1,5 +1,6 @@
 "use client";
 
+import { Play } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useTx } from "@/components/providers/preferences-provider";
@@ -16,6 +17,7 @@ import type {
   Accommodation,
   JourneyPlace,
   JourneyRequestBody,
+  PlanLeg,
   PlanNotice,
   PlanResponse,
   PlanSuggestion,
@@ -122,6 +124,8 @@ interface Saved {
   children: number;
 }
 
+const NO_LEGS: PlanLeg[] = [];
+
 const DEFAULT: Saved = {
   stops: [{ key: "s0", slug: "ulaanbaatar", nights: 1 }],
   travel: { style: "private_driver", vehicleClass: null, driver: true, guide: false, accommodation: "standard", meals: true },
@@ -217,6 +221,7 @@ export function JourneyBuilder({ locale }: { locale: string }) {
   const [planning, setPlanning] = useState(false);
   // Phones start on the planner; the (heavy) WebGL map is only created once someone opens it.
   const [mapWanted, setMapWanted] = useState(false);
+  const [playRequest, setPlayRequest] = useState(0);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- viewport size is only known in the browser
     if (window.matchMedia("(min-width: 1024px)").matches || mobileView === "map") setMapWanted(true);
@@ -320,8 +325,9 @@ export function JourneyBuilder({ locale }: { locale: string }) {
     }
   }
 
+  const mapStops = useMemo(() => state.stops.filter((s) => bySlug.has(s.slug)), [state.stops, bySlug]);
   const selectedPlace = selected ? bySlug.get(selected) ?? null : null;
-  const legs = plan?.plan.legs ?? [];
+  const legs = plan?.plan.legs ?? NO_LEGS;
 
   // data-lenis-prevent: the site's smooth scrolling must not take the wheel from the panel or the map.
   return (
@@ -348,8 +354,14 @@ export function JourneyBuilder({ locale }: { locale: string }) {
       <div className={cn("relative min-h-0 flex-1", mobileView === "map" ? "block" : "hidden lg:block")}>
         {mapWanted && <JourneyMap
           places={places}
-          stops={state.stops.filter((s) => bySlug.has(s.slug))}
+          stops={mapStops}
           legs={legs}
+          name={w.name}
+          nights={w.nights}
+          playRequest={playRequest}
+          // "Recommend for my route" shows what the planner recommends for it.
+          vehicle={state.travel.vehicleClass ?? plan?.plan.requiredVehicle ?? "4x4"}
+          rental={isSelfDrive(state.travel.style)}
           selected={selected}
           onSelect={(slug) => {
             setSelected(slug);
@@ -413,6 +425,11 @@ export function JourneyBuilder({ locale }: { locale: string }) {
               setStops={setStops}
               onSuggestion={applySuggestion}
               onFind={() => setPanel("places")}
+              onWatch={() => {
+                setSelected(null);
+                setMobileView("map");
+                setPlayRequest((n) => n + 1);
+              }}
               locale={locale}
             />
           )}
@@ -594,9 +611,10 @@ function JourneyPanel(props: {
   setStops: (fn: (s: Stop[]) => Stop[]) => void;
   onSuggestion: (s: PlanSuggestion) => void;
   onFind: () => void;
+  onWatch: () => void;
   locale: string;
 }) {
-  const { state, w, plan, planning, planError, update, setStops, onSuggestion, onFind, locale } = props;
+  const { state, w, plan, planning, planError, update, setStops, onSuggestion, onFind, onWatch, locale } = props;
   const { tx } = w;
   const general = plan?.plan.notices.filter((n) => n.legIndex == null && n.stopIndex == null) ?? [];
   return (
@@ -606,6 +624,11 @@ function JourneyPanel(props: {
         <button type="button" onClick={onFind} className={buttonClasses("outline-dark", "md", "mt-3 w-full")}>
           + {tx("Add a place")}
         </button>
+        {((plan?.plan.legs.some((l) => l.geometry) && state.stops.length > 1) || (isSelfDrive(state.travel.style) && state.stops.length > 0)) && (
+          <button type="button" onClick={onWatch} className={buttonClasses("copper", "md", "mt-2 w-full")}>
+            <Play className="size-4" fill="currentColor" strokeWidth={0} aria-hidden="true" /> {tx("Watch the drive")}
+          </button>
+        )}
       </Section>
 
       <TravelSettings state={state} w={w} update={update} />

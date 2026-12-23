@@ -6,7 +6,7 @@ from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from app import fx
 from app.config import get_settings
@@ -54,10 +54,10 @@ def place_in(p: JbPlace) -> itinerary.PlaceIn:
     )
 
 
-def leg_in(leg: JbLeg) -> itinerary.LegIn:
+def leg_in(leg: JbLeg, geometry: list | None) -> itinerary.LegIn:
     return itinerary.LegIn(
         calc_distance_km=leg.calc_distance_km, calc_duration_min=leg.calc_duration_min, calc_snap_km=leg.calc_snap_km,
-        calc_geometry=leg.calc_geometry, verified_distance_km=leg.verified_distance_km,
+        calc_geometry=geometry, verified_distance_km=leg.verified_distance_km,
         verified_duration_min=leg.verified_duration_min,
         verified_at=leg.verified_at.isoformat() if leg.verified_at else None, surface=str(leg.surface),
         difficulty=str(leg.difficulty), difficulty_note=leg.difficulty_note, river_crossings=leg.river_crossings,
@@ -68,10 +68,16 @@ def leg_in(leg: JbLeg) -> itinerary.LegIn:
 
 
 def legs_between(db: Session, place_ids: list[int]) -> dict[tuple[int, int], itinerary.LegIn]:
+    """Every leg between the places, given in visiting order. Only the legs driven carry their road line:
+    the rest are for comparing orders, and a long journey has over a thousand of them."""
     if not place_ids:
         return {}
-    rows = db.scalars(select(JbLeg).where(JbLeg.place_a_id.in_(place_ids), JbLeg.place_b_id.in_(place_ids)))
-    return {itinerary.leg_key(r.place_a_id, r.place_b_id): leg_in(r) for r in rows}
+    rows = list(db.scalars(select(JbLeg).options(defer(JbLeg.calc_geometry))
+                           .where(JbLeg.place_a_id.in_(place_ids), JbLeg.place_b_id.in_(place_ids))))
+    driven = {itinerary.leg_key(a, b) for a, b in zip(place_ids, place_ids[1:])}
+    ids = [r.id for r in rows if itinerary.leg_key(r.place_a_id, r.place_b_id) in driven]
+    lines = {i: g for i, g in db.execute(select(JbLeg.id, JbLeg.calc_geometry).where(JbLeg.id.in_(ids)))}
+    return {itinerary.leg_key(r.place_a_id, r.place_b_id): leg_in(r, lines.get(r.id)) for r in rows}
 
 
 def rates_in(db: Session) -> list[pricing.RateIn]:

@@ -558,3 +558,48 @@ def test_self_drive_rentals_are_priced_per_vehicle(seeded, customer, monkeypatch
     driven = customer.post("/api/journey/plan", json=journey_payload(stops=stops, adults=2, travel={
         "style": "private_driver", "accommodation": "standard", "meals": True})).json()["estimate"]
     assert next(ln for ln in driven["lines"] if ln["category"] == "vehicle_day")["description"].startswith("Toyota Land Cruiser (with")
+
+
+def test_better_order_matches_measuring_whole_routes():
+    """The quick reversal check picks the same order as measuring every candidate route in full."""
+    import random
+
+    def slow(places, legs):
+        best = places[:]
+        length, improved = it._route_length(best, legs), True
+        while improved:
+            improved = False
+            for i in range(1, len(best) - 2):
+                for j in range(i + 1, len(best) - 1):
+                    candidate = best[:i] + best[i : j + 1][::-1] + best[j + 1 :]
+                    new = it._route_length(candidate, legs)
+                    if new + 1e-6 < length:
+                        best, length, improved = candidate, new, True
+        return best
+
+    rnd = random.Random(4)
+    for _ in range(25):
+        n = rnd.randint(4, 16)
+        places = [P(k, f"p{k}", rnd.uniform(42, 52), rnd.uniform(88, 119)) for k in range(n)]
+        legs = {it.leg_key(a, b): leg(rnd.uniform(20, 1500), 60) for a in range(n) for b in range(a) if rnd.random() < 0.8}
+        assert it._better_order(places, legs) == slow(places, legs)
+
+
+def test_a_hundred_stops_are_planned_quickly(seeded, customer):
+    import time
+
+    slugs = [p["slug"] for p in customer.get("/api/journey/places").json()]
+    stops = [{"slug": s, "nights": 1} for s in slugs + slugs]
+    started = time.perf_counter()
+    r = customer.post("/api/journey/plan", json=journey_payload(stops=stops))
+    took = time.perf_counter() - started
+    assert r.status_code == 200, r.text
+    plan = r.json()["plan"]
+    assert len(plan["legs"]) == 99 and all(leg["geometry"] for leg in plan["legs"])
+    assert all(a != b for s in plan["suggestions"] if s["kind"] == "reorder" for a, b in zip(s["order"], s["order"][1:]))
+    assert took < 5, f"{took:.1f} s"
+
+
+def test_an_absurd_number_of_stops_is_refused(seeded, customer):
+    stops = [{"slug": s, "nights": 0} for s in ("ulaanbaatar", "terelj")] * 101
+    assert customer.post("/api/journey/plan", json=journey_payload(stops=stops)).status_code == 422

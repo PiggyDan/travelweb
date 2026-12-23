@@ -292,3 +292,80 @@ body:has([data-full-screen-app]) footer {
   scrollbar-width: thin;
   scrollbar-color: var(--color-sand-300) transparent;
 }
+
+/* Journey Builder playback: the progress slider, the 2D vehicle and the arrival card. */
+/* The thumb sits over the stop marks. */
+.jb-drive-slider {
+  position: relative;
+  z-index: 1;
+  --jb-progress: 0;
+  height: 2rem;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.jb-drive-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--color-copper-300) calc(8px + var(--jb-progress) * (100% - 16px)), rgb(255 255 255 / 0.25) 0);
+}
+.jb-drive-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.25);
+}
+.jb-drive-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-copper-300);
+}
+.jb-drive-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+.jb-drive-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+.jb-drive-slider:focus-visible {
+  outline: 2px solid var(--color-copper-300);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+.jb-vehicle-2d {
+  /* The picture is 1.28 times as long as the vehicle: its shadow needs room. */
+  height: calc(var(--jb-vehicle-size, 58px) * 1.28);
+  aspect-ratio: 9 / 16;
+  background: url("/images/journey/vehicle-4x4.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+.jb-vehicle-2d[data-vehicle="suv"] {
+  background-image: url("/images/journey/vehicle-suv.webp");
+}
+.jb-vehicle-2d[data-vehicle="car"] {
+  background-image: url("/images/journey/vehicle-car.webp");
+}
+.jb-stop-card {
+  animation: jb-stop-card 0.35s ease-out;
+}
+@keyframes jb-stop-card {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jb-stop-card {
+    animation: none;
+  }
+}

@@ -30,4 +30,21 @@ export const MONGOLIA_BOUNDS: [[number, number], [number, number]] = [
   [120.5, 52.4],
 ];
 
+/**
+ * Live traffic: Mapbox's traffic tiles, drawn over our own basemap. Needs a public (pk.) token, which every
+ * visitor can see: restrict it to the site's domains in the Mapbox account. Without one, the map's traffic
+ * button opens Google Maps instead. Mapbox requires its logo and the links below wherever this is shown.
+ */
+const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+/** How often Mapbox's speeds are worth fetching again. */
+export const TRAFFIC_REFRESH_MS = 5 * 60_000;
+export const TRAFFIC = mapboxToken
+  ? {
+      /** The tiles may be cached for 12 hours, so each refresh asks for them at a new address. */
+      tiles: () => [`https://api.mapbox.com/v4/mapbox.mapbox-traffic-v1/{z}/{x}/{y}.vector.pbf?access_token=${mapboxToken}&fresh=${Math.floor(Date.now() / TRAFFIC_REFRESH_MS)}`],
+      attribution:
+        '<a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> <a href="https://www.openstreetmap.org/about/" target="_blank" rel="noopener">© OpenStreetMap</a> <a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noopener">Improve this map</a>',
+    }
+  : null;
+
 export const ROUTE_ATTRIBUTION = "Routes: OSRM on OpenStreetMap data (estimates)";
