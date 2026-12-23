@@ -51,6 +51,19 @@ def load_places(db: Session) -> int:
     return added
 
 
+def fill_missing_photos(db: Session) -> int:
+    """Gives places that have no photo yet the one in places.json. A photo set by staff is never changed."""
+    doc = json.loads((DATA / "places.json").read_text(encoding="utf-8"))
+    photos = {p["slug"]: p for p in doc["places"] if p.get("photo_src")}
+    filled = 0
+    for place in db.scalars(select(JbPlace).where(JbPlace.photo_src.is_(None))):
+        if p := photos.get(place.slug):
+            place.photo_src, place.photo_alt, place.photo_credit = p["photo_src"], p["photo_alt"], p["photo_credit"]
+            filled += 1
+    db.flush()
+    return filled
+
+
 def load_legs(db: Session) -> int:
     path = DATA / "legs.json"
     if not path.exists():
@@ -269,6 +282,7 @@ def main() -> None:
             print("purged", purge_dev_data(db))
         else:
             print("places added:", load_places(db))
+            print("photos added:", fill_missing_photos(db))
             print("legs loaded:", load_legs(db))
             ensure_real_suppliers(db)
             if args.owner_rates:

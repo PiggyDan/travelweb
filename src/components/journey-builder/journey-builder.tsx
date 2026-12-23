@@ -28,6 +28,7 @@ import type {
 } from "@/types/journey";
 import { JourneyMap } from "./journey-map";
 import { rentalPhoto } from "@/data/rental-photos";
+import { photoSourceUrl } from "@/data/place-photos";
 import type { ImageAsset } from "@/types/common";
 
 /**
@@ -547,6 +548,7 @@ function PlaceDetail({ place, w, onAdd, onClose, compact = false }: { place: Jou
         ? w.nights(place.nightsMax)
         : format(tx("{min}–{max} nights"), { min: place.nightsMin, max: place.nightsMax })
       : null;
+  const photoSource = photoSourceUrl(place.photoSrc);
   // Descriptions are written in English for now; they are marked as English for screen readers.
   const textLang = w.mn ? "en" : undefined;
   return (
@@ -592,7 +594,14 @@ function PlaceDetail({ place, w, onAdd, onClose, compact = false }: { place: Jou
         </button>
         <p className="mt-3 text-[0.6875rem] leading-5 text-charcoal-500">
           {tx("A suggested place, not a confirmed bookable experience. Details are from our research and haven't all been checked on the ground yet.")}
-          {place.photoCredit && !compact ? ` ${tx("Photo")}: ${place.photoCredit}.` : ""}
+          {place.photoCredit && !compact && (
+            <>
+              {" "}{tx("Photo")}:{" "}
+              {photoSource ? (
+                <a href={photoSource} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-sky-950">{place.photoCredit}</a>
+              ) : place.photoCredit}.
+            </>
+          )}
         </p>
       </div>
     </article>

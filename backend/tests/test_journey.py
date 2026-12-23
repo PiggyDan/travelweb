@@ -10,7 +10,7 @@ from app.db import SessionLocal
 from app.journey import itinerary as it
 from app.journey import pricing as pr
 from app.journey.models import JbJourney, JbPlace, JbRate, JbSupplier
-from app.journey.seed import ensure_real_suppliers, load_dev_data, load_legs, load_places
+from app.journey.seed import ensure_real_suppliers, fill_missing_photos, load_dev_data, load_legs, load_places
 from app.models import Conversation, TripPlan
 from tests.test_hub import as_, team  # noqa: F401  (fixtures)
 
@@ -254,6 +254,21 @@ def test_public_places_are_research_drafts(seeded, customer):
     assert all(41 < p["lat"] < 53 and 87 < p["lon"] < 121 for p in places)
     with SessionLocal() as db:
         assert all(p.coord_source for p in db.query(JbPlace))
+
+
+def test_missing_photos_are_filled_without_touching_staff_photos():
+    with SessionLocal() as db:
+        load_places(db)
+        with_photo = [p for p in db.query(JbPlace) if p.photo_src]
+        staff, empty = with_photo[0], with_photo[1]
+        expected = empty.photo_src
+        staff.photo_src, staff.photo_credit = "/images/own.jpg", "Our own photo"
+        empty.photo_src = empty.photo_alt = empty.photo_credit = None
+        db.flush()
+        assert fill_missing_photos(db) == 1
+        assert (staff.photo_src, staff.photo_credit) == ("/images/own.jpg", "Our own photo")
+        assert empty.photo_src == expected and empty.photo_alt and empty.photo_credit
+        assert fill_missing_photos(db) == 0
 
 
 def test_public_plan_for_the_users_example(seeded, customer):

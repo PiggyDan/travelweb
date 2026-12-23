@@ -1,5 +1,6 @@
 import type { FaqGroup, ImageAsset } from "@/types/common";
 import { siteData } from "./localized-data";
+import { placePhotos } from "@/data/place-photos";
 import type {
   BlogPost,
   BrandPillar,
@@ -88,7 +89,7 @@ export async function getLegalDocument(id: LegalDocument["id"]): Promise<LegalDo
 /** Every registered photo with attribution, for the credits list. */
 export async function getImageCredits(): Promise<ImageAsset[]> {
   const { images } = await siteData();
-  return Object.values(images).filter((image) => "credit" in image && image.credit);
+  return [...Object.values(images), ...placePhotos].filter((image) => "credit" in image && image.credit);
 }
 
 /** Named images used directly by page heroes. */
