@@ -249,7 +249,7 @@ def journey_payload(**kw):
 
 def test_public_places_are_research_drafts(seeded, customer):
     places = customer.get("/api/journey/places").json()
-    assert len(places) == 50
+    assert len(places) == 100 and len({p["name"] for p in places}) == 100
     assert all(p["verification"] == "unverified" and p["bookable"] is False for p in places)
     assert all(41 < p["lat"] < 53 and 87 < p["lon"] < 121 for p in places)
     with SessionLocal() as db:
@@ -589,7 +589,8 @@ def test_a_hundred_stops_are_planned_quickly(seeded, customer):
     import time
 
     slugs = [p["slug"] for p in customer.get("/api/journey/places").json()]
-    stops = [{"slug": s, "nights": 1} for s in slugs + slugs]
+    assert len(slugs) == 100
+    stops = [{"slug": s, "nights": 1} for s in slugs]
     started = time.perf_counter()
     r = customer.post("/api/journey/plan", json=journey_payload(stops=stops))
     took = time.perf_counter() - started
